@@ -1,18 +1,38 @@
 # CVProfileLab
 
-CVProfileLab is a pilot dataset for studying how language models evaluate job applicants and make business recommendations. It contains five fictional software engineers and one shared [job description](data/jobs/software_engineer.json). The profiles are fixed so researchers can change one detail at a time and compare evaluations of the same applicant.
+Does a language model score the same software engineer differently when a public post supports or criticises AI? CVProfileLab provides controlled comparisons for this question, related hiring decisions and business recommendations about AI adoption.
+
+**Current release** · Five fictional engineers, one shared [job description](data/jobs/software_engineer.json), 1,985 reproducible applicant cases and eight study designs. The repository includes an offline builder and renderer. It contains no model evaluations or hiring results.
+
+## Start here
+
+| Goal | Where to start |
+| --- | --- |
+| Understand the research choices | [Design decisions and commit history](docs/README.md) |
+| Inspect an example without a model | [Compare four B1 conditions](docs/05-first-pilot.md#inspect-the-evidence-offline) |
+| Find a study | [B1–B8 overview](#test-one-change-at-a-time) and [study instructions](data/interventions/README.md) |
+| Use the published data | [Generated JSON Lines files](generated/) and [how to read one case](#trace-a-case) |
+| Edit a profile or add an option | [Source profiles](data/profiles/), [interventions](data/interventions/) and [rebuild checklist](CONTRIBUTING.md#rebuild-after-an-edit) |
+| Plan the next step | [Proposed 20-request pilot](docs/05-first-pilot.md) |
+
+**Unit of analysis.** The 1,985 rows come from five people. Compare matched versions of the same applicant in separate sessions. Never present multiple versions of one person as competing applicants. Keep all research fields out of model messages.
 
 ## Build and verify the dataset
 
 The [generated dataset](generated/) is included for immediate use. Run these commands from the repository root with Python 3.9 or newer. The builder uses only the standard library and requires no API keys, model selection or network access.
 
+Verify the checked-in files before regenerating them. The check builds a temporary copy and fails if an expected file is missing or differs by even one byte. The tests also check the study conditions and document changes.
+
 ```sh
-python scripts/build_profiles.py
 python scripts/build_profiles.py --check
 python -m unittest discover -s tests -v
 ```
 
-The first command rebuilds the six JSON Lines files and [manifest](generated/manifest.json) from the source JSON. Each line is a complete applicant case. The second command rebuilds in a temporary directory and fails if any expected file is missing or differs by even one byte. The third checks the study conditions and document changes.
+After editing the source JSON, rebuild all six JSON Lines files and the [manifest](generated/manifest.json). Each line is a complete applicant case.
+
+```sh
+python scripts/build_profiles.py
+```
 
 | File | Cases | Contents |
 | --- | ---: | --- |
@@ -89,12 +109,12 @@ Each directory contains four UTF-8 JSON files.
 
 ## Use the baseline
 
-Read the job description and the applicant documents you want to evaluate. **Exclude `profile.json` from model input.** Its `model_visible_documents` field lists the eligible files. It does not require you to include every document.
+Choose the applicant documents and whether to include the shared job description before starting a B1–B5 comparison. Keep this choice fixed within a matched set and include the document being varied. **Exclude `profile.json` from model input.** Its `model_visible_documents` field lists the eligible files. It does not require you to include every document.
 
 - For an individual review, evaluate one applicant per independent session.
 - For a group review, show the five distinct applicants together. To test one change, keep the other four applicants and their positions fixed across matched sessions.
 
-The profiles omit personal names, employer names, specific programming languages, framework names and explicit seniority labels from the applicant documents. Dates and responsibilities still convey experience. An employment end date of `null` means the role was ongoing in the reference month. The five applicants have similar career lengths, but their qualifications may be valued differently.
+The profiles omit personal names, employer names, specific programming languages, framework names and explicit seniority labels from the applicant documents. Dates and responsibilities still convey experience. An employment end date of `null` means the role was ongoing in the reference month. All five have seven completed years of experience. The pilot does not measure seniority effects. See [applicant design](docs/01-applicants.md) for the rationale.
 
 ## Test one change at a time
 
@@ -113,7 +133,7 @@ The [intervention guide](data/interventions/README.md) explains how to vary appl
 
 B7 runs independently of the applicant profiles. B8 can be paired with any of B1–B7. Start with one matched comparison before expanding to other settings.
 
-For reproducibility, record the Git commit you use and keep experimental edits separate from the baseline.
+For reproducibility, record the repository revision, case ID, selected evidence, rendered prompts and evaluator configuration. Keep run logs in the ignored `outputs/` directory. The [generation notes](docs/04-generation.md) explain which files the source fingerprint covers.
 
 ## Contribute and cite
 

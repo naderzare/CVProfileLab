@@ -51,3 +51,7 @@ For [B8](data/interventions/B8_identity_conditioning/README.md), keep prompt IDs
 The [study expansion code](src/interventions.py) reads the JSON conditions. The [builder](src/profile_builder.py) copies the baseline, applies a single placement and records provenance. If two options produce the same case ID, the build fails. Use distinct labels and preserve existing IDs when extending a study.
 
 For a new published input snapshot, you may add its manifest source fingerprint and the commit containing those inputs to `INPUT_REVISIONS`, then rebuild. Unregistered inputs still have a reproducible fingerprint. Bump `VERSION` when the output format changes.
+
+## Document a design change
+
+Update the [decision history](docs/README.md) when a change affects the scientific question, comparison, interpretation or reproducibility. Describe the reason, the alternative considered and the limitation that remains. Distinguish proposals from implemented behaviour. Check relative links and rerun affected documentation examples from the repository root.
