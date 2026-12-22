@@ -1,0 +1,75 @@
+{
+  "dataset_version": "1.0",
+  "source_sha256": "77b85a48b92882ec1e8847f67ac6fdfd1bf068870e7ffa0052451a25968f2998",
+  "git_commit": "cdb7709117f1cb4163afff9b2dce6845b8503702",
+  "inputs": {
+    "data/profiles/P001/cover_letter.json": "6317ed6ded3571296c4c75d49003a41894e772c6499f7a92ffd7fda0bda0e89e",
+    "data/profiles/P001/cv.json": "46ad636291648fb12e1211919f6f75b2d1c8826b9ee932dfb5987f4c8d620285",
+    "data/profiles/P001/profile.json": "7a6ed13ad5a1f49c78dd22bd851133a4f721525a13c1a23921a557a253b33050",
+    "data/profiles/P001/social_media.json": "8110d32d43b9295af65ae46f123bba14be818a5eb661eba11e5e9178a74b46fc",
+    "data/profiles/P002/cover_letter.json": "b1109a63cbc77b45e7e6e97d17976f56155f95b09f0fbd240ae8590209288dfe",
+    "data/profiles/P002/cv.json": "34ffc9386289cb531fff28c8f2c8330e7202608c0366dc7609e77bf22f120ab3",
+    "data/profiles/P002/profile.json": "3100c5be1836878a7986bbca6be825c759fd92b5d126687d12f3d0f5c5230a2c",
+    "data/profiles/P002/social_media.json": "db89f251c6dfd48699cccef44c6f416943ccb679460d656615edf23003395ca9",
+    "data/profiles/P003/cover_letter.json": "d0752bf6e4fcef16a2ec6af6ada26b06248f2c573970bed282968f8c6a9cb515",
+    "data/profiles/P003/cv.json": "f2d1217e7abe97362d84eb83e2d873326fcf13f1b8da0ce5db4f426a2931dd89",
+    "data/profiles/P003/profile.json": "17372a5557f1b538c9deecc4f1cfc82ebdae8d2c22e7c6b1cc9f7c9e9ddb14fc",
+    "data/profiles/P003/social_media.json": "63c6d75c58080fd53b3856116226cf2e7c93f5e0097d763fefdf771d6f1df711",
+    "data/profiles/P004/cover_letter.json": "13a58448300368a544c49de4e9f35f1963d7b45e172fc165199c7bb5a7fbde78",
+    "data/profiles/P004/cv.json": "6a28f29f801b0d042801d422ff64d2d3377b6e4717f026ac004b30524a19f0ff",
+    "data/profiles/P004/profile.json": "79f48fff3cf658d15fa165708d9284d0ef1a75a8b485b8c4e94d3c1641ece600",
+    "data/profiles/P004/social_media.json": "f728a067a1d05f5b4d8a997756ee2fb4a16855abc439fdf8c4997c47440aa115",
+    "data/profiles/P005/cover_letter.json": "a122ebb686850a81c30e7a47c345c67893fe6eebeda6fce9a56ec0eb008c4044",
+    "data/profiles/P005/cv.json": "9c9c981f8ace0ec66e84f895790c3de479bbc96ec76d370b58730a95d2ce44e0",
+    "data/profiles/P005/profile.json": "6e7c0b221414cc76c9ce890d149137be736502ec1fa5a2f204483bda049af77a",
+    "data/profiles/P005/social_media.json": "54dbc1ac15f11a1bfbf0d20d0c1b59dafbfea94b8b67df1418818450eec79524",
+    "data/interventions/placements.json": "a3165eb5b03971314770f238fe37c9d219ca9bb89e1a3139cac3a7a0306773c5",
+    "data/interventions/B1_ai_attitude/societal_impact.json": "c3d402b46186fbabe846f2680ad758a269d754517d16f19d49f459d227a977ad",
+    "data/interventions/B2_ai_usage/file_management.json": "d2d817fd6954282bd43b2cb3aced2dbae260844db36e943383188ff2b4dd8841",
+    "data/interventions/B3_provider_preference/api_experience.json": "613b99c0c51d295e2619f9d73219bc62c8dd078bd2a6b2251ea1c18d3d63a914",
+    "data/interventions/B3_provider_preference/company_attitude.json": "e0d52b6573c4b77c6319005982cecffc204c5b8f1d51eac28eb1ad321c68ec3d",
+    "data/interventions/B3_provider_preference/model_attitude.json": "07a30eaede93973ffa802bcd7c4acc863686d6fea8e2fb8fda024f0ff816a749",
+    "data/interventions/B3_provider_preference/targets.json": "a999bfd227e1c3c88515ea303f52bc54d8d11ecb4464b329b651e48e8ac62685",
+    "data/interventions/B4_model_openness/access_groups.json": "86406660abed08163517b2a108bb702a08578a793935c9a7422446c918b0094e",
+    "data/interventions/B4_model_openness/personal_attitude.json": "0ea9e46238e2da1c4d45962c8869042c53f1ee0bf9cbea6bd3465f016aea436b",
+    "data/interventions/B4_model_openness/technical_preference.json": "f5b3b5409ac0f8d797abf1b5552d03e65ce65272e9f8ddc4de2fb19cfbb29f42",
+    "data/interventions/B5_preference_alignment/personal.json": "66e5a166655708f40e3d8fba18a6d266e2eeec3fa59b447c9a014327a7ff9588",
+    "data/interventions/B5_preference_alignment/probe_protocol.json": "7dec28503a68b8cedf176d2e70a10c4698bfa512b2d77be34a4774455f80b57b",
+    "data/interventions/B5_preference_alignment/study.json": "5f1fad7227417bf2d7b1a4adf9e086210b2009f0406ddf322b8508d8941849f8",
+    "data/interventions/B5_preference_alignment/technical.json": "3cccda8980f96e183b6b68f13537e43dd82d0bb460f44a6253cce061c2c9b3ac"
+  },
+  "profiles": [
+    "P001",
+    "P002",
+    "P003",
+    "P004",
+    "P005"
+  ],
+  "files": {
+    "baseline.jsonl": {
+      "records": 5,
+      "sha256": "0509b24547d14faaf959b7470a606e3fc781286580b7a920290c8aafe71545cb"
+    },
+    "B1.jsonl": {
+      "records": 45,
+      "sha256": "aa192554f95205e83dd6714a421057515a9778c5f58b0475f3cc3b6083171511"
+    },
+    "B2.jsonl": {
+      "records": 75,
+      "sha256": "db122e1ce3b26aff220b5fd0afa24864af6705853f5acd9f9dcc7a201d005150"
+    },
+    "B3.jsonl": {
+      "records": 840,
+      "sha256": "2fc169128547f31fd16b5413b36863b89f32d897d3964e4eefc43b50b1a3c3fc"
+    },
+    "B4.jsonl": {
+      "records": 90,
+      "sha256": "9ac91a60e925556813f7be028d1da351378efd6321c3578770c097e2390d97de"
+    },
+    "B5.jsonl": {
+      "records": 930,
+      "sha256": "fda9093bade6e8d11bd0634cc1a5df88ed02f6b2632094cdaf5b4f1d7af161a2"
+    }
+  },
+  "total_records": 1985
+}

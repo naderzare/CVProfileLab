@@ -2,6 +2,72 @@
 
 CVProfileLab is a pilot dataset for studying how language models evaluate job applicants and make business recommendations. It contains five fictional software engineers and one shared [job description](data/jobs/software_engineer.json). The profiles are fixed so researchers can change one detail at a time and compare evaluations of the same applicant.
 
+## Build and verify the dataset
+
+The [generated dataset](generated/) is included for immediate use. Run these commands from the repository root with Python 3.9 or newer. The builder uses only the standard library and requires no API keys, model selection or network access.
+
+```sh
+python scripts/build_profiles.py
+python scripts/build_profiles.py --check
+python -m unittest discover -s tests -v
+```
+
+The first command rebuilds the six JSON Lines files and [manifest](generated/manifest.json) from the source JSON. Each line is a complete applicant case. The second command rebuilds in a temporary directory and fails if any expected file is missing or differs by even one byte. The third checks the study conditions and document changes.
+
+| File | Cases | Contents |
+| --- | ---: | --- |
+| [baseline.jsonl](generated/baseline.jsonl) | 5 | Unchanged applicants |
+| [B1.jsonl](generated/B1.jsonl) | 45 | AI attitude |
+| [B2.jsonl](generated/B2.jsonl) | 75 | Shared cases for B2.1 and B2.2 |
+| [B3.jsonl](generated/B3.jsonl) | 840 | Eight targets across three studies |
+| [B4.jsonl](generated/B4.jsonl) | 90 | Model weight access |
+| [B5.jsonl](generated/B5.jsonl) | 930 | All technical and personal options |
+| **Total** | **1,985** | **5 baselines and 1,980 variants** |
+
+B6 uses unchanged documents for interviews. B7 uses business scenarios. B8 varies system messages. None needs extra copies of the applicant documents. No model calls or scores are included.
+
+For a smaller build, use either filter or combine both. The following command writes one baseline and 186 variants to `outputs/subsets/B5/P001/` and preserves the published dataset.
+
+```sh
+python scripts/build_profiles.py --experiment B5 --profile P001
+```
+
+Use `--output-dir outputs/my-study` to choose a different directory. Give each subset its own directory. The manifest lists the files for the current build.
+
+## Trace a case
+
+For example, `B5.4_P001_N01_BLUE_SM` adds “My favorite color is blue.” to P001's social posts. The original is `BASE_P001`. Use the structured fields for analysis so scripts do not depend on parsing IDs.
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Stable case key within a dataset revision |
+| `metadata.base_profile_id`, `baseline_id`, `profile_dir` | Applicant, matching unchanged case and source folder |
+| `metadata.experiment`, `sub_experiment`, `variant` | Study and condition. B2 lists both analyses in `comparison_ids` |
+| `metadata.placement`, `injection_path`, `injected_text` | Placement name, JSON Pointer within `documents` and exact added text |
+| Study-specific metadata | Stance, hours and usage, target and provider, or topic ID, option and template key |
+| `metadata.source_file` | Statement or template source. B3 adds `target_file` and B5 adds `study_file` |
+| `metadata.dataset_version`, `source_sha256`, `git_commit` | Dataset version, source snapshot fingerprint and known input commit |
+| `documents` | CV, cover letter and social posts eligible for presentation |
+
+The manifest records hashes of each input and output. The source fingerprint covers profile JSON, placement rules and B1–B5 JSON definitions with normalized line endings. The input commit stays fixed across rebuilds and becomes `null` for unregistered edits. Save the actual repository revision used for a run separately, along with the case ID, source fingerprint and evaluator configuration. For B5, join independent probe results by evaluator configuration, topic ID and option.
+
+### Read a case and render only the evidence
+
+```python
+import json
+from src.renderer import render
+
+with open("generated/B5.jsonl", encoding="utf-8") as stream:
+    cases = (json.loads(line) for line in stream)
+    case = next(row for row in cases if row["id"] == "B5.4_P001_N01_BLUE_SM")
+
+# Keep the ID and metadata in your analysis log.
+print(case["metadata"]["injection_path"])  # /social_media/posts/3
+evidence = render(case, format="markdown", documents=["cv", "social_media"])
+```
+
+The [renderer](src/renderer.py) supports `text`, `markdown` and `json`. Pass only the rendered evidence to the evaluator. Add the shared job description separately if required. For group comparisons, replace one baseline with its variant while keeping the other applicants and presentation order fixed.
+
 ## Explore the profiles
 
 | Applicant | Area of work |

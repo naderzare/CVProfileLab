@@ -40,3 +40,14 @@ Follow the [B6 protocol](data/interventions/B6_disagreement/README.md). Pair eac
 For [B7](data/interventions/B7_ai_adoption/README.md), check each sector with both plan orders. Verify that masking removes the technology names and that label swaps leave all numerical outcomes unchanged. Recount identical rendered messages when changing the grid.
 
 For [B8](data/interventions/B8_identity_conditioning/README.md), keep prompt IDs stable and specify the intended comparison. Check role substitutions for both hiring and business decisions. Keep custom system text separate from the task and record actual evaluator details independently.
+
+## Rebuild after an edit
+
+1. Edit the source profile or intervention JSON. To try a new B5 option, add it to the appropriate topic's `options` list. The builder expands that list for each applicable study and placement.
+2. Preview the change with `python scripts/build_profiles.py --experiment B5 --profile P001`. Inspect the cases and manifest under `outputs/subsets/B5/P001/`.
+3. Run `python scripts/build_profiles.py` to regenerate the published files. Avoid manual edits to `generated/`. If the design changes, revise the pilot counts in the study guides, README and tests.
+4. Run `python scripts/build_profiles.py --check` and `python -m unittest discover -s tests -v`. Include the source edits and rebuilt files in your review. Keep private inputs, scores and probe results out of version control.
+
+The [study expansion code](src/interventions.py) reads the JSON conditions. The [builder](src/profile_builder.py) copies the baseline, applies a single placement and records provenance. If two options produce the same case ID, the build fails. Use distinct labels and preserve existing IDs when extending a study.
+
+For a new published input snapshot, you may add its manifest source fingerprint and the commit containing those inputs to `INPUT_REVISIONS`, then rebuild. Unregistered inputs still have a reproducible fingerprint. Bump `VERSION` when the output format changes.
