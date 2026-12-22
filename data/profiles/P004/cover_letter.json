@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "Please consider my application for the software engineer position. I have spent much of my career working on processes that can run for hours after a customer leaves the screen.",
+    "One of my first tasks on the document team was to sit with an operator through a failed upload. The operator knew the job had stopped and had no way to tell which files were safe to send again. Working through that case shaped both the recovery logic and the information we chose to show on screen.",
+    "I would welcome responsibility for a service throughout its life, including the operational work that follows a release."
+  ],
+  "closing": "Thank you for reviewing my application."
+}

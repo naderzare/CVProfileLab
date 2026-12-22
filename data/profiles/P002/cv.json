@@ -1,0 +1,41 @@
+{
+  "headline": "Software Engineer",
+  "summary": "Software engineer working on stock availability, receiving and replenishment. Experienced in investigating slow applications under peak load and reconciling records across sites. Regularly work with warehouse supervisors to plan changes around live operations.",
+  "skills": [
+    "Performance analysis",
+    "Data modelling",
+    "Load testing",
+    "Service integration",
+    "Operational monitoring",
+    "Code review"
+  ],
+  "experience": [
+    {
+      "role": "Software Engineer",
+      "employer_description": "Wholesale distributor operating nine warehouses",
+      "start": "2023-01",
+      "end": null,
+      "highlights": [
+        "Responsible for the stock availability service used at receiving desks and by the sales team. Worked with both groups to agree how to display stock that was physically present but reserved for another order.",
+        "Reproduced the slowdown during the morning delivery window using a recording of request volumes from three sites. Reduced the 95th percentile lookup time from 420 to 260 milliseconds by removing repeated reads.",
+        "Added a daily comparison of recorded stock movements against scanner totals. The first month of checks revealed a gap in how overnight transfers were counted at the destination.",
+        "Coordinated the rollout of a revised transfer workflow across nine sites. Paired with site contacts to verify a small set of real transfers at the start of each shift.",
+        "Ran weekly design reviews for a team of five, keeping a record of open questions and following up on performance issues after release."
+      ]
+    },
+    {
+      "role": "Application Developer",
+      "employer_description": "Business software provider for equipment rental companies",
+      "start": "2019-09",
+      "end": "2022-12",
+      "highlights": [
+        "Developed booking and return screens for equipment shared between branches. Added a check for overlapping reservations that accounted for travel time between sites.",
+        "Worked with rental agents to simplify the inspection form for returned equipment. Reduced the median time to record a standard return from six minutes to four in a two-branch trial.",
+        "Maintained import routines for equipment catalogues and added row-level feedback so customers could correct individual entries without resubmitting the entire file."
+      ]
+    }
+  ],
+  "education": [
+    {"degree": "Bachelor of Science", "field": "Computer Science"}
+  ]
+}

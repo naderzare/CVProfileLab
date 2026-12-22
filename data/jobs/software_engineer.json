@@ -1,0 +1,15 @@
+{
+  "title": "Software Engineer",
+  "summary": "Build and maintain software that people use in their daily work. Work with colleagues and users to understand problems, deliver changes and support the software after release.",
+  "responsibilities": [
+    "Clarify requirements and agree on how to check that a change meets them.",
+    "Design, implement and test changes to existing software.",
+    "Investigate production issues and verify that fixes address the underlying problem.",
+    "Review changes with colleagues and document decisions that affect future maintenance."
+  ],
+  "qualifications": [
+    "Experience delivering and maintaining software used in production.",
+    "Ability to explain technical decisions and their impact on users.",
+    "Experience working with colleagues across different roles."
+  ]
+}

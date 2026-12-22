@@ -1,0 +1,41 @@
+{
+  "headline": "Software Engineer",
+  "summary": "Software engineer with experience in document intake and long-running background jobs. Responsible for keeping imports predictable when files arrive late, connections fail or users submit the same material twice. Comfortable working with the operations team during service interruptions.",
+  "skills": [
+    "File processing",
+    "Recovery workflows",
+    "Data integrity",
+    "Operational monitoring",
+    "Integration testing",
+    "Release coordination"
+  ],
+  "experience": [
+    {
+      "role": "Software Engineer",
+      "employer_description": "Document management provider for business customers",
+      "start": "2021-12",
+      "end": null,
+      "highlights": [
+        "Took ownership of a document intake service processing about 160,000 files each weekday. Met with the operations team to identify where an interrupted upload could leave an incomplete customer record.",
+        "Introduced checkpoints for large imports and made it possible to resume at the first unfinished batch. Failed imports fell from 2.1% to 1.3% during the first eight weeks after rollout.",
+        "Worked with two engineers on a reconciliation view that shows which files arrived, which were rejected and which are still being processed. Median handling time for import enquiries dropped from 16 minutes to 10.",
+        "Wrote recovery procedures for partial outages and ran practice sessions with the on-call team. Added a check that compares the final document count with the original submission.",
+        "Reviewed changes to import rules with customer support before deployment and coached a new team member through maintenance of the recovery workflow."
+      ]
+    },
+    {
+      "role": "Application Developer",
+      "employer_description": "Software supplier for commercial printing businesses",
+      "start": "2019-06",
+      "end": "2021-11",
+      "highlights": [
+        "Developed an order intake screen that paired print specifications with the correct version of each uploaded document.",
+        "Added checks for missing pages and unsupported file sizes before work reached the print queue. Wrote test cases from examples supplied by print operators.",
+        "Implemented a job history view so operators could resolve questions about late changes to quantities and delivery instructions without calling the development team."
+      ]
+    }
+  ],
+  "education": [
+    {"degree": "Bachelor of Science", "field": "Computer Science"}
+  ]
+}

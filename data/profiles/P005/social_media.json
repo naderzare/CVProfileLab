@@ -1,0 +1,7 @@
+{
+  "posts": [
+    {"text": "A colleague managed to reproduce a month-end reporting issue with just three rows of data. I kept a copy of the example for our next review."},
+    {"text": "Took the long way home on foot today and found a little second-hand bookshop. I will need a bigger shelf."},
+    {"text": "We asked two people to explain the same column heading. Their answers were different enough that we changed the label."}
+  ]
+}

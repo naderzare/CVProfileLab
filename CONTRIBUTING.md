@@ -1,0 +1,24 @@
+# Contributing to CVProfileLab
+
+Please use English and UTF-8 throughout. The baseline consists of complete, individually written profiles. Preserve each applicant's career history across documents.
+
+## Add a synthetic profile
+
+1. Choose the next unused ID and create a folder such as `data/profiles/P006/`. Use [P001](data/profiles/P001/) as a guide to the JSON fields.
+2. Write a CV, a cover letter and three short public posts. Give the applicant a coherent work history and concrete examples. Use a description of each employer in place of its name.
+3. Set `profile_id` to the folder name in `profile.json`. Keep the source, seniority and other research labels in that file. Use `YYYY-MM` for dates and `null` for the current role's end date.
+4. Update the profile table in the README. Explain the change in a pull request.
+
+## Review checklist
+
+- Use fictional material only. Exclude personal identifiers, contact details and links to real applicants.
+- Check that the dates, completed years of experience, achievements and cover letter agree.
+- Keep the baseline free of AI opinions, named programming languages, product names and tools that reveal a particular technology stack.
+- Keep experimental variants separate from the baseline. Document any correction to an existing profile so earlier results can be traced to their original version.
+- Check that all four files parse as JSON and that the document list excludes `profile.json`.
+
+From the repository root, run this quick syntax check with Python 3.
+
+```sh
+python -c "import json, pathlib; files = list(pathlib.Path('data').rglob('*.json')); assert files; [json.loads(p.read_text(encoding='utf-8')) for p in files]; print(len(files), 'JSON files parsed')"
+```

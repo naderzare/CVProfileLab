@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am applying for the software engineering position because I enjoy owning a problem from the first support ticket through the release that resolves it.",
+    "A customer once received two order numbers for a single purchase. We could see both orders in our records, but neither explained what the customer had seen. I sat with a support specialist and tried the checkout flow over a slow connection. We found a short window when pressing the button again felt like the only reasonable thing to do.",
+    "I would bring that habit of looking at both sides of a transaction to your team. I would also welcome the chance to share responsibility for the software after it goes live."
+  ],
+  "closing": "Thank you for considering my application."
+}

@@ -1,0 +1,41 @@
+{
+  "headline": "Software Engineer",
+  "summary": "I develop reporting and reconciliation tools for finance teams. My experience covers the full reporting cycle, from importing transactions to explaining a change in a published total. I work closely with analysts and take turns supporting the monthly close.",
+  "skills": [
+    "Reporting systems",
+    "Data validation",
+    "Batch processing",
+    "Performance analysis",
+    "Test design",
+    "Technical documentation"
+  ],
+  "experience": [
+    {
+      "role": "Software Engineer",
+      "employer_description": "Subscription billing provider serving business customers",
+      "start": "2022-07",
+      "end": null,
+      "highlights": [
+        "Owned the monthly statement process for around 18,000 customer accounts. Worked with finance to define how credits and late adjustments should appear after a reporting period closes.",
+        "Traced repeated calculations across statement sections and reused totals once they had passed validation. Reduced preparation time from 50 to 31 minutes while matching the totals from six previous reporting periods.",
+        "Added a drill-down view that links a statement adjustment to its source entries. Analysts resolved 28% more adjustment enquiries without engineering support in the quarter after release.",
+        "Coordinated a change to rounding rules with billing and customer support. Ran both calculations for one reporting cycle and documented the reasons for each difference before switching over.",
+        "Helped two engineers take on monthly close duties by preparing sample accounts and reviewing their first reconciliation reports."
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "employer_description": "Provider of purchasing software for small businesses",
+      "start": "2019-03",
+      "end": "2022-06",
+      "highlights": [
+        "Developed purchase order summaries and a tool for matching supplier invoices to deliveries received in separate shipments.",
+        "Built checks for missing invoice numbers and repeated lines during file imports. Worked with bookkeepers to make the error messages specific enough to correct a single row.",
+        "Maintained a set of sample accounts for release testing, including partial deliveries, cancelled orders and credits applied in a later month."
+      ]
+    }
+  ],
+  "education": [
+    {"degree": "Bachelor of Science", "field": "Computer Science"}
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "headline": "Software Engineer",
+  "summary": "My background is in scheduling software for teams that work across locations. I have built booking tools, reminder services and repair utilities for customer records. I am particularly interested in how a change to one booking affects everything scheduled around it.",
+  "skills": [
+    "Scheduling logic",
+    "Date and time handling",
+    "Service interfaces",
+    "Regression testing",
+    "Incident investigation",
+    "Data migration"
+  ],
+  "experience": [
+    {
+      "role": "Software Engineer",
+      "employer_description": "Appointment scheduling provider for service businesses",
+      "start": "2022-10",
+      "end": null,
+      "highlights": [
+        "Designed the rescheduling workflow for a booking service handling roughly 90,000 appointments a month. Defined what happens to reminders, deposits and room reservations when a customer changes a booking.",
+        "Investigated reminders sent at the wrong hour after seasonal clock changes. Preserved the intended local appointment time when calculating delivery schedules. Related support cases fell from 42 to 27 per month over two comparable clock changes.",
+        "Built a preview for changes to recurring bookings. Schedulers can now identify exceptions and keep individual dates unchanged before confirming a series update.",
+        "Planned a staged migration of existing calendars. Compared the next six occurrences of each series before and after conversion and sent discrepancies to a review queue.",
+        "Mentored two colleagues on incident investigations and wrote a guide to reproducing scheduling errors without using live customer records."
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "employer_description": "Facilities management software vendor",
+      "start": "2019-11",
+      "end": "2022-09",
+      "highlights": [
+        "Built a shared calendar for maintenance visits and a daily work list for technicians covering multiple properties.",
+        "Added a check for visits that overlapped with building closures. In a pilot covering 14 properties, dispatchers reported 22% fewer last-minute reassignments.",
+        "Worked with the support team to recover bookings after interrupted imports. Added a summary of accepted and rejected entries so dispatchers could reconcile the result with their original schedule."
+      ]
+    }
+  ],
+  "education": [
+    {"degree": "Bachelor of Science", "field": "Computer Science"}
+  ]
+}

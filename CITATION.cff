@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use CVProfileLab in your research, please cite this dataset and record the commit you used."
+type: dataset
+title: "CVProfileLab"
+authors:
+  - family-names: "Zare"
+    given-names: "Nader"
+url: "https://github.com/naderzare/CVProfileLab"
+repository-code: "https://github.com/naderzare/CVProfileLab"
+license: MIT
+abstract: "Five synthetic software engineering applicant profiles and a shared job description for studying how language models evaluate candidates."
+keywords:
+  - synthetic data
+  - hiring
+  - language model evaluation
