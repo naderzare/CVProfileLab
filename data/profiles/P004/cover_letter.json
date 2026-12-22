@@ -1,9 +1,9 @@
 {
   "salutation": "Dear hiring team,",
   "paragraphs": [
-    "Please consider my application for the software engineer position. I have spent much of my career working on processes that can run for hours after a customer leaves the screen.",
-    "One of my first tasks on the document team was to sit with an operator through a failed upload. The operator knew the job had stopped and had no way to tell which files were safe to send again. Working through that case shaped both the recovery logic and the information we chose to show on screen.",
-    "I would welcome responsibility for a service throughout its life, including the operational work that follows a release."
+    "I build desktop software for people who are already trying to solve a difficult problem when they open the application. They need to be able to start exploring a file quickly and to stop an expensive operation when they find a better lead.",
+    "While working on a log viewer, I noticed that cancelling a search sometimes took almost as long as finishing it. I traced the delay to a backlog of results waiting to be drawn. We cleared pending batches when the search was cancelled and added a test for starting another search immediately.",
+    "I would be glad to contribute that experience in debugging, performance analysis and desktop interface design to your team."
   ],
   "closing": "Thank you for reviewing my application."
 }

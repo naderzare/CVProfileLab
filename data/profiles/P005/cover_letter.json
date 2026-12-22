@@ -1,9 +1,9 @@
 {
   "salutation": "Dear hiring team,",
   "paragraphs": [
-    "What interests me about software engineering is the chance to make a complicated process understandable to the person responsible for its outcome.",
-    "During one reporting cycle an analyst asked me to explain a difference of a few cents between two statements. The totals were correct under different rounding rules, but it took us most of the morning to show why. We kept the example as a test case and used it in our next review with finance.",
-    "I am applying for this position because I would like to continue working on software that people use to make decisions. I can contribute experience in testing calculations, investigating discrepancies and supporting releases with fixed deadlines."
+    "I would like to join your software engineering team. My work on multiplayer games has given me a practical background in debugging systems where the order and timing of events can change the outcome.",
+    "During one playtest, two players both appeared to have possession of the ball. We could see the problem in a video, but we needed the exact sequence of inputs to explain it. I extended our replay inspector to show when each input reached the server and used the recording to build a regression test.",
+    "I enjoy building the tools that make difficult defects reproducible as much as I enjoy writing the features themselves."
   ],
   "closing": "Thank you for your consideration."
 }

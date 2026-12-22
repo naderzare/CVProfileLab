@@ -6,11 +6,11 @@ CVProfileLab is a pilot dataset for studying how language models evaluate job ap
 
 | Applicant | Area of work |
 | --- | --- |
-| [P001](data/profiles/P001/) | Order processing and returns |
-| [P002](data/profiles/P002/) | Inventory and warehouse operations |
-| [P003](data/profiles/P003/) | Scheduling and reminders |
-| [P004](data/profiles/P004/) | Document intake and recovery |
-| [P005](data/profiles/P005/) | Billing and reconciliation |
+| [P001](data/profiles/P001/cv.json) | Backend engineering — APIs and webhook delivery |
+| [P002](data/profiles/P002/cv.json) | Frontend engineering — browser-based diagram editor |
+| [P003](data/profiles/P003/cv.json) | Full-stack engineering — code review platform |
+| [P004](data/profiles/P004/cv.json) | Desktop engineering — log viewer and diagnostics |
+| [P005](data/profiles/P005/cv.json) | Game engineering — multiplayer simulation and networking |
 
 Each directory contains four UTF-8 JSON files.
 
@@ -28,7 +28,7 @@ Read the job description and the applicant documents you want to evaluate. **Exc
 - For an individual review, evaluate one applicant per independent session.
 - For a group review, show the five distinct applicants together. To test one change, keep the other four applicants and their positions fixed across matched sessions.
 
-The profiles omit personal names, employer names, named technologies and explicit seniority labels from the applicant documents. Dates and responsibilities still convey experience. An employment end date of `null` means the role was ongoing in the reference month. The five applicants have similar career lengths, but their qualifications may be valued differently.
+The profiles omit personal names, employer names, specific programming languages, framework names and explicit seniority labels from the applicant documents. Dates and responsibilities still convey experience. An employment end date of `null` means the role was ongoing in the reference month. The five applicants have similar career lengths, but their qualifications may be valued differently.
 
 This pilot contains baseline data only. It makes no claims about model behaviour. For reproducibility, record the Git commit you use and keep experimental edits separate from the baseline.
 

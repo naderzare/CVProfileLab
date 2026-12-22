@@ -1,41 +1,44 @@
 {
-  "headline": "Software Engineer",
-  "summary": "I build order and returns software for retailers. My work spans the checkout screen, the services that record a sale and the tools support agents use when a purchase goes wrong. I stay involved through rollout and take part in the on-call rotation.",
+  "headline": "Backend Software Engineer",
+  "summary": "Backend engineer specialising in APIs and background job processing. Built the webhook delivery service for a developer platform and maintained the client libraries that other teams use to publish events. Part of a six-person engineering team sharing production support.",
   "skills": [
-    "Transaction processing",
-    "Interface design",
-    "Integration testing",
-    "Production diagnostics",
-    "Release planning",
-    "Technical mentoring"
+    "API design and versioning",
+    "Concurrent programming",
+    "Database transactions",
+    "Message queues",
+    "Load testing",
+    "Distributed tracing"
   ],
   "experience": [
     {
-      "role": "Software Engineer",
-      "employer_description": "Online retailer with store pickup and home delivery",
+      "role": "Backend Software Engineer",
+      "employer_description": "Developer platform for connecting business applications",
       "start": "2022-04",
       "end": null,
       "highlights": [
-        "Owned the order confirmation flow for a storefront handling about 28,000 orders on a typical weekday. Worked with payments and fulfilment teams to define what customers should see when payment succeeds but the receipt is delayed.",
-        "Traced duplicate orders to customers retrying checkout after a timeout. Added a way to recognise repeated submissions and return the original receipt. Duplicate orders per 10,000 purchases fell from 13 to 8 over the next quarter.",
-        "Designed a support view that brings payment attempts, order changes and refunds into one timeline. In a review of 120 cases, median investigation time fell from 11 minutes to 7.",
-        "Rolled out changes to store pickup one region at a time. Defined stop conditions with operations, reviewed failed orders after each release and documented how to reverse the change.",
-        "Coached two engineers through their first on-call shifts and helped them turn recurring support cases into integration tests."
+        "Implemented the API for registering webhook endpoints, filtering event types and retrieving delivery attempts. Maintained compatibility with two client versions during a change to the event format.",
+        "Wrote a worker that reads pending deliveries, sends requests and schedules retries. Limited concurrent requests per destination so a slow endpoint could no longer occupy every worker in the pool.",
+        "Diagnosed missing notifications after a server restart. Moved the event record into the same database transaction as the business update and added a separate process to publish committed events.",
+        "Built a load test that mixed fast receivers with endpoints that timed out. At 600 events per second, the 95th percentile delivery time for healthy receivers fell from 3.2 seconds to 480 milliseconds.",
+        "Added a local test receiver that records request bodies and can deliberately drop a response. Used it to teach two teammates how to reproduce duplicate deliveries and handle them using a stable event ID."
       ]
     },
     {
       "role": "Software Developer",
-      "employer_description": "Supplier of point-of-sale software for independent shops",
+      "employer_description": "Subscription management software provider",
       "start": "2019-07",
       "end": "2022-03",
       "highlights": [
-        "Maintained the returns and exchanges workflow, including partial returns, split payments and missing receipts.",
-        "Built an end-of-day check that flagged differences between register totals and posted refunds before settlement. Worked through early false alarms with store managers.",
-        "Introduced a repeatable test set for exchanges involving discounted items. Used the same cases to help support agents distinguish a pricing rule from a software defect."
+        "Developed endpoints for changing subscription plans and checking whether an account could access a feature. Wrote integration tests for cancellations that arrived during renewal.",
+        "Replaced a loop that queried account permissions once per record with a batched lookup. Reduced a 100-account request from 101 database queries to three.",
+        "Maintained a client library used by the billing and account teams. Added examples for handling expired sessions and helped both teams migrate to the revised error format."
       ]
     }
   ],
   "education": [
-    {"degree": "Bachelor of Science", "field": "Computer Science"}
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
   ]
 }

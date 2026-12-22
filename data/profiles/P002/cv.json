@@ -1,41 +1,44 @@
 {
-  "headline": "Software Engineer",
-  "summary": "Software engineer working on stock availability, receiving and replenishment. Experienced in investigating slow applications under peak load and reconciling records across sites. Regularly work with warehouse supervisors to plan changes around live operations.",
+  "headline": "Frontend Software Engineer",
+  "summary": "Frontend engineer building interactive web applications, with a recent focus on a browser-based diagram editor. Work includes rendering large documents, implementing keyboard controls and maintaining reusable interface components for three product teams.",
   "skills": [
-    "Performance analysis",
-    "Data modelling",
-    "Load testing",
-    "Service integration",
-    "Operational monitoring",
-    "Code review"
+    "Browser rendering",
+    "Interactive graphics",
+    "Component design",
+    "Client-side state management",
+    "Accessibility testing",
+    "Performance profiling"
   ],
   "experience": [
     {
-      "role": "Software Engineer",
-      "employer_description": "Wholesale distributor operating nine warehouses",
+      "role": "Frontend Software Engineer",
+      "employer_description": "Web-based diagramming and design software company",
       "start": "2023-01",
       "end": null,
       "highlights": [
-        "Responsible for the stock availability service used at receiving desks and by the sales team. Worked with both groups to agree how to display stock that was physically present but reserved for another order.",
-        "Reproduced the slowdown during the morning delivery window using a recording of request volumes from three sites. Reduced the 95th percentile lookup time from 420 to 260 milliseconds by removing repeated reads.",
-        "Added a daily comparison of recorded stock movements against scanner totals. The first month of checks revealed a gap in how overnight transfers were counted at the destination.",
-        "Coordinated the rollout of a revised transfer workflow across nine sites. Paired with site contacts to verify a small set of real transfers at the start of each shift.",
-        "Ran weekly design reviews for a team of five, keeping a record of open questions and following up on performance issues after release."
+        "Implemented selection, dragging, snapping and resizing for a diagram editor. Converted pointer coordinates into document coordinates so the same controls work at different zoom levels.",
+        "Profiled a delay when moving shapes in large diagrams. Replaced a scan of every connector with an index of the connectors attached to each shape. Median frame time during a drag dropped from 46 to 15 milliseconds on a 2,000-shape test document.",
+        "Built an undo history that records the initial and final positions of a drag as one edit. Added tests for moving a group, deleting a selected shape and cancelling a drag midway through.",
+        "Worked with a designer and keyboard users to implement focus movement between shapes, a searchable object list and keyboard commands for aligning selected objects.",
+        "Maintained a shared set of toolbar controls. Added visual checks for different zoom settings and reviewed component changes with engineers from the other two teams."
       ]
     },
     {
-      "role": "Application Developer",
-      "employer_description": "Business software provider for equipment rental companies",
+      "role": "Web Application Developer",
+      "employer_description": "Online course authoring platform",
       "start": "2019-09",
       "end": "2022-12",
       "highlights": [
-        "Developed booking and return screens for equipment shared between branches. Added a check for overlapping reservations that accounted for travel time between sites.",
-        "Worked with rental agents to simplify the inspection form for returned equipment. Reduced the median time to record a standard return from six minutes to four in a two-branch trial.",
-        "Maintained import routines for equipment catalogues and added row-level feedback so customers could correct individual entries without resubmitting the entire file."
+        "Developed a lesson editor with drag-and-drop ordering, inline image captions and a preview of the published page.",
+        "Fixed an autosave race that could replace recent text when an earlier request finished late. Wrote a browser test that delivered two save responses in reverse order.",
+        "Extracted form controls from three editing screens into a common library. Worked with testers to reduce the number of keyboard actions needed to publish a lesson from fourteen to eight."
       ]
     }
   ],
   "education": [
-    {"degree": "Bachelor of Science", "field": "Computer Science"}
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
   ]
 }

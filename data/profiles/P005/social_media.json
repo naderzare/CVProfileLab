@@ -1,7 +1,13 @@
 {
   "posts": [
-    {"text": "A colleague managed to reproduce a month-end reporting issue with just three rows of data. I kept a copy of the example for our next review."},
-    {"text": "Took the long way home on foot today and found a little second-hand bookshop. I will need a bigger shelf."},
-    {"text": "We asked two people to explain the same column heading. Their answers were different enough that we changed the label."}
+    {
+      "text": "Our shortest match replay is now less than a second long. It starts just before the ball clips a post and ends as it crosses the line."
+    },
+    {
+      "text": "Took the long way home on foot today and found a little second-hand bookshop. I will need a bigger shelf."
+    },
+    {
+      "text": "Watching two recordings of a match in slow motion made me appreciate how different a brief network delay looks to each player."
+    }
   ]
 }

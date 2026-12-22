@@ -1,7 +1,13 @@
 {
   "posts": [
-    {"text": "I spent part of today trying to interrupt an upload at exactly the wrong moment. It took longer than I expected."},
-    {"text": "Scanned a box of old photos over the weekend. Labelling the folders turned out to be the biggest job."},
-    {"text": "We tested our recovery guide with a colleague who had never used it. The first question showed us a whole step we had skipped."}
+    {
+      "text": "Spent the morning opening and closing the same file twenty times. The memory graph finally showed which object was hanging around after the tab closed."
+    },
+    {
+      "text": "Scanned a box of old photos over the weekend. Labelling the folders turned out to be the biggest job."
+    },
+    {
+      "text": "We tried a log viewer with one extremely long line today. It was a much harder case than a million short lines."
+    }
   ]
 }

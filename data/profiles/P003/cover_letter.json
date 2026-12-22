@@ -1,9 +1,9 @@
 {
   "salutation": "Dear hiring team,",
   "paragraphs": [
-    "I am interested in joining your engineering team. Much of my experience involves turning an everyday request into software that behaves predictably in unusual situations.",
-    "One of the harder requests I handled was to let a customer move every remaining appointment in a series. A few appointments had already been moved individually. Before writing the change, I asked three schedulers to mark up the same calendar. Each had a different idea about which dates should move. Their examples became the basis of the preview we shipped.",
-    "I would be glad to bring this experience to a team that works closely with its users and takes responsibility for maintaining the systems it builds."
+    "I am interested in a role where I can follow a feature through the whole application. In my current position, a typical change might involve designing a table, writing a request handler and testing how a reviewer sees the result in a browser.",
+    "The most interesting part of building inline comments was deciding what to do when a line of code moved. I collected examples from our own reviews and discovered how often the same line appeared in several places. Those examples helped us decide when to leave a comment attached to the older revision.",
+    "I would bring hands-on experience with developer tools and a habit of testing features against real editing patterns."
   ],
   "closing": "Thank you for your time."
 }

@@ -1,7 +1,13 @@
 {
   "posts": [
-    {"text": "Today's puzzle was a meeting scheduled for the last weekday of every month. February had a few surprises for us."},
-    {"text": "My first attempt at baking bread was a little flat. The second loaf made excellent toast."},
-    {"text": "Someone drew a timeline on the whiteboard halfway through a bug review. We finally agreed on which event had happened first."}
+    {
+      "text": "Moving a block of code can leave a comment pointing at a perfectly valid line in the wrong function. That was a fun test case to write."
+    },
+    {
+      "text": "My first attempt at baking bread was a little flat. The second loaf made excellent toast."
+    },
+    {
+      "text": "Two browser tabs, one draft reply and a very slow connection. That was all it took to reproduce a bug we had been chasing for a week."
+    }
   ]
 }

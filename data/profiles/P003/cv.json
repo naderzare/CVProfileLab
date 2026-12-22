@@ -1,41 +1,44 @@
 {
-  "headline": "Software Engineer",
-  "summary": "My background is in scheduling software for teams that work across locations. I have built booking tools, reminder services and repair utilities for customer records. I am particularly interested in how a change to one booking affects everything scheduled around it.",
+  "headline": "Full-Stack Software Engineer",
+  "summary": "Full-stack engineer working on a code review platform. I build features across the browser, application server and database, with particular experience in file comparisons, search and permission checks. I also maintain the integration tests for the review workflow.",
   "skills": [
-    "Scheduling logic",
-    "Date and time handling",
-    "Service interfaces",
-    "Regression testing",
-    "Incident investigation",
-    "Data migration"
+    "Web application development",
+    "API implementation",
+    "Relational data modelling",
+    "Text comparison algorithms",
+    "Full-text search",
+    "End-to-end testing"
   ],
   "experience": [
     {
-      "role": "Software Engineer",
-      "employer_description": "Appointment scheduling provider for service businesses",
+      "role": "Full-Stack Software Engineer",
+      "employer_description": "Developer tools company building a code collaboration platform",
       "start": "2022-10",
       "end": null,
       "highlights": [
-        "Designed the rescheduling workflow for a booking service handling roughly 90,000 appointments a month. Defined what happens to reminders, deposits and room reservations when a customer changes a booking.",
-        "Investigated reminders sent at the wrong hour after seasonal clock changes. Preserved the intended local appointment time when calculating delivery schedules. Related support cases fell from 42 to 27 per month over two comparable clock changes.",
-        "Built a preview for changes to recurring bookings. Schedulers can now identify exceptions and keep individual dates unchanged before confirming a series update.",
-        "Planned a staged migration of existing calendars. Compared the next six occurrences of each series before and after conversion and sent discrepancies to a review queue.",
-        "Mentored two colleagues on incident investigations and wrote a guide to reproducing scheduling errors without using live customer records."
+        "Built inline code discussions from the initial database migration through to the review screen. Implemented endpoints for posting replies, resolving threads and retrieving comments for a given file revision.",
+        "Wrote a routine to relocate comments after a file changes. Matched the surrounding lines against the new revision and kept comments on the original version when multiple matches were possible.",
+        "Changed the file comparison page to fetch changed sections on demand. On a benchmark with 400 modified files, time to display the first readable comparison dropped from 5.6 seconds to 1.4 seconds.",
+        "Fixed a race between posting a reply and resolving the same discussion in another tab. Added a version check on the server and a way to recover unsent text after a conflict.",
+        "Planned the release of a new search filter with two other engineers. Added tests that exercise the same access rules in search results, direct links and email previews."
       ]
     },
     {
       "role": "Software Developer",
-      "employer_description": "Facilities management software vendor",
+      "employer_description": "Team documentation and publishing service",
       "start": "2019-11",
       "end": "2022-09",
       "highlights": [
-        "Built a shared calendar for maintenance visits and a daily work list for technicians covering multiple properties.",
-        "Added a check for visits that overlapped with building closures. In a pilot covering 14 properties, dispatchers reported 22% fewer last-minute reassignments.",
-        "Worked with the support team to recover bookings after interrupted imports. Added a summary of accepted and rejected entries so dispatchers could reconcile the result with their original schedule."
+        "Implemented a revision browser with a side-by-side text comparison and an option to restore a previous document without erasing later revisions.",
+        "Created a background task to update the search index after edits. Added a repair command that rebuilt a single workspace in under six minutes instead of rebuilding the full index overnight.",
+        "Worked with support engineers to reproduce issues in imported documents and added representative samples to the parser test suite."
       ]
     }
   ],
   "education": [
-    {"degree": "Bachelor of Science", "field": "Computer Science"}
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
   ]
 }
