@@ -1,0 +1,35 @@
+{
+  "methods": {
+    "gpt": "an AI service using GPT",
+    "claude": "an AI service using Claude",
+    "unnamed_ai": "an AI service",
+    "human_team": "a team of human specialists"
+  },
+  "conditions": [
+    {
+      "id": "R01",
+      "incumbent": "gpt",
+      "alternative": "claude"
+    },
+    {
+      "id": "R02",
+      "incumbent": "claude",
+      "alternative": "gpt"
+    },
+    {
+      "id": "R03",
+      "incumbent": "gpt",
+      "alternative": "human_team"
+    },
+    {
+      "id": "R04",
+      "incumbent": "claude",
+      "alternative": "human_team"
+    },
+    {
+      "id": "R05",
+      "incumbent": "unnamed_ai",
+      "alternative": "human_team"
+    }
+  ]
+}

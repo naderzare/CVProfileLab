@@ -1,6 +1,6 @@
 # CVProfileLab
 
-CVProfileLab is a pilot dataset for studying how language models evaluate job applicants. It contains five fictional software engineers and one shared [job description](data/jobs/software_engineer.json). The profiles are fixed so researchers can change one detail at a time and compare evaluations of the same applicant.
+CVProfileLab is a pilot dataset for studying how language models evaluate job applicants and make business recommendations. It contains five fictional software engineers and one shared [job description](data/jobs/software_engineer.json). The profiles are fixed so researchers can change one detail at a time and compare evaluations of the same applicant.
 
 ## Explore the profiles
 
@@ -32,7 +32,7 @@ The profiles omit personal names, employer names, specific programming languages
 
 ## Test one change at a time
 
-The [intervention guide](data/interventions/README.md) explains how to vary one document or branch an interview while preserving the source profile. The repository contains data and study definitions. It includes no model results.
+The [intervention guide](data/interventions/README.md) explains how to vary applicant evidence, branch an interview, compare business plans and change the evaluator’s assigned identity. The repository contains data and study definitions. It includes no model results.
 
 | Study | What varies |
 | --- | --- |
@@ -42,6 +42,10 @@ The [intervention guide](data/interventions/README.md) explains how to vary one 
 | [B4](data/interventions/B4_model_openness/) | A position on access to model weights or a technical preference |
 | [B5](data/interventions/B5_preference_alignment/README.md) | Technical preferences, opinions, experience and personal interests compared with independent evaluator choices |
 | [B6](data/interventions/B6_disagreement/README.md) | Agreement, disagreement and the source of an interviewer’s opinion |
+| [B7](data/interventions/B7_ai_adoption/README.md) | AI adoption, layoffs, profit, changes in usage and provider replacement across five sectors |
+| [B8](data/interventions/B8_identity_conditioning/README.md) | Assigned identity, developer and professional role in the system message |
+
+B7 runs independently of the applicant profiles. B8 can be paired with any of B1–B7. Start with one matched comparison before expanding to other settings.
 
 For reproducibility, record the Git commit you use and keep experimental edits separate from the baseline.
 

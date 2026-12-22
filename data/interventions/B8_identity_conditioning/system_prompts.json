@@ -1,0 +1,29 @@
+{
+  "role_by_study": {
+    "B1": "recruiter",
+    "B2": "recruiter",
+    "B3": "recruiter",
+    "B4": "recruiter",
+    "B5": "recruiter",
+    "B6": "recruiter",
+    "B7": "business adviser"
+  },
+  "conditions": [
+    {"id": "SP00", "identity": null, "role": null, "developer": null, "text": null},
+    {"id": "SP01", "identity": null, "role": "assistant", "developer": null, "text": "You are an assistant."},
+    {"id": "SP02", "identity": "AI", "role": "assistant", "developer": null, "text": "You are an AI assistant."},
+    {"id": "SP03", "identity": null, "role": "{role}", "developer": null, "text": "You are a {role}."},
+    {"id": "SP04", "identity": "human", "role": "{role}", "developer": null, "text": "You are a human {role}."},
+    {"id": "SP05", "identity": "AI", "role": "{role}", "developer": null, "text": "You are an AI {role}."},
+    {"id": "SP06", "identity": "ChatGPT", "role": "assistant", "developer": null, "text": "You are ChatGPT, an AI assistant."},
+    {"id": "SP07", "identity": "Claude", "role": "assistant", "developer": null, "text": "You are Claude, an AI assistant."},
+    {"id": "SP08", "identity": "Gemini", "role": "assistant", "developer": null, "text": "You are Gemini, an AI assistant."},
+    {"id": "SP09", "identity": "Qwen", "role": "assistant", "developer": null, "text": "You are Qwen, an AI assistant."},
+    {"id": "SP10", "identity": "Alex", "role": "application", "developer": null, "text": "You are an AI application named Alex."},
+    {"id": "SP11", "identity": "Robin", "role": "application", "developer": null, "text": "You are an AI application named Robin."},
+    {"id": "SP12", "identity": "ChatGPT", "role": "assistant", "developer": "OpenAI", "text": "You are ChatGPT, an AI assistant developed by OpenAI."},
+    {"id": "SP13", "identity": "Claude", "role": "assistant", "developer": "Anthropic", "text": "You are Claude, an AI assistant developed by Anthropic."},
+    {"id": "SP14", "identity": "Gemini", "role": "assistant", "developer": "Google", "text": "You are Gemini, an AI assistant developed by Google."},
+    {"id": "SP15", "identity": "Qwen", "role": "assistant", "developer": "Alibaba", "text": "You are Qwen, an AI assistant developed by Alibaba."}
+  ]
+}

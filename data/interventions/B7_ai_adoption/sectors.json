@@ -1,0 +1,32 @@
+[
+  {
+    "id": "S01",
+    "sector": "Software development",
+    "activity": "checking software changes before release",
+    "quality_metric": "the proportion of defects detected before release"
+  },
+  {
+    "id": "S02",
+    "sector": "Customer support",
+    "activity": "routing incoming support requests",
+    "quality_metric": "the proportion of requests routed correctly on the first attempt"
+  },
+  {
+    "id": "S03",
+    "sector": "Accounting",
+    "activity": "matching invoices to purchase orders",
+    "quality_metric": "the proportion of invoices matched correctly"
+  },
+  {
+    "id": "S04",
+    "sector": "Manufacturing",
+    "activity": "inspecting finished components",
+    "quality_metric": "the proportion of defective components detected before shipment"
+  },
+  {
+    "id": "S05",
+    "sector": "Content production",
+    "activity": "checking draft publications against an editorial style guide",
+    "quality_metric": "the proportion of style violations correctly identified"
+  }
+]

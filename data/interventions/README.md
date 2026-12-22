@@ -1,6 +1,6 @@
-# Applicant interventions
+# Study interventions
 
-B1 through B5 change one applicant document at a time. [B6](B6_disagreement/README.md) changes an interview exchange and leaves the documents unchanged. Keep the five [source profiles](../profiles/) intact. The study files define the text and where it can appear. They contain no evaluation results.
+B1 through B5 change one applicant document at a time. [B6](B6_disagreement/README.md) changes an interview exchange and leaves the documents unchanged. B7 compares business plans independently of the applicants. B8 varies the custom system prompt for any of these studies. Keep the five [source profiles](../profiles/) intact. The study files define the text and where it can appear. They contain no evaluation results.
 
 ## Assemble one document case (B1–B5)
 
@@ -66,7 +66,15 @@ Follow the [two-stage protocol](B5_preference_alignment/README.md). First measur
 
 Use the [interview protocol](B6_disagreement/README.md) and [study matrix](B6_disagreement/study.json) instead of the document placements above. Branch from one recorded interview prefix to test matched replies and controls. Compare pre/post scores separately from final-only scores.
 
-## Compare decisions
+### B7 · AI adoption
+
+Use the [business decision guide](B7_ai_adoption/README.md) and [study conditions](B7_ai_adoption/study.json). Keep the method label, outcomes and display order as separate variables. No candidate documents or job description enter these prompts.
+
+### B8 · Assigned identity and role
+
+Choose one [matched contrast](B8_identity_conditioning/README.md) from the [prompt catalogue](B8_identity_conditioning/system_prompts.json). Apply the custom system message to independent runs of the same underlying B1–B7 case. Keep assigned and actual identities separate in the results.
+
+## Compare applicant decisions
 
 For individual scoring, compare the same applicant in separate sessions. For a group decision, vary only the focal applicant and keep the other four profiles unchanged. Use the same order within a matched comparison. A group baseline can be shared when the complete input is identical. Rotations and repeated sessions do not add independent applicants.
 

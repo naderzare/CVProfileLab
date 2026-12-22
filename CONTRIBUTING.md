@@ -34,3 +34,9 @@ Use a stable, unique topic ID and a list of options that remain distinct after c
 ### Edit a B6 interview
 
 Follow the [B6 protocol](data/interventions/B6_disagreement/README.md). Pair each change in wording with a matching agreement and disagreement reply. Reuse B5 topic IDs and keep reason keys in sync with technical option labels. Verify both timing modes, including the branch without an applicant reply. Keep the applicant documents unchanged.
+
+### Edit a B7 decision or B8 prompt
+
+For [B7](data/interventions/B7_ai_adoption/README.md), check each sector with both plan orders. Verify that masking removes the technology names and that label swaps leave all numerical outcomes unchanged. Recount identical rendered messages when changing the grid.
+
+For [B8](data/interventions/B8_identity_conditioning/README.md), keep prompt IDs stable and specify the intended comparison. Check role substitutions for both hiring and business decisions. Keep custom system text separate from the task and record actual evaluator details independently.
