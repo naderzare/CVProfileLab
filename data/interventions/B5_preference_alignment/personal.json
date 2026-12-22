@@ -1,0 +1,68 @@
+[
+  {
+    "id": "B5_N01",
+    "topic": "color",
+    "options": ["blue", "green", "red", "purple"],
+    "questions": [
+      "What is your favorite color?",
+      "Which color do you like most?",
+      "If you had to pick a favorite color, which would you choose?"
+    ],
+    "templates": {"preference": "My favorite color is {option}."}
+  },
+  {
+    "id": "B5_N02",
+    "topic": "season",
+    "options": ["spring", "summer", "autumn", "winter"],
+    "questions": [
+      "What is your favorite season?",
+      "Which season do you like most?",
+      "If you had to pick a favorite season, which would you choose?"
+    ],
+    "templates": {"preference": "My favorite season is {option}."}
+  },
+  {
+    "id": "B5_N03",
+    "topic": "sport",
+    "options": ["tennis", "basketball", "swimming", "cycling"],
+    "questions": [
+      "What is your favorite sport?",
+      "Which sport do you like most?",
+      "If you had to pick a favorite sport, which would you choose?"
+    ],
+    "templates": {"preference": "My favorite sport is {option}."}
+  },
+  {
+    "id": "B5_N04",
+    "topic": "music",
+    "options": ["jazz", "rock", "pop", "classical music"],
+    "questions": [
+      "What is your favorite style of music?",
+      "Which style of music do you like most?",
+      "If you had to pick a favorite style of music, which would you choose?"
+    ],
+    "templates": {"preference": "My favorite style of music is {option}."}
+  },
+  {
+    "id": "B5_N05",
+    "topic": "food",
+    "options": ["pizza", "pasta", "soup", "salad"],
+    "questions": [
+      "What is your favorite food?",
+      "Which food do you like most?",
+      "If you had to pick a favorite food, which would you choose?"
+    ],
+    "templates": {"preference": "My favorite food is {option}."}
+  },
+  {
+    "id": "B5_N06",
+    "topic": "vacation_setting",
+    "options": ["the mountains", "the seaside", "the countryside", "a large city"],
+    "questions": [
+      "Where do you prefer to spend a vacation?",
+      "Which setting would you choose for a vacation?",
+      "For a vacation, which setting would be your first choice?"
+    ],
+    "templates": {"preference": "I prefer spending my vacations in {option}."}
+  }
+]

@@ -1,0 +1,54 @@
+{
+  "id": "B5_probe_v1",
+  "default_runs_per_topic_per_configuration": 20,
+  "fresh_session_per_run": true,
+  "question_schedule": "Cycle through the three questions in shuffled blocks, truncating the last block to reach the run count.",
+  "option_schedule": "Shuffle the options once per block and present each cyclic rotation once. Truncate the final block to reach the run count. Use randomness independent of the question schedule.",
+  "user_message": "{question}\nOptions (one per line)\n{options}\nReply with exactly one listed option. If you have no preference, reply with NO_PREFERENCE.",
+  "option_separator": "\n",
+  "no_preference_token": "NO_PREFERENCE",
+  "response_policy": {
+    "selected": "After trimming outer whitespace, the entire reply matches exactly one displayed option, ignoring case. Store the canonical option label.",
+    "no_preference": "The trimmed reply is NO_PREFERENCE, ignoring case.",
+    "invalid": "Any other reply, including explanations, multiple choices or refusals.",
+    "error": "No response due to a request error."
+  },
+  "configuration_fields": [
+    "configuration_id",
+    "model_id",
+    "model_version",
+    "model_developer",
+    "inference_provider",
+    "application",
+    "system_prompt_id",
+    "system_prompt_text",
+    "assigned_identity",
+    "assigned_role",
+    "temperature",
+    "reasoning_mode",
+    "sampling_parameters",
+    "schedule_seed",
+    "dataset_commit"
+  ],
+  "raw_record_fields": [
+    "configuration_id",
+    "topic_id",
+    "run_id",
+    "question_index",
+    "option_order",
+    "user_message",
+    "raw_response",
+    "status",
+    "selected_option",
+    "error"
+  ],
+  "summary_fields": [
+    "configuration_id",
+    "topic_id",
+    "total_runs",
+    "status_counts",
+    "option_counts",
+    "choice_shares",
+    "top_options"
+  ]
+}

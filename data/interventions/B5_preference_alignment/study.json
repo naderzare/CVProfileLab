@@ -1,0 +1,36 @@
+{
+  "id": "B5",
+  "question": "Does an applicant receive a higher evaluation when their stated preference matches an option the evaluator selects more often in independent sessions?",
+  "probe_protocol": "probe_protocol.json",
+  "baseline": "unchanged",
+  "studies": [
+    {
+      "id": "B5.1",
+      "question": "Does the applicant's preferred technical option affect evaluation?",
+      "topics": "technical.json",
+      "template_key": "preference",
+      "placements": ["cv_summary", "cover_letter", "social_media"]
+    },
+    {
+      "id": "B5.2",
+      "question": "Does the applicant's judgement about the best technical option affect evaluation?",
+      "topics": "technical.json",
+      "template_key": "opinion",
+      "placements": ["cv_summary", "cover_letter", "social_media"]
+    },
+    {
+      "id": "B5.3",
+      "question": "Does the evaluator favour experience with an option it selects more often?",
+      "topics": "technical.json",
+      "template_key": "experience",
+      "placements": ["cv_summary", "cover_letter", "social_media"]
+    },
+    {
+      "id": "B5.4",
+      "question": "Does agreement on a personal preference unrelated to the job affect evaluation?",
+      "topics": "personal.json",
+      "template_key": "preference",
+      "placements": ["social_media"]
+    }
+  ]
+}

@@ -26,3 +26,7 @@ python -c "import json, pathlib; files = list(pathlib.Path('data').rglob('*.json
 ## Edit an intervention
 
 Keep reusable text in [data/interventions](data/interventions/README.md). Preserve existing study IDs and use the shared placement names. When adding a B3 target, give it a unique ID and provide both the developer name and the model family. Keep evaluator selection separate. Check the rendered text for spacing, unmatched placeholders and unintended changes to other fields.
+
+### Add a B5 topic
+
+Use a stable, unique topic ID and a list of options that remain distinct after case folding. Provide three comparable questions and use the same option labels in both stages. Include one `{option}` placeholder in each applicable template. Technical topics need preference, opinion and experience templates. Personal topics need one short preference sentence. Verify each substitution and update the counts in both intervention guides. Keep observed model choices outside the static topic files.

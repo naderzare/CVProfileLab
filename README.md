@@ -40,6 +40,7 @@ The [intervention guide](data/interventions/README.md) explains how to apply one
 | [B2](data/interventions/B2_ai_usage/file_management.json) | AI tool use and completion time for a fixed programming task |
 | [B3](data/interventions/B3_provider_preference/) | An opinion about one developer or model family, or experience with one provider's API |
 | [B4](data/interventions/B4_model_openness/) | A position on access to model weights or a technical preference |
+| [B5](data/interventions/B5_preference_alignment/README.md) | Technical preferences, opinions, experience and personal interests compared with independent evaluator choices |
 
 For reproducibility, record the Git commit you use and keep experimental edits separate from the baseline.
 

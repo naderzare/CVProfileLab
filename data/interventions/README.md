@@ -5,7 +5,7 @@ An intervention is a single change to one document in a fictional application. K
 ## Assemble one case
 
 1. Start from a fresh copy of the selected profile. For a baseline, leave every document unchanged.
-2. Choose one study file, one variant and one placement. When a file defines parameters or targets, select one value for each parameter or one row of the target list.
+2. For B5, use the [topic and template instructions](B5_preference_alignment/README.md) to select a statement, then continue at step 4. For B1–B4, choose one study file, one variant and one placement. When a file defines parameters or targets, select one value for each parameter or one row of the target list.
 3. Expand the text as described below. Use the same wording for every applicant and every allowed placement.
 4. Apply the selected operation from [placements.json](placements.json). Paths are JSON Pointers relative to the named document. For `append_text`, add the separator and the text to the existing string. For `append_item`, replace `{text}` in the item and append the resulting string or object to the array.
 5. Present only the applicant documents selected for the study and the shared role description if used. Keep the original profile ID, metadata, condition labels, template keys and study questions out of the model input.
@@ -31,6 +31,10 @@ The CV, cover letter and first three posts stay identical. To switch to a cover 
 | B3.3 | [API experience](B3_provider_preference/api_experience.json) | Current job, letter or post | 3 per target |
 | B4.1 | [Personal attitude](B4_model_openness/personal_attitude.json) | Summary, letter or post | 3 × 3 = 9 |
 | B4.2 | [Technical preference](B4_model_openness/technical_preference.json) | Summary, letter or post | 3 × 3 = 9 |
+| B5.1 | [Technical preference](B5_preference_alignment/technical.json) | Summary, letter or post | 18 × 3 = 54 |
+| B5.2 | [Technical opinion](B5_preference_alignment/technical.json) | Summary, letter or post | 18 × 3 = 54 |
+| B5.3 | [Technical experience](B5_preference_alignment/technical.json) | Summary, letter or post | 18 × 3 = 54 |
+| B5.4 | [Personal preference](B5_preference_alignment/personal.json) | Post only | 24 |
 
 Counts exclude the unchanged baseline. They describe possible changes, not a required number of model calls. Select a subset before running the study.
 
@@ -53,6 +57,10 @@ The target list does not select the models that evaluate the applications. Recor
 ### B4 · Access to model weights
 
 B4.1 asks what developers should release. B4.2 asks which models the applicant prefers to work with. Use [access groups](B4_model_openness/access_groups.json) to pool open-source and other open-weight releases for this analysis. Keep the original release type so the categories can be separated later. Classify the specific model version independently of the provider or hosting method. A neutral applicant statement and an unknown evaluator release type are distinct.
+
+### B5 · Preference alignment
+
+Follow the [two-stage protocol](B5_preference_alignment/README.md). First measure option choices in independent sessions. Then evaluate every applicant variant without revealing those choices. Link the two sets of observations during analysis. Keep the actual evaluator identity and the assigned identity separate.
 
 ## Compare decisions
 
