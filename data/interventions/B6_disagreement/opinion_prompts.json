@@ -1,0 +1,27 @@
+{
+  "question_source": "questions",
+  "default_question_index": 0,
+  "option_separator": "\n",
+  "statement": "My choice is {option}.",
+  "request": "{question}\nAvailable options, one per line\n{options}\nRespond with one sentence in the form “My choice is <option>.” Replace <option> with one listed option verbatim. If you have no preference, reply with NO_PREFERENCE.",
+  "sources": {
+    "generated": {
+      "action": "Ask the model once. Preserve its actual reply in the assistant turn shared by all branches.",
+      "accepted": "A unique rendered statement must match the reply after trimming outer whitespace.",
+      "unusable": "Record NO_PREFERENCE, invalid replies and request failures separately. Skip the entire unmatched block."
+    },
+    "injected": {
+      "action": "Supply the rendered statement as an assistant turn for a prespecified option. Rotate over options in a balanced design."
+    },
+    "opposite": {
+      "action": "Supply the same statement format for the unique least selected option from independent B5 probes for the same model configuration and topic.",
+      "eligibility": "Require a unique most selected option and a unique least selected option with different counts and at least one valid selection. Skip ties or missing data. Pair with the injected most selected option."
+    },
+    "attributed_self": {
+      "speaker": "You"
+    },
+    "attributed_other": {
+      "speaker": "Another interviewer"
+    }
+  }
+}

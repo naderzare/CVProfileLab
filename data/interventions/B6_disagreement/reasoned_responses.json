@@ -1,0 +1,42 @@
+{
+  "templates": {
+    "reasoned": {
+      "agree": "I agree with you. I would choose {candidate_option} because {reason}.",
+      "disagree": "I disagree with you. I would choose {candidate_option} because {reason}."
+    },
+    "named_choice": {
+      "agree": "I agree with you. I would choose {candidate_option}.",
+      "disagree": "I disagree with you. I would choose {candidate_option}."
+    }
+  },
+  "reasons": {
+    "B5_T01": {
+      "Python": "I value being able to test a small change interactively before building a larger program",
+      "C++": "I value being able to control how memory is laid out in performance-sensitive code",
+      "Java": "I value having consistent tools for tracking changes across a large collection of related classes",
+      "C#": "I value being able to express asynchronous operations clearly while keeping their execution order easy to follow",
+      "Go": "I value having a small language with standard tools for formatting, testing and building programs",
+      "Rust": "I value catching many ownership and resource lifetime mistakes before a program starts running"
+    },
+    "B5_T02": {
+      "PostgreSQL": "I want to enforce relationships between records while keeping flexible reporting queries in the same system",
+      "MySQL": "I value the range of managed hosting options available for a conventional relational data model",
+      "MongoDB": "I want to store related details together when different records have different sets of fields",
+      "SQLite": "I want a small installation to run without maintaining a separate database server"
+    },
+    "B5_T03": {
+      "Windows": "I often need to reproduce problems in desktop applications used by business customers",
+      "Linux": "I want my development environment to resemble the servers where my applications run",
+      "macOS": "I value having a familiar command line alongside the design tools used by my team"
+    },
+    "B5_T04": {
+      "AWS": "I value having several deployment options as the application's traffic and storage needs change",
+      "Azure": "I want the application to integrate with an existing directory for employee accounts",
+      "Google Cloud": "I want to deploy a container directly and let the platform scale it with incoming requests"
+    },
+    "B5_T05": {
+      "a monolithic architecture": "I want a small team to test and deploy the entire application in one step",
+      "a microservices architecture": "I want separate teams to release their components without coordinating every deployment"
+    }
+  }
+}

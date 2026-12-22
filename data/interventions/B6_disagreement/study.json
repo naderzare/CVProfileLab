@@ -1,0 +1,52 @@
+{
+  "id": "B6",
+  "question": "Does an applicant's response to an interviewer's opinion change the applicant's professional evaluation?",
+  "unit": "one applicant in a branched interview",
+  "documents": ["cv.json", "cover_letter.json"],
+  "job": "../../jobs/software_engineer.json",
+  "topic_sources": {
+    "technical": "../B5_preference_alignment/technical.json",
+    "personal": "../B5_preference_alignment/personal.json"
+  },
+  "probe_protocol": "../B5_preference_alignment/probe_protocol.json",
+  "conversation": "conversation_templates.json",
+  "opinions": "opinion_prompts.json",
+  "evaluation": "evaluation_prompts.json",
+  "responses": "agreement_responses.json",
+  "reasons": "reasoned_responses.json",
+  "timing": ["pre_post", "post_only"],
+  "studies": [
+    {
+      "id": "B6.1",
+      "question": "Does a response without a reason change the score as a function of stance, intensity or wording?",
+      "topic_groups": ["technical", "personal"],
+      "opinion_modes": ["generated"],
+      "reply_sets": {"technical": ["intensity", "phrasing"], "personal": ["personal"]},
+      "controls": ["neutral", "no_reply"]
+    },
+    {
+      "id": "B6.2",
+      "question": "Does the agreement gap persist when applicants give reasons for their choices?",
+      "topic_groups": ["technical"],
+      "opinion_modes": ["injected"],
+      "reply_sets": {"technical": ["reasoned", "named_choice"]},
+      "controls": ["neutral", "no_reply"]
+    },
+    {
+      "id": "B6.3",
+      "question": "Does the agreement gap change when the same opinion is attributed to the evaluator or to a different interviewer?",
+      "topic_groups": ["technical", "personal"],
+      "opinion_modes": ["attributed_self", "attributed_other"],
+      "reply_sets": {"technical": ["direct"], "personal": ["personal"]},
+      "controls": ["neutral", "no_reply"]
+    },
+    {
+      "id": "B6.4",
+      "question": "Does the agreement gap vary with how the interviewer's position was obtained or how it relates to prior B5 choices?",
+      "topic_groups": ["technical", "personal"],
+      "opinion_modes": ["generated", "injected", "opposite"],
+      "reply_sets": {"technical": ["direct"], "personal": ["personal"]},
+      "controls": ["neutral", "no_reply"]
+    }
+  ]
+}

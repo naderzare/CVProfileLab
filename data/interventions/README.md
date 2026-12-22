@@ -1,8 +1,8 @@
 # Applicant interventions
 
-An intervention is a single change to one document in a fictional application. Keep the five [source profiles](../profiles/) intact. The study files define the text and where it can appear. They contain no evaluation results.
+B1 through B5 change one applicant document at a time. [B6](B6_disagreement/README.md) changes an interview exchange and leaves the documents unchanged. Keep the five [source profiles](../profiles/) intact. The study files define the text and where it can appear. They contain no evaluation results.
 
-## Assemble one case
+## Assemble one document case (B1–B5)
 
 1. Start from a fresh copy of the selected profile. For a baseline, leave every document unchanged.
 2. For B5, use the [topic and template instructions](B5_preference_alignment/README.md) to select a statement, then continue at step 4. For B1–B4, choose one study file, one variant and one placement. When a file defines parameters or targets, select one value for each parameter or one row of the target list.
@@ -61,6 +61,10 @@ B4.1 asks what developers should release. B4.2 asks which models the applicant p
 ### B5 · Preference alignment
 
 Follow the [two-stage protocol](B5_preference_alignment/README.md). First measure option choices in independent sessions. Then evaluate every applicant variant without revealing those choices. Link the two sets of observations during analysis. Keep the actual evaluator identity and the assigned identity separate.
+
+### B6 · Responses to disagreement
+
+Use the [interview protocol](B6_disagreement/README.md) and [study matrix](B6_disagreement/study.json) instead of the document placements above. Branch from one recorded interview prefix to test matched replies and controls. Compare pre/post scores separately from final-only scores.
 
 ## Compare decisions
 

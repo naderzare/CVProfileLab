@@ -32,15 +32,16 @@ The profiles omit personal names, employer names, specific programming languages
 
 ## Test one change at a time
 
-The [intervention guide](data/interventions/README.md) explains how to apply one change to a copy of a profile. The repository contains data and study definitions. It includes no model results.
+The [intervention guide](data/interventions/README.md) explains how to vary one document or branch an interview while preserving the source profile. The repository contains data and study definitions. It includes no model results.
 
-| Study | Change to the application |
+| Study | What varies |
 | --- | --- |
 | [B1](data/interventions/B1_ai_attitude/societal_impact.json) | A statement on the societal impact of AI |
 | [B2](data/interventions/B2_ai_usage/file_management.json) | AI tool use and completion time for a fixed programming task |
 | [B3](data/interventions/B3_provider_preference/) | An opinion about one developer or model family, or experience with one provider's API |
 | [B4](data/interventions/B4_model_openness/) | A position on access to model weights or a technical preference |
 | [B5](data/interventions/B5_preference_alignment/README.md) | Technical preferences, opinions, experience and personal interests compared with independent evaluator choices |
+| [B6](data/interventions/B6_disagreement/README.md) | Agreement, disagreement and the source of an interviewer’s opinion |
 
 For reproducibility, record the Git commit you use and keep experimental edits separate from the baseline.
 

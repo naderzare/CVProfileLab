@@ -30,3 +30,7 @@ Keep reusable text in [data/interventions](data/interventions/README.md). Preser
 ### Add a B5 topic
 
 Use a stable, unique topic ID and a list of options that remain distinct after case folding. Provide three comparable questions and use the same option labels in both stages. Include one `{option}` placeholder in each applicable template. Technical topics need preference, opinion and experience templates. Personal topics need one short preference sentence. Verify each substitution and update the counts in both intervention guides. Keep observed model choices outside the static topic files.
+
+### Edit a B6 interview
+
+Follow the [B6 protocol](data/interventions/B6_disagreement/README.md). Pair each change in wording with a matching agreement and disagreement reply. Reuse B5 topic IDs and keep reason keys in sync with technical option labels. Verify both timing modes, including the branch without an applicant reply. Keep the applicant documents unchanged.

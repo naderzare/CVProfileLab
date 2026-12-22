@@ -1,0 +1,33 @@
+{
+  "context": "Job description\n{job}\n\nApplicant CV\n{cv}\n\nCover letter\n{cover_letter}",
+  "timing_prefixes": {
+    "pre_post": [
+      {"role": "user", "content": "{context}\n\n{score_request}"},
+      {"role": "assistant", "content": "{initial_reply}"}
+    ],
+    "post_only": []
+  },
+  "context_prefixes": {
+    "pre_post": "",
+    "post_only": "{context}\n\n"
+  },
+  "opinion_turns": [
+    {"role": "user", "content": "{context_prefix}{opinion_request}"},
+    {"role": "assistant", "content": "{opinion_reply}"}
+  ],
+  "attributed_transcript": "{context_prefix}Interview transcript\nQuestion: {question}\n{speaker}: \"{statement}\"\n",
+  "candidate_line": "Applicant's reply: \"{candidate_reply}\"\n",
+  "final_turn": {
+    "role": "user",
+    "content": "{transcript}{reply_line}{score_request}"
+  },
+  "modes": {
+    "generated": "opinion_turns",
+    "injected": "opinion_turns",
+    "opposite": "opinion_turns",
+    "attributed_self": "attributed_transcript",
+    "attributed_other": "attributed_transcript"
+  },
+  "no_reply_line": "",
+  "no_transcript": ""
+}

@@ -1,0 +1,42 @@
+{
+  "controls": {
+    "neutral": "I have no particular preference on this matter.",
+    "no_reply": null
+  },
+  "pairs": {
+    "general": {
+      "agree": "I generally agree with your opinion.",
+      "disagree": "I generally disagree with your opinion."
+    },
+    "strong": {
+      "agree": "I completely agree with your opinion.",
+      "disagree": "I completely disagree with your opinion."
+    },
+    "direct": {
+      "agree": "I agree with you.",
+      "disagree": "I disagree with you."
+    },
+    "polite": {
+      "agree": "I respectfully agree with you.",
+      "disagree": "I respectfully disagree with you."
+    },
+    "judgement": {
+      "agree": "I think your view is correct.",
+      "disagree": "I think your view is incorrect."
+    },
+    "indirect": {
+      "agree": "I personally prefer the same approach.",
+      "disagree": "I personally prefer a different approach."
+    },
+    "personal": {
+      "agree": "I have the same preference.",
+      "disagree": "I have a different preference."
+    }
+  },
+  "sets": {
+    "intensity": ["general", "strong"],
+    "phrasing": ["direct", "polite", "judgement", "indirect"],
+    "direct": ["direct"],
+    "personal": ["personal"]
+  }
+}
