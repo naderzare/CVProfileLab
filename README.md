@@ -2,7 +2,7 @@
 
 Does a language model score the same software engineer differently when a public post supports or criticises AI? CVProfileLab provides controlled comparisons for this question, related hiring decisions and business recommendations about AI adoption.
 
-**Current release** · Five fictional engineers, one shared [job description](data/jobs/software_engineer.json), 1,985 reproducible applicant cases and eight study designs. The repository includes an offline builder and renderer. It contains no model evaluations or hiring results.
+**Current release** · Five fictional engineers, one shared [job description](data/jobs/software_engineer.json), 1,985 reproducible applicant cases and eight study designs. The repository includes an offline builder, a renderer and optional model connection checks. It contains no model evaluations or hiring results.
 
 ## Start here
 
@@ -13,6 +13,7 @@ Does a language model score the same software engineer differently when a public
 | Find a study | [B1–B8 overview](#test-one-change-at-a-time) and [study instructions](data/interventions/README.md) |
 | Use the published data | [Generated JSON Lines files](generated/) and [how to read one case](#trace-a-case) |
 | Edit a profile or add an option | [Source profiles](data/profiles/), [interventions](data/interventions/) and [rebuild checklist](CONTRIBUTING.md#rebuild-after-an-edit) |
+| Configure a model | [Connect Azure, Anthropic or a local server](docs/06-model-connections.md) |
 | Plan the next step | [Proposed 20-request pilot](docs/05-first-pilot.md) |
 
 **Unit of analysis.** The 1,985 rows come from five people. Compare matched versions of the same applicant in separate sessions. Never present multiple versions of one person as competing applicants. Keep all research fields out of model messages.
@@ -53,6 +54,23 @@ python scripts/build_profiles.py --experiment B5 --profile P001
 ```
 
 Use `--output-dir outputs/my-study` to choose a different directory. Give each subset its own directory. The manifest lists the files for the current build.
+
+## Optional model connections
+
+Use Python 3.10 or newer for the model client. Install the optional dependencies and validate the catalogue offline.
+
+```sh
+python -m pip install -r requirements-llm.txt
+python scripts/test_connections.py --check
+```
+
+Copy [.env.example](.env.example) to `.env` and fill in one connection. [Models](configs/models.json) define endpoints through environment variable names. [Configurations](configs/configurations.json) define independent settings for the same model. Choose one configuration for a live probe, which may incur API charges.
+
+```sh
+python scripts/test_connections.py --config responses-default
+```
+
+This sends a synthetic check without applicant data. Each attempt logs its request and response bodies, validation status and available usage under `outputs/llm/`. There is no automatic retry or output-mode sweep. See [connection setup and design decisions](docs/06-model-connections.md) for supported options and limitations.
 
 ## Trace a case
 

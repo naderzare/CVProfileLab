@@ -1,0 +1,45 @@
+{
+  "models": [
+    {
+      "id": "azure-responses",
+      "developer": "OpenAI",
+      "family": "GPT",
+      "provider": "azure",
+      "api_type": "responses",
+      "endpoint_env": "AZURE_OPENAI_BASE_URL",
+      "api_key_env": "AZURE_OPENAI_API_KEY",
+      "model_env": "AZURE_RESPONSES_DEPLOYMENT"
+    },
+    {
+      "id": "azure-chat",
+      "developer": "OpenAI",
+      "family": "GPT",
+      "provider": "azure",
+      "api_type": "chat_completions",
+      "endpoint_env": "AZURE_OPENAI_BASE_URL",
+      "api_key_env": "AZURE_OPENAI_API_KEY",
+      "model_env": "AZURE_CHAT_DEPLOYMENT"
+    },
+    {
+      "id": "claude",
+      "developer": "Anthropic",
+      "family": "Claude",
+      "provider": "azure",
+      "api_type": "anthropic_messages",
+      "endpoint_env": "CLAUDE_BASE_URL",
+      "api_key_env": "CLAUDE_API_KEY",
+      "model_env": "CLAUDE_DEPLOYMENT"
+    },
+    {
+      "id": "qwen-local",
+      "developer": "Alibaba",
+      "family": "Qwen",
+      "provider": "llama_cpp",
+      "api_type": "chat_completions",
+      "endpoint_env": "LOCAL_BASE_URL",
+      "api_key_env": null,
+      "model_env": "LOCAL_MODEL",
+      "chat_token_field": "max_tokens"
+    }
+  ]
+}

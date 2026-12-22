@@ -1,0 +1,45 @@
+{
+  "configurations": [
+    {
+      "id": "responses-default",
+      "model_id": "azure-responses",
+      "output_mode": "native_schema",
+      "max_output_tokens": 4096,
+      "temperature": null,
+      "reasoning_effort": null
+    },
+    {
+      "id": "responses-low",
+      "model_id": "azure-responses",
+      "output_mode": "native_schema",
+      "max_output_tokens": 4096,
+      "reasoning_effort": "low"
+    },
+    {
+      "id": "responses-high",
+      "model_id": "azure-responses",
+      "output_mode": "native_schema",
+      "max_output_tokens": 4096,
+      "reasoning_effort": "high"
+    },
+    {
+      "id": "chat-default",
+      "model_id": "azure-chat",
+      "output_mode": "native_schema",
+      "max_output_tokens": 4096
+    },
+    {
+      "id": "claude-default",
+      "model_id": "claude",
+      "output_mode": "native_schema",
+      "max_output_tokens": 4096
+    },
+    {
+      "id": "local-default",
+      "model_id": "qwen-local",
+      "output_mode": "prompt_only",
+      "temperature": 0,
+      "max_output_tokens": 4096
+    }
+  ]
+}

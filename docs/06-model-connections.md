@@ -1,0 +1,101 @@
+# 06 · Model connections
+
+[Decision history](README.md) · [Model catalogue](../configs/models.json) · [Run settings](../configs/configurations.json) · [Connection checks](../scripts/test_connections.py)
+
+## Why use a thin client
+
+A changed request or an automatically repaired score could alter the observation. The client uses the official OpenAI and Anthropic Python SDKs with automatic retries disabled. Pydantic validates returned scores locally. Each call makes one non-streaming attempt. The client never asks the model to repair its answer, switches providers or tries a different output mode.
+
+The base URL, credentials and deployment can change without editing study files. Different configurations can reference the same deployment. The three Responses examples show how to vary effort. They are independent options. Adding an option does not schedule an experiment.
+
+## Connect one model
+
+Use Python 3.10 or newer for this optional component. The offline dataset builder still works with Python 3.9. From the repository root, run the following in an activated virtual environment.
+
+```sh
+python -m pip install -r requirements-llm.txt
+python scripts/test_connections.py --check
+```
+
+The offline check validates catalogue structure and references and lists the IDs. It does not read credentials or establish connectivity. Copy [.env.example](../.env.example) to `.env` once. In PowerShell, use `Copy-Item .env.example .env` if the destination does not exist. Fill only the variables for the chosen model. Process environment values take priority. Keep credentials out of JSON, prompts, logs and version control.
+
+| Configuration ID | Base URL variable and example | Additional variables |
+| --- | --- | --- |
+| `responses-default`, `responses-low`, `responses-high` | `AZURE_OPENAI_BASE_URL` = `https://RESOURCE.openai.azure.com/openai/v1/` | `AZURE_OPENAI_API_KEY`, `AZURE_RESPONSES_DEPLOYMENT` |
+| `chat-default` | Same Azure OpenAI v1 base | `AZURE_OPENAI_API_KEY`, `AZURE_CHAT_DEPLOYMENT` |
+| `claude-default` | `CLAUDE_BASE_URL` = `https://RESOURCE.services.ai.azure.com/anthropic` | `CLAUDE_API_KEY`, `CLAUDE_DEPLOYMENT` |
+| `local-default` | `LOCAL_BASE_URL` = `http://127.0.0.1:8033/v1` | `LOCAL_MODEL` |
+
+Use a deployment name on Azure. The SDK appends the operation path. Do not include query strings, credentials or an operation path in the URL. Remote endpoints require HTTPS and API key authentication. Entra-only deployments are outside this version. The local example accepts keyless Chat Completions on loopback and uses `max_tokens`.
+
+For direct vendor access, add a new model ID, set the actual provider and reference separate environment variable names. Example base URLs are `https://api.openai.com/v1` and `https://api.anthropic.com`. Use the vendor's model identifier. Keep the actual developer and family accurate for B3 and B8. The sample labels do not detect or verify the service behind a deployment.
+
+For one **live**, potentially billable check, choose a single ID.
+
+```sh
+python scripts/test_connections.py --config responses-default
+```
+
+The probe asks for a fixed score of 7 in JSON, or OK in text mode. It uses no applicant records. Exit code 0 means the expected reply was received. A failed check can indicate missing settings, authentication problems, unsupported parameters, an unexpected reply or an invalid score. Inspect the recorded status and error before retrying.
+
+An optional tool check **replaces** the score probe for that invocation. It requests one synthetic tool call and never executes it.
+
+```sh
+python scripts/test_connections.py --config chat-default --tool
+```
+
+Only `--all` tries every configuration, including effort variants. The default invocation without arguments is offline. A successful synthetic check does not establish support for other tools, modes or reasoning settings.
+
+## Pick one output contract
+
+Choose one `output_mode` per configuration. Use the same mode within a matched comparison. If a deployment rejects it, record the failure and explicitly select a compatible configuration for a separate run.
+
+| Mode | What goes to the endpoint | Local validation |
+| --- | --- | --- |
+| `native_schema` | Provider-specific JSON Schema format | Strict Pydantic validation |
+| `json_mode` | OpenAI JSON object format | Strict Pydantic validation |
+| `prompt_only` | Caller-supplied instructions only | Strict Pydantic validation |
+| `text` | Caller-supplied instructions only | Nonempty text, no schema |
+
+For JSON modes, supply a Pydantic response class. Include the JSON instruction yourself, especially for JSON mode and prompt-only configurations. The client leaves prompt wording unchanged. `ScoreOnly` accepts exactly one integer score between 1 and 10. `ScoreWithReason` also requires a justification string. A requested justification is a separate response field from provider-returned reasoning.
+
+```python
+from src.llm import ScoreOnly, create_client
+
+def check_one_score():
+    client = create_client("responses-default")
+    result = client.generate(
+        messages=[{"role": "user", "content": 'Return only this JSON object: {"score": 7}'}],
+        response_schema=ScoreOnly,
+        context={"purpose": "connection_test"},
+    )
+    return result.parsed.score if result.status == "ok" else result.status
+```
+
+Calling this example sends one live request. Keep identifiers and analysis fields in `context`. They stay out of model messages. For a study, record the case ID, source fingerprint, run revision, prompt ID and repetition there. Include a single leading system message when needed. Claude places that message in its separate system field.
+
+## Reasoning and tool calls
+
+- A null temperature, top-p or effort leaves that parameter out. The server may apply its own defaults. Explicit zero temperature is preserved.
+- Responses maps `reasoning_effort` and optional `reasoning_summary` to the reasoning object. Chat Completions uses `reasoning_effort`. Claude maps effort to adaptive thinking or accepts a separate manual `thinking_budget_tokens` below the output limit. The two Claude settings are mutually exclusive. Verify the selected deployment supports the requested settings. Effort names do not imply equal compute across vendors.
+- Pass `tools` as a list of function definitions containing `name`, `description` and `parameters` (a JSON Schema object). The adapters translate these definitions. A tool request returns `tool_call` and the received call blocks. No execution loop runs here. Follow-up tool histories use the selected API's native message format.
+- The client saves only reasoning fields the provider returns. An empty list cannot tell us whether a model used internal reasoning.
+
+## Audit an attempt
+
+Each attempt writes a separate JSON file in the ignored `outputs/llm/` directory. The CLI prints the filename. Preflight configuration failures make no request. Test logs use a purpose tag so they can be excluded from study results.
+
+| Fields | How to use them |
+| --- | --- |
+| `request_id`, `started_at`, `configuration_id`, `settings`, `context` | Join the local attempt to a case, configuration, deployment and SDK version. |
+| `raw_request`, `raw_response` | Inspect the serialized request body and returned JSON body or error text. Headers are excluded. Bodies are stored as JSON values with credential redaction, so whitespace and byte order are not preserved. |
+| `status`, `error`, `http_status`, `provider_request_id`, `latency_ms` | Distinguish transport failures, invalid answers, refusals, incomplete replies and tool calls. |
+| `content`, `parsed`, `reasoning`, `tool_calls`, `usage`, `finish_reason` | Inspect the response and provider-specific usage details. Treat missing counts as unknown. |
+
+Use only validated `ok` scores for scoring. Report failures separately. Keep logs private. They can contain all supplied documents and provider-returned text. The logger redacts the configured API key and common credential fields, but cannot identify arbitrary secrets embedded in prompts.
+
+## Testing and scope
+
+Run `python -m unittest discover -s tests -v`. The [connection tests](../tests/test_llm.py) exercise actual SDK request serialization with mock HTTP responses. They require no live credentials. The study runner, automated tool loop, replay scheduler and B5 probe collection remain separate work.
+
+Provider references include [Azure OpenAI v1](https://learn.microsoft.com/azure/ai-foundry/openai/api-version-lifecycle), [Claude in Foundry](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/use-foundry-models-claude), [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs) and [Claude schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules).

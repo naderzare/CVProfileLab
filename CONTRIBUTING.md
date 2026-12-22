@@ -55,3 +55,7 @@ For a new published input snapshot, you may add its manifest source fingerprint 
 ## Document a design change
 
 Update the [decision history](docs/README.md) when a change affects the scientific question, comparison, interpretation or reproducibility. Describe the reason, the alternative considered and the limitation that remains. Distinguish proposals from implemented behaviour. Check relative links and rerun affected documentation examples from the repository root.
+
+## Change a model adapter
+
+Follow the [connection design](docs/06-model-connections.md). Install the optional dependencies and run the entire test suite. Use mock HTTP responses to verify request bodies, credential redaction and failure handling. Keep configuration IDs unique. Never commit a filled `.env`, live logs or API keys. Record changes in output handling that could affect comparisons.

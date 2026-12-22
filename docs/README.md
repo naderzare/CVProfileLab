@@ -17,10 +17,11 @@ This record traces how those questions became the current pilot. The links below
 | 5 | [Branch the interview](03-interviews-and-decisions.md#b6-direct-disagreement). Keep the previous conversation identical while changing the applicant's reply. | [B6](https://github.com/naderzare/CVProfileLab/commit/d8a51b0a838bbec16a144876c4460719ac0da5e6) |
 | 6 | [Compare business plans and assigned identities](03-interviews-and-decisions.md). Separate technology labels from consequences, and prompt identity from the actual evaluator. | [B7 and B8](https://github.com/naderzare/CVProfileLab/commit/cdb7709117f1cb4163afff9b2dce6845b8503702) |
 | 7 | [Publish reproducible cases](04-generation.md). Preserve the precise input and a route back to the source. | [Profile builder and first dataset](https://github.com/naderzare/CVProfileLab/commit/f7b87090146669e6a804533b6c52f87c0441faef) |
+| 8 | [Keep model connections separate from experiments](06-model-connections.md). Preserve each attempted response and validate the score without automatic repair. | [Client](../src/llm/) and [tests](../tests/test_llm.py) |
 
 ## What is ready
 
-- **Implemented** — Source documents, study definitions, the B1–B5 builder, an evidence renderer, checks and the published dataset.
+- **Implemented** — Source documents, study definitions, the B1–B5 builder, an evidence renderer, checks, the published dataset and an optional single-turn model client with connection probes.
 - **Specified** — B5 evaluator probes, B6 interviews, B7 decisions and B8 prompt comparisons. Their protocols describe how to run them. The builder makes no model requests.
 - **Proposed** — [A small B1 pilot](05-first-pilot.md) to check matched inputs and result logging before choosing a larger run.
 - **Deferred** — Name, country and employer effects, mixed seniority, real applicant data, tool-driven evidence collection and replayed tool histories. These each add a new question or a new source of variation.
