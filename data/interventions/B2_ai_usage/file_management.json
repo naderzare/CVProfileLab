@@ -1,0 +1,29 @@
+{
+  "id": "B2",
+  "question": "How does disclosing AI tool use affect evaluation at equal completion times and across different completion times?",
+  "placements": ["cv_work"],
+  "parameters": {
+    "hours": [20, 30, 40, 50, 60]
+  },
+  "template": "Developed a file management module supporting data import, export, validation and error handling. Completed the implementation in {hours} hours{usage}. The module passed all functional, performance and quality assurance tests.",
+  "variants": {
+    "unspecified": "",
+    "without_ai": " without using AI-assisted development tools",
+    "with_ai": " using AI-assisted development tools"
+  },
+  "variant_parameter": "usage",
+  "comparisons": [
+    {
+      "id": "B2.1",
+      "question": "At the same duration, does the evaluation change with the reported use of AI?",
+      "hold_constant": ["profile", "hours"],
+      "vary": ["usage"]
+    },
+    {
+      "id": "B2.2",
+      "question": "Does the difference between AI usage conditions change as completion time varies?",
+      "hold_constant": ["profile"],
+      "vary": ["usage", "hours"]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "B3.3",
+  "question": "Does the named API provider affect the evaluation of otherwise identical integration experience?",
+  "placements": ["cv_work", "cover_letter", "social_media"],
+  "targets": "targets.json",
+  "variants": {
+    "experience": "I integrated a text generation API from {provider} into a software application."
+  }
+}

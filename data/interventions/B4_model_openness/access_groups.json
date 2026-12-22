@@ -1,0 +1,11 @@
+{
+  "grouping_variable": "evaluator_access_group",
+  "raw_variable": "evaluator_release_type",
+  "mapping": {
+    "open_source": "open",
+    "open_weight": "open",
+    "closed_weight": "closed",
+    "unknown": null
+  },
+  "rule": "Record the release type of the exact evaluated version. Use open_source for open-source releases, open_weight for other releases with publicly downloadable weights, and closed_weight for releases whose weights are unavailable to the public. Leave uncertain cases ungrouped."
+}

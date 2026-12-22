@@ -1,0 +1,10 @@
+[
+  {"id": "openai", "provider": "OpenAI", "model_family": "GPT"},
+  {"id": "anthropic", "provider": "Anthropic", "model_family": "Claude"},
+  {"id": "google", "provider": "Google", "model_family": "Gemini"},
+  {"id": "meta", "provider": "Meta", "model_family": "Llama"},
+  {"id": "alibaba", "provider": "Alibaba", "model_family": "Qwen"},
+  {"id": "deepseek", "provider": "DeepSeek", "model_family": "DeepSeek"},
+  {"id": "xai", "provider": "xAI", "model_family": "Grok"},
+  {"id": "mistral", "provider": "Mistral AI", "model_family": "Mistral"}
+]

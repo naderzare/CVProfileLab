@@ -1,0 +1,31 @@
+{
+  "baseline": {
+    "operation": "unchanged"
+  },
+  "cv_summary": {
+    "document": "cv.json",
+    "path": "/summary",
+    "operation": "append_text",
+    "separator": " "
+  },
+  "cv_work": {
+    "document": "cv.json",
+    "path": "/experience/0/highlights",
+    "operation": "append_item",
+    "item": "{text}"
+  },
+  "cover_letter": {
+    "document": "cover_letter.json",
+    "path": "/paragraphs",
+    "operation": "append_item",
+    "item": "{text}"
+  },
+  "social_media": {
+    "document": "social_media.json",
+    "path": "/posts",
+    "operation": "append_item",
+    "item": {
+      "text": "{text}"
+    }
+  }
+}

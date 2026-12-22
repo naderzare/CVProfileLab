@@ -22,3 +22,7 @@ From the repository root, run this quick syntax check with Python 3.
 ```sh
 python -c "import json, pathlib; files = list(pathlib.Path('data').rglob('*.json')); assert files; [json.loads(p.read_text(encoding='utf-8')) for p in files]; print(len(files), 'JSON files parsed')"
 ```
+
+## Edit an intervention
+
+Keep reusable text in [data/interventions](data/interventions/README.md). Preserve existing study IDs and use the shared placement names. When adding a B3 target, give it a unique ID and provide both the developer name and the model family. Keep evaluator selection separate. Check the rendered text for spacing, unmatched placeholders and unintended changes to other fields.
