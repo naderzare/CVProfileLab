@@ -96,6 +96,6 @@ Use only validated `ok` scores for scoring. Report failures separately. Keep log
 
 ## Testing and scope
 
-Run `python -m unittest discover -s tests -v`. The [connection tests](../tests/test_llm.py) exercise actual SDK request serialization with mock HTTP responses. They require no live credentials. The study runner, automated tool loop, replay scheduler and B5 probe collection remain separate work.
+Run `python -m unittest discover -s tests -v`. The [connection tests](../tests/test_llm.py) exercise actual SDK request serialization with mock HTTP responses. They require no live credentials. The [experiment runner](08-experiment-runner.md) coordinates the individual SDK calls for tool histories, interviews and independent probes.
 
 Provider references include [Azure OpenAI v1](https://learn.microsoft.com/azure/ai-foundry/openai/api-version-lifecycle), [Claude in Foundry](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/use-foundry-models-claude), [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs) and [Claude schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules).

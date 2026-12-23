@@ -10,6 +10,7 @@ def prepare(conn, messages, fmt, tools):
     if fmt:
         request["text"] = {"format": fmt}
     if tools:
+        request["include"] = ["reasoning.encrypted_content"]
         request["tools"] = [dict(t, type="function") for t in tools]
     return request
 

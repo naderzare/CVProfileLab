@@ -1,0 +1,14 @@
+{
+  "study": "B1",
+  "configurations": ["responses-default"],
+  "system_prompts": ["SP00"],
+  "repetitions": 1,
+  "seed": 42,
+  "workers": 1,
+  "execution_mode": "direct",
+  "response_format": "score_only",
+  "include_job_description": true,
+  "probe_count": 20,
+  "max_tool_rounds": 4,
+  "prices_per_million_usd": {}
+}

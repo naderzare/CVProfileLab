@@ -2,7 +2,7 @@
 
 [Decision history](README.md) · [B1 statements](../data/interventions/B1_ai_attitude/societal_impact.json) · [Published cases](../generated/)
 
-**Status** — The [prompt builder and single-case command](07-prompt-builder.md) implement the defaults below. The full model study and analysis are pending.
+**Status** — The [prompt builder and single-case command](07-prompt-builder.md) implement the defaults below. The [batch runner](08-experiment-runner.md) executes these cases and exports paired differences. Real study results are pending.
 
 ## Start with the original question
 

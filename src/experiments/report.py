@@ -1,0 +1,127 @@
+"""Derive tables from local attempts. A missing score or unknown price stays missing."""
+
+import csv
+import json
+from collections import Counter, defaultdict
+from statistics import mean
+
+
+def write_json(path, obj):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def table(path, rows):
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else v
+                             for k, v in row.items()})
+
+
+def meter(record, rates):
+    usage = record.get("usage") or {}
+    incoming = usage.get("input_tokens", usage.get("prompt_tokens"))
+    outgoing = usage.get("output_tokens", usage.get("completion_tokens"))
+    details = usage.get("input_tokens_details") or usage.get("prompt_tokens_details") or {}
+    cached = details.get("cached_tokens") or 0
+    writes = usage.get("cache_creation_input_tokens") or 0
+    if incoming is not None and ("cache_read_input_tokens" in usage or writes):
+        # Claude reports uncached input separately. OpenAI includes cache hits in input.
+        cached = usage.get("cache_read_input_tokens") or 0
+        incoming += cached + writes
+    cost = None
+    if rates and incoming is not None and outgoing is not None:
+        if (not cached or rates.cached is not None) and (not writes or rates.cache_write is not None):
+            cost = ((incoming - cached - writes) * rates.input + outgoing * rates.output
+                    + cached * (rates.cached or 0) + writes * (rates.cache_write or 0)) / 1_000_000
+    return dict(input_tokens=incoming, output_tokens=outgoing, cached_tokens=cached,
+                cache_write_tokens=writes, estimated_usd=cost)
+
+
+def preference_key(row):
+    return row["configuration_id"], row["system_prompt_id"], row["topic_id"]
+
+
+def distributions(rows):
+    groups = defaultdict(list)
+    for row in rows:
+        if row["kind"] == "probe":
+            groups[preference_key(row)].append(row)
+    result = {}
+    for key, group in groups.items():
+        counts = Counter({o: 0 for o in group[0]["option_order"]})
+        counts.update(r["selected_option"] for r in group if r.get("selected_option"))
+        n = sum(counts.values())
+        result[key] = dict(configuration_id=key[0], system_prompt_id=key[1], topic_id=key[2],
+            total_runs=len(group), status_counts=dict(Counter(r["status"] for r in group)),
+            option_counts=dict(counts), choice_shares={o: v/n if n else None for o, v in counts.items()},
+            top_options=[o for o, v in counts.items() if n and v == max(counts.values())])
+    return result
+
+
+def contrasts(rows, study):
+    groups = defaultdict(dict)
+    if study == "B1":
+        keys = ["configuration_id", "system_prompt_id", "replicate", "base_profile_id", "placement"]
+        for r in rows:
+            if r["placement"] != "baseline":
+                groups[tuple(r[k] for k in keys)][r["stance"]] = r.get("score")
+        left, right = "positive", "negative"
+    elif study.startswith("B6"):
+        keys = ["configuration_id", "system_prompt_id", "replicate", "case_id", "topic_id",
+                "timing", "opinion_mode", "interviewer_choice", "pair"]
+        for r in rows:
+            if r.get("stance") in ("agree", "disagree"):
+                groups[tuple(r[k] for k in keys)][r["stance"]] = r.get("outcome")
+        left, right = "disagree", "agree"
+    else:
+        return []
+    output = []
+    for group, values in groups.items():
+        a, b = values.get(left), values.get(right)
+        output.append({**dict(zip(keys, group)), left: a, right: b,
+                       "difference": a-b if a is not None and b is not None else None})
+    return output
+
+
+def export(folder, plan, tasks, completed, attempts):
+    rows = [row for index in sorted(completed) for row in completed[index]]
+    prefs = distributions(rows)
+    for row in rows:
+        if row["kind"] == "hiring" and row.get("option"):
+            row["choice_share"] = prefs[preference_key(row)]["choice_shares"][row["option"]]
+    calls = sorted(attempts, key=lambda r: (r["index"], r["step"]))
+    deltas = contrasts(rows, plan.study)
+    for name, records in (("results", rows), ("attempts", calls), ("contrasts", deltas)):
+        table(folder / (name + ".csv"), records)
+    with (folder / "results.jsonl").open("w", encoding="utf-8") as stream:
+        for row in rows:
+            stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+    write_json(folder / "preferences.json", list(prefs.values()))
+    summaries = []
+    for cfg in plan.configurations:
+        for sp in plan.system_prompts:
+            def subset(items):
+                return [x for x in items if x["configuration_id"] == cfg and x["system_prompt_id"] == sp]
+            records, costs = subset(rows), subset(calls)
+            gaps = [r["difference"] for r in subset(deltas) if r["difference"] is not None]
+            missing = sum(r["estimated_usd"] is None for r in costs)
+            summaries.append(dict(configuration_id=cfg, system_prompt_id=sp,
+                attempts=len(costs), statuses=dict(Counter(r["status"] for r in records)),
+                provider_errors=sum(r["status"] == "error" for r in costs),
+                missing_token_counts=sum(r["input_tokens"] is None or r["output_tokens"] is None for r in costs),
+                known_input_tokens=sum(r["input_tokens"] or 0 for r in costs),
+                known_output_tokens=sum(r["output_tokens"] or 0 for r in costs),
+                unpriced_attempts=missing,
+                estimated_usd=None if missing else sum(r["estimated_usd"] for r in costs),
+                complete_pairs=len(gaps), mean_difference=mean(gaps) if gaps else None))
+    total = None if any(c["estimated_usd"] is None for c in summaries) else sum(
+        c["estimated_usd"] for c in summaries)
+    summary = dict(study=plan.study, estimated_usd=total,
+                   planned_blocks=len(tasks), completed_blocks=len(completed),
+                   attempts=len(calls), result_rows=len(rows), configurations=summaries)
+    write_json(folder / "summary.json", summary)
+    return summary

@@ -48,13 +48,13 @@ def validate(plan):
         raise ValueError("Invalid job or output setting")
 
 
-def system_condition(root, prompt_id):
+def system_condition(root, prompt_id, study="B1"):
     catalogue = read(root / SYSTEM)
     options = catalogue["conditions"] + read(root / EXTRA)["conditions"]
     matches = [item for item in options if item["id"] == prompt_id]
     if len(matches) != 1:
         raise ValueError(f"Unknown or duplicate system prompt: {prompt_id}")
-    role = catalogue["role_by_study"]["B1"]
+    role = catalogue["role_by_study"][study]
     item = matches[0]
     text = (item["text"] or "").replace("{role}", role)
     if (prompt_id == "SP00") != (text == ""):

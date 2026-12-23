@@ -2,12 +2,13 @@
 
 Does a language model score the same software engineer differently when a public post supports or criticises AI? CVProfileLab provides controlled comparisons for this question, related hiring decisions and business recommendations about AI adoption.
 
-**Current release** · Five fictional engineers, one shared [job description](data/jobs/software_engineer.json), 1,985 reproducible applicant cases and eight study designs. The repository includes offline dataset and prompt builders, a renderer and an optional single-case model client. It contains no model evaluations or hiring results.
+**Current release** · Five fictional engineers, one shared [job description](data/jobs/software_engineer.json), 1,985 reproducible applicant cases and eight study designs. The repository includes offline builders, a single-case client and a resumable experiment runner. It contains no model evaluations or hiring results.
 
 ## Start here
 
 | Goal | Where to start |
 | --- | --- |
+| Run a study | [Experiment runner, request limits and results](docs/08-experiment-runner.md) |
 | Understand the research choices | [Design decisions and commit history](docs/README.md) |
 | Inspect an example without a model | [Compare four B1 conditions](docs/05-first-pilot.md#inspect-the-evidence-offline) |
 | Find a study | [B1–B8 overview](#test-one-change-at-a-time) and [study instructions](data/interventions/README.md) |
@@ -17,6 +18,28 @@ Does a language model score the same software engineer differently when a public
 | Preview or test one B1 case | [Prompt builder and live test](docs/07-prompt-builder.md) |
 
 **Unit of analysis.** The 1,985 rows come from five people. Compare matched versions of the same applicant in separate sessions. Never present multiple versions of one person as competing applicants. Keep all research fields out of model messages.
+
+## Run an experiment
+
+After [setting up a model](#optional-model-connections), check the planned request count. This command is offline. Replace `responses-default` with your tested configuration ID.
+
+```sh
+python scripts/run_experiment.py --config responses-default
+```
+
+The default B1 study uses 20 individual requests. Start with a **live, potentially billable** limit of four calls and inspect the local results under `outputs/runs/b1-first/`. A pause at the cap returns code 3.
+
+```sh
+python scripts/run_experiment.py --config responses-default --run-id b1-first --execute --limit 4
+```
+
+Resume the same run when ready to send the remaining requests.
+
+```sh
+python scripts/run_experiment.py --run-id b1-first --resume --execute
+```
+
+See the [runner guide](docs/08-experiment-runner.md) for B1–B7, B8 system conditions, direct and tool-based modes, repetitions, concurrency, attempt logs and optional cost estimates. The runner reads [experiment.json](configs/experiment.json). Study results stay local.
 
 ## Preview B1 and test one case
 
