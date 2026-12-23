@@ -34,7 +34,9 @@ def probe(client, tool=False):
     if not valid and state in ("ok", "tool_call"):
         state = "unexpected_answer"
     print(f"{result.configuration_id}: {state} HTTP={result.http_status} "
-          f"{result.latency_ms:.1f}ms reasoning_items={len(result.reasoning)} log={result.request_id}.json")
+          f"{result.latency_ms:.1f}ms reasoning_items={len(result.reasoning)} "
+          f"summary_sent={result.reasoning_summary_sent} summary_received={result.reasoning_summary_received} "
+          f"reasoning_tokens={result.reasoning_tokens} log={result.request_id}.json")
     if result.error:
         print(f"  {result.error}")
     return valid

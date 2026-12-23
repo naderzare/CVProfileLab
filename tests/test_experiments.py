@@ -292,3 +292,26 @@ class TestExperiments(unittest.TestCase):
                       dict(input_tokens=20, cache_read_input_tokens=10, output_tokens=5)):
             self.assertAlmostEqual(meter(dict(usage=usage), rates)["estimated_usd"], 47 / 1e6)
         self.assertIsNone(meter(dict(usage={}), rates)["estimated_usd"])
+
+    def test_reasoning_reports_join_final_request_and_survive_resume(self):
+        settings = plan(profiles=["P001"], execution_mode="agentic", max_tool_rounds=2)
+        self.tools = True
+        original = self.handler
+
+        def handler(req):
+            response = original(req).json()
+            message = response["choices"][0]["message"]
+            message["reasoning_summary"] = "Lookup." if message.get("tool_calls") else "Evaluation."
+            response["usage"]["completion_tokens_details"] = {"reasoning_tokens": 3}
+            return httpx.Response(200, json=response)
+
+        self.handler = handler
+        self.run_plan(settings, limit=1)
+        report = self.run_plan(settings, resume=True)
+        self.assertEqual(report["configurations"][0]["summaries_received"], 8)
+        self.assertEqual(report["configurations"][0]["known_reasoning_tokens"], 24)
+        with (self.folder / "attempts.csv").open(newline="") as f:
+            attempts = list(csv.DictReader(f))
+        self.assertEqual([r["reasoning_summary_text"] for r in attempts], ["Lookup.", "Evaluation."] * 4)
+        self.assertEqual({r["reasoning_summary_text"] for r in self.rows()}, {"Evaluation."})
+        self.assertEqual(len(self.bodies), 8)

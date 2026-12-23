@@ -10,6 +10,7 @@ from threading import Event, Lock
 
 from ..llm import create_client
 from ..llm.client import LLMClient
+from ..llm.reasoning import FIELDS as REASONING_FIELDS
 from ..prompt_builder import fingerprint, read
 from . import evidence, interview
 from .report import distributions, export, meter, write_json
@@ -113,6 +114,7 @@ class Session:
                 or saved["step"] != self.step or saved["run_id"] != run.folder.name):
             raise ValueError(f"Replay mismatch at {path}")
         metrics = meter(record, self.plan.prices_per_million_usd.get(t["config"]))
+        metrics.update({field: record.get(field) for field in REASONING_FIELDS})
         run.attempts.append(dict(self.common, step=self.step, status=record["status"],
             request_id=record["request_id"], http_status=record["http_status"],
             latency_ms=record["latency_ms"], **labels, **metrics))

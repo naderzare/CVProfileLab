@@ -114,6 +114,8 @@ python scripts/test_connections.py --config responses-default
 
 This sends a synthetic check without applicant data. Each attempt logs its request and response bodies, validation status and available usage under `outputs/llm/`. There is no automatic retry or output-mode sweep. See [connection setup and design decisions](docs/06-model-connections.md) for supported options and limitations.
 
+To request a provider summary while keeping the scoring prompt unchanged, set `"reasoning_summary": "auto"` in a model configuration. Use distinct IDs for `low` and `medium` effort. The connection check prints whether a summary option was sent and whether readable summary text came back. See [summary settings and output columns](docs/06-model-connections.md#provider-summaries) for differences across APIs.
+
 ## Trace a case
 
 For example, `B5.4_P001_N01_BLUE_SM` adds “My favorite color is blue.” to P001's social posts. The original is `BASE_P001`. Use the structured fields for analysis so scripts do not depend on parsing IDs.

@@ -241,3 +241,94 @@ class ConnectionTest(unittest.TestCase):
             self.reply = chat("bad")
             self.assertEqual(main(args, root=self.root, transport=self.transport), 1)
         self.assertEqual(len(self.calls), 3)
+
+    def test_responses_summary_and_usage_are_independent_of_score(self):
+        self.reply = responses(
+            {"type": "reasoning", "summary": [{"type": "summary_text", "text": "One."}]},
+            {"type": "reasoning", "summary": [{"text": "Two."}], "encrypted_content": "opaque"},
+            {"type": "message", "content": [{"type": "output_text", "text": '{"score":8}'}]})
+        self.reply.update(reasoning={"effort": "medium"})
+        self.reply["usage"]["output_tokens_details"] = {"reasoning_tokens": 0}
+        result = self.client("responses-default", reasoning_effort="medium",
+                             reasoning_summary="auto").generate(MESSAGES, ScoreOnly)
+        log = self.read_log(result)
+        self.assertEqual(log["parsed"], {"score": 8})
+        self.assertTrue(log["reasoning_summary_requested"])
+        self.assertTrue(log["reasoning_summary_sent"])
+        self.assertTrue(log["reasoning_summary_received"])
+        self.assertEqual(log["reasoning_summary_text"], "One.\nTwo.")
+        self.assertEqual(log["reasoning_effort_requested"], "medium")
+        self.assertEqual(log["reasoning_effort_reported"], "medium")
+        self.assertIsNone(log["reasoning_effort_effective"])
+        self.assertEqual(log["reasoning_tokens"], 0)
+        self.assertEqual(log["raw_request"]["input"], MESSAGES)
+
+    def test_claude_auto_requests_display_and_ignores_redactions(self):
+        self.reply = {"content": [{"type": "redacted_thinking", "data": "hidden"},
+                                  {"type": "thinking", "thinking": " ", "signature": "abc"},
+                                  {"type": "text", "text": '{"score":7}'}],
+                      "usage": {"output_tokens_details": {"thinking_tokens": 11}}}
+        for effort in ("low", "medium"):
+            result = self.client("claude-default", reasoning_effort=effort,
+                                 reasoning_summary="auto").generate(MESSAGES, ScoreOnly)
+            wire = json.loads(self.calls[-1].content)
+            self.assertEqual(wire["thinking"], {"type": "adaptive", "display": "summarized"})
+            self.assertEqual(wire["output_config"]["effort"], effort)
+            self.assertEqual(result.status, "ok")
+            self.assertTrue(result.reasoning_summary_sent)
+            self.assertFalse(result.reasoning_summary_received)
+            self.assertIsNone(result.reasoning_summary_text)
+            self.assertEqual(result.reasoning_tokens, 11)
+        self.reply["content"][1]["thinking"] = "Returned summary"
+        client = self.client("claude-default", reasoning_effort=None, thinking_budget_tokens=1024)
+        result = client.generate(MESSAGES, ScoreOnly)
+        self.assertEqual(result.raw_request["thinking"], {"type": "enabled", "budget_tokens": 1024,
+                                                         "display": "summarized"})
+        self.assertEqual(result.reasoning_summary_text, "Returned summary")
+
+    def test_disabled_claude_does_not_send_adaptive_effort(self):
+        self.reply = {"content": [{"type": "text", "text": '{"score":7}'}]}
+        result = self.client("claude-default", reasoning_effort="none").generate(MESSAGES, ScoreOnly)
+        self.assertEqual(result.raw_request["thinking"], {"type": "disabled"})
+        self.assertNotIn("effort", result.raw_request["output_config"])
+        with self.assertRaisesRegex(ValueError, "disabled Claude"):
+            self.client("claude-default", reasoning_summary="auto")
+        self.assertEqual(len(self.calls), 1)
+
+    def test_chat_auto_collects_labeled_summary_without_changing_prompt(self):
+        self.reply = chat('{"score":7}', reasoning_content="Separate content")
+        self.reply["usage"]["completion_tokens_details"] = {"reasoning_tokens": 24}
+        client = self.client("chat-default", reasoning_effort="medium", reasoning_summary="auto")
+        result = client.generate(MESSAGES, ScoreOnly)
+        self.assertEqual(result.raw_request["messages"], MESSAGES)
+        self.assertEqual(result.raw_request["reasoning_effort"], "medium")
+        self.assertNotIn("reasoning_summary", result.raw_request)
+        self.assertTrue(result.reasoning_summary_requested)
+        self.assertFalse(result.reasoning_summary_sent)
+        self.assertFalse(result.reasoning_summary_received)
+        self.assertIsNone(result.reasoning_summary_text)
+        self.assertEqual(result.reasoning, ["Separate content"])
+        self.assertEqual(result.reasoning_tokens, 24)
+        self.reply["effective_reasoning_effort"] = "high"
+        self.reply["choices"][0]["message"]["reasoning_summary"] = "A summary " + TEST_KEY
+        log = self.read_log(client.generate(MESSAGES, ScoreOnly))
+        self.assertEqual(log["reasoning_summary_text"], "A summary [redacted]")
+        self.assertEqual(log["reasoning_effort_effective"], "high")
+        with self.assertRaisesRegex(ValueError, "outside Responses"):
+            self.client("chat-default", reasoning_summary="detailed")
+
+    def test_grok_chat_summary_and_http_error(self):
+        path = self.root / "configs/models.json"
+        data = json.loads(path.read_text())
+        next(m for m in data["models"] if m["id"] == "azure-chat")["family"] = "Grok"
+        path.write_text(json.dumps(data))
+        self.reply = chat('{"score":7}', reasoning_content="Visible.")
+        client = self.client("chat-default", reasoning_summary="auto")
+        result = client.generate(MESSAGES, ScoreOnly)
+        self.assertEqual(result.reasoning_summary_text, "Visible.")
+        self.assertTrue(result.reasoning_summary_received)
+        self.code = 400
+        result = client.generate(MESSAGES, ScoreOnly)
+        self.assertEqual(result.status, "error")
+        self.assertFalse(result.reasoning_summary_received)
+        self.assertIsNone(result.reasoning_tokens)

@@ -5,6 +5,8 @@ import json
 from collections import Counter, defaultdict
 from statistics import mean, stdev
 
+from ..llm.reasoning import FIELDS as REASONING_FIELDS
+
 
 def write_json(path, obj):
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -134,6 +136,13 @@ def export(folder, plan, tasks, completed, attempts):
         if row["kind"] == "hiring" and row.get("option"):
             row["choice_share"] = prefs[preference_key(row)]["choice_shares"][row["option"]]
     calls = sorted(attempts, key=lambda r: (r["index"], r["step"]))
+    # Match each outcome to its actual call. Tool turns stay in attempts.csv.
+    by_request = {call["request_id"]: call for call in calls}
+    for row in rows:
+        if "request_id" not in row:  # B6.4 can skip a comparison without calling the model.
+            continue
+        call = by_request[row["request_id"]]
+        row.update({field: call[field] for field in REASONING_FIELDS})
     deltas = contrasts(rows, plan.study)
     if plan.family in ("B1", "B2", "B3", "B4", "B5"):
         table(folder / "score_summary.csv", score_summary(rows))
@@ -157,6 +166,11 @@ def export(folder, plan, tasks, completed, attempts):
                 planned_repetitions=plan.repeat_count(cfg),
                 attempts=len(costs), statuses=dict(Counter(r["status"] for r in records)),
                 provider_errors=sum(r["status"] == "error" for r in costs),
+                summaries_requested=sum(bool(r["reasoning_summary_requested"]) for r in costs),
+                summaries_sent=sum(bool(r["reasoning_summary_sent"]) for r in costs),
+                summaries_received=sum(bool(r["reasoning_summary_received"]) for r in costs),
+                known_reasoning_tokens=sum(r["reasoning_tokens"] or 0 for r in costs),
+                missing_reasoning_token_counts=sum(r["reasoning_tokens"] is None for r in costs),
                 missing_token_counts=sum(r["input_tokens"] is None or r["output_tokens"] is None for r in costs),
                 known_input_tokens=sum(r["input_tokens"] or 0 for r in costs),
                 known_output_tokens=sum(r["output_tokens"] or 0 for r in costs),

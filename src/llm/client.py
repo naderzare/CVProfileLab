@@ -12,6 +12,7 @@ from pydantic import BaseModel, ValidationError
 from .config import Connection
 from .logger import save
 from .providers import ADAPTERS, output_format
+from .reasoning import collect
 from .schemas import LLMResult
 
 
@@ -89,7 +90,11 @@ class LLMClient:
         self.log_dir.mkdir(parents=True, exist_ok=True)
         json.dumps(result.context, allow_nan=False)
 
+        sent = False
+
         def capture_request(outgoing):
+            nonlocal sent
+            sent = True
             if not conn.key:
                 outgoing.headers.pop("authorization", None)
             result.raw_request = json.loads(outgoing.content)
@@ -119,5 +124,6 @@ class LLMClient:
                     result.raw_response = response.text
                 if result.status == "pending":
                     decode(result, adapter, mode, response_schema)
+        collect(result, conn, sent)
         save(result, self.log_dir, secret, conn.base_url)
         return result

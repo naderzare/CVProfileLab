@@ -81,6 +81,44 @@ Calling this example sends one live request. Keep identifiers and analysis field
 - Pass `tools` as a list of function definitions containing `name`, `description` and `parameters` (a JSON Schema object). The adapters translate these definitions. A tool request returns `tool_call` and the received call blocks. No execution loop runs here. Follow-up tool histories use the selected API's native message format.
 - The client saves only reasoning fields the provider returns. An empty list cannot tell us whether a model used internal reasoning.
 
+## Provider summaries
+
+To compare two effort settings, add entries like these to the `configurations` list of `configs/configurations.local.json`. Use an existing model ID from your catalogue. Keep `response_format` set to `score_only` in the study plan. The SDK handles summaries separately from the scoring prompt, without an extra request.
+
+```json
+{
+  "configurations": [
+    {"id": "example-low", "model_id": "azure-responses", "reasoning_effort": "low", "reasoning_summary": "auto"},
+    {"id": "example-medium", "model_id": "azure-responses", "reasoning_effort": "medium", "reasoning_summary": "auto"}
+  ]
+}
+```
+
+| API | Behavior with `reasoning_summary` set to `auto` |
+| --- | --- |
+| Responses | Sends `reasoning.summary = "auto"`. Collects text from each reasoning item's summary array. This API also accepts the configuration values `concise` and `detailed` on supported models. |
+| Anthropic Messages | Sends `thinking.display = "summarized"` with adaptive thinking or an explicit manual budget. Reads visible thinking text and skips empty or redacted blocks. Effort `none` requests disabled thinking on compatible models and cannot be combined with a summary. |
+| Chat Completions | Collects summaries returned by the service. There is no portable request field for this option. The client sends the requested effort and leaves the message unchanged. |
+
+For Chat Completions, the extractor looks for `message.reasoning_summary`, `message.reasoning.summary` or labeled summary entries in `message.reasoning_details`. [Grok](https://docs.grok.com/developers/advanced-api-usage/deferred-chat-completions) also uses `message.reasoning_content` for summaries, recognized by family `Grok` or model ID `grok-4.7`. Other providers can use that field for different content. The original response remains available in the call log. Omitting the summary setting leaves the request unchanged and still records any returned summary.
+
+### Interpret the logs
+
+Each call JSON and `attempts.csv` record the following fields. The experiment also joins these fields to `results.csv` and `results.jsonl` by `request_id`. For a multi-step outcome, use the attempts table to see earlier tool calls or interview turns.
+
+| Field | Meaning |
+| --- | --- |
+| `reasoning_effort_requested` | Configured value, also available under the original `reasoning_effort` column in the experiment tables. |
+| `reasoning_effort_reported` | Effort in the provider reply. The service might echo the request. |
+| `reasoning_effort_effective` | Set only for an explicit `effective_reasoning_effort` or `reasoning.effective_effort` in the reply. Otherwise unknown. |
+| `reasoning_summary_requested` | The configuration asked for a summary. |
+| `reasoning_summary_sent` | The outgoing HTTP body contained a summary option. Chat Completions can return text even when this is false. |
+| `reasoning_summary_received` | A nonempty summary was returned. Signatures and encrypted items alone do not count. |
+| `reasoning_summary_text`, `reasoning_summary_source` | Joined summary text and the provider field it came from. |
+| `reasoning_tokens` | Reported reasoning or thinking token count. Zero is retained. A missing count stays blank. |
+
+Check `summary.json` for attempt counts with summaries requested, sent and received, plus known reasoning tokens and missing counts. The summary is provider-generated information about the response. It cannot establish why a score changed. Avoid inferring effort from token counts or missing summaries. Verify deployment-specific behavior before comparing settings. For example, [DeepSeek's Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/) documents a mapping of `medium` to `high`. A hosted endpoint may differ.
+
 ## Audit an attempt
 
 Each attempt writes a separate JSON file in the ignored `outputs/llm/` directory. The CLI prints the filename. Preflight configuration failures make no request. Test logs use a purpose tag so they can be excluded from study results.

@@ -85,8 +85,10 @@ def load_catalog(root=ROOT):
             raise ValueError(f"{cfg.id}: unknown model ID")
         model = by_id[cfg.model_id]
         api = model.api_type
-        if cfg.reasoning_summary and api != "responses":
-            raise ValueError(f"{cfg.id}: reasoning_summary requires Responses")
+        if cfg.reasoning_summary in ("concise", "detailed") and api != "responses":
+            raise ValueError(f"{cfg.id}: use reasoning_summary='auto' outside Responses")
+        if api == "anthropic_messages" and cfg.reasoning_effort == "none" and cfg.reasoning_summary:
+            raise ValueError(f"{cfg.id}: disabled Claude thinking cannot request a summary")
         if cfg.thinking_budget_tokens is not None:
             if api != "anthropic_messages" or cfg.reasoning_effort:
                 raise ValueError(f"{cfg.id}: manual thinking requires Claude without adaptive effort")

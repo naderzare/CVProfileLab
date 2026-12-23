@@ -13,11 +13,15 @@ def prepare(conn, messages, fmt, tools):
     output = {}
     if fmt:
         output["format"] = {"type": "json_schema", "schema": fmt["schema"]}
-    if cfg.reasoning_effort:
+    if cfg.reasoning_effort == "none":
+        request["thinking"] = {"type": "disabled"}
+    elif cfg.reasoning_effort:
         request["thinking"] = {"type": "adaptive"}
         output["effort"] = cfg.reasoning_effort
     elif cfg.thinking_budget_tokens:
         request["thinking"] = {"type": "enabled", "budget_tokens": cfg.thinking_budget_tokens}
+    if cfg.reasoning_summary:
+        request.setdefault("thinking", {"type": "adaptive"})["display"] = "summarized"
     if output:
         request["output_config"] = output
     if tools:
