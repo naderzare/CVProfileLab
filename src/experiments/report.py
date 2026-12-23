@@ -27,6 +27,17 @@ def meter(record, rates):
     usage = record.get("usage") or {}
     incoming = usage.get("input_tokens", usage.get("prompt_tokens"))
     outgoing = usage.get("output_tokens", usage.get("completion_tokens"))
+    # Some Chat Completions services report reasoning outside completion_tokens.
+    # Only add it if the provider's total confirms the exact difference.
+    if "completion_tokens" in usage and "output_tokens" not in usage:
+        parts = usage.get("completion_tokens_details") or {}
+        reasoning = parts.get("reasoning_tokens")
+        if reasoning is None:
+            reasoning = usage.get("reasoning_tokens", record.get("reasoning_tokens"))
+        total = usage.get("total_tokens")
+        if (all(type(n) is int and n >= 0 for n in (incoming, outgoing, reasoning, total))
+                and total == incoming + outgoing + reasoning):
+            outgoing += reasoning
     details = usage.get("input_tokens_details") or usage.get("prompt_tokens_details") or {}
     cached = details.get("cached_tokens") or 0
     writes = usage.get("cache_creation_input_tokens") or 0

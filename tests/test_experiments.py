@@ -315,3 +315,25 @@ class TestExperiments(unittest.TestCase):
         self.assertEqual([r["reasoning_summary_text"] for r in attempts], ["Lookup.", "Evaluation."] * 4)
         self.assertEqual({r["reasoning_summary_text"] for r in self.rows()}, {"Evaluation."})
         self.assertEqual(len(self.bodies), 8)
+
+    def test_separately_reported_reasoning_requires_exact_token_balance(self):
+        rates = Rates(input=1, output=3)
+        for prompt, completion, reasoning, total, expected in (
+            (890, 5, 497, 1392, 502),    # Separate reasoning
+            (928, 140, 133, 1068, 140),  # Already included
+            (890, 5, 497, None, 5),      # No evidence to add reasoning
+            (890, 5, 497, 1400, 5),      # Unexplained difference
+            (890, 5, None, 1392, 5),
+            (890, 5, 0, 895, 5),
+        ):
+            usage = dict(prompt_tokens=prompt, completion_tokens=completion, total_tokens=total,
+                         completion_tokens_details=dict(reasoning_tokens=reasoning))
+            case = dict(usage=usage)
+            result = meter(case, rates)
+            self.assertEqual(result["output_tokens"], expected)
+            self.assertAlmostEqual(result["estimated_usd"], (prompt + 3 * expected) / 1e6)
+            self.assertEqual(case["usage"]["completion_tokens"], completion)
+        for usage in (dict(prompt_tokens=890, completion_tokens=5, reasoning_tokens=497, total_tokens=1392),
+                      dict(input_tokens=890, output_tokens=502, total_tokens=1392,
+                           output_tokens_details={"reasoning_tokens": 497})):
+            self.assertEqual(meter(dict(usage=usage), rates)["output_tokens"], 502)

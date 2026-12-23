@@ -112,6 +112,8 @@ The default catalogue has no assumed prices. Set the optional `prices_per_millio
 }
 ```
 
+For Chat Completions, some services report reasoning tokens separately. The runner adds them to output usage only when the reported total exactly equals input plus completion plus reasoning. This covers Grok responses with separate counts and keeps inclusive totals such as DeepSeek's from being counted twice. Missing or inconsistent totals leave the reported completion count unchanged. The original provider usage stays in each call log. Do not add the separate reasoning column to the corrected output a second time.
+
 Costs are estimates from reported token usage. Cached input and cache writes are counted separately where reported. Unknown prices or missing usage produce a null total. Check `unpriced_attempts` and the per-call rows. Additional provider fees and pricing tiers are outside this calculation. The hard cap is on requests, not dollars.
 
 ## Interruption and recovery
