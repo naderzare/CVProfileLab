@@ -88,6 +88,9 @@ class Session:
             assigned_identity=task["system"]["identity"], assigned_role=task["system"]["role"],
             assigned_developer=task["system"]["developer"], run_commit=run.commit)
 
+        if task["kind"] == "hiring":
+            self.common.update({k: task[k] for k in ("score_format", "response_format", "profile_set", "template_id")})
+
     def call(self, messages, schema=None, tools=None, **labels):
         self.step += 1
         t, run = self.task, self.run

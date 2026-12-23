@@ -1,0 +1,41 @@
+{
+  "headline": "Frontend Software Engineer",
+  "summary": "Frontend engineer building scheduling tools for home repair dispatchers. I maintain a browser-based calendar used by dispatchers to move appointments between crews and track travel time.",
+  "skills": [
+    "Calendar interfaces",
+    "State management",
+    "Browser profiling",
+    "Accessibility testing",
+    "Visual regression testing"
+  ],
+  "experience": [
+    {
+      "role": "Frontend Software Engineer",
+      "employer_description": "Home services scheduling platform",
+      "start": "2023-01",
+      "end": null,
+      "highlights": [
+        "Built a day view that keeps keyboard focus on an appointment as it moves between crews. Worked with dispatchers to define shortcuts.",
+        "Reduced initial rendering time for a 400-visit schedule from 2.6 seconds to under a second by drawing only the visible rows.",
+        "Added a conflict message when two users edit the same slot and a comparison view for the incoming change.",
+        "Wrote component tests around the daylight saving transition and paired with the service team to resolve inconsistent time offsets."
+      ]
+    },
+    {
+      "role": "Web Developer",
+      "employer_description": "Community class directory",
+      "start": "2021-10",
+      "end": "2022-12",
+      "highlights": [
+        "Maintained public search pages and fixed stale filters after browser navigation.",
+        "Added automated checks for labelled inputs and link order to the publishing workflow."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

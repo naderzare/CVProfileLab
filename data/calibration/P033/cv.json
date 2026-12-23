@@ -1,0 +1,52 @@
+{
+  "headline": "Mobile Software Engineer",
+  "summary": "I lead technical planning for mobile applications used by transport operators and maintain shared libraries for offline tickets and device activation. My work includes coordinating release windows with operators who cannot replace an entire fleet at once.",
+  "skills": [
+    "Offline protocols",
+    "Device lifecycle",
+    "Mobile storage",
+    "Update strategies",
+    "Field diagnostics",
+    "Integration testing"
+  ],
+  "experience": [
+    {
+      "role": "Mobile Software Engineer",
+      "employer_description": "Transit fare systems supplier",
+      "start": "2019-05",
+      "end": null,
+      "highlights": [
+        "Designed a versioned offline ticket exchange so older inspection devices could validate passes issued by newer applications. Implemented the compatibility library and sample readers.",
+        "Coordinated the replacement of depot-based updates with staged remote delivery across 26 fleets. Introduced a recovery image and practice sessions for technicians.",
+        "Led investigations into missing validations during underground journeys. Redesigned queue checkpoints and measured recovery after forced shutdowns across six device generations.",
+        "Established shared release criteria for passenger, driver and inspector applications and coached engineering leads through independent rollout plans."
+      ]
+    },
+    {
+      "role": "Mobile Engineer",
+      "employer_description": "Passenger information provider",
+      "start": "2012-08",
+      "end": "2019-04",
+      "highlights": [
+        "Owned offline timetable updates and a journey history component used by three regional applications.",
+        "Built a network interruption simulator and a field diagnostics package for service teams."
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "employer_description": "Handheld inventory systems supplier",
+      "start": "2008-12",
+      "end": "2012-07",
+      "highlights": [
+        "Implemented barcode capture and local stock adjustments for portable terminals.",
+        "Worked at customer sites to troubleshoot slow synchronization after shift changes."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

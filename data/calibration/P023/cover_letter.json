@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I enjoy developing systems where a user can trace a number back to the events behind it.",
+    "During an account dispute I rebuilt one billing period from the original entrance scans. The exercise exposed a difference between our treatment of overnight visits and the rule used by finance. We now keep that example in a shared test dataset.",
+    "I would bring experience with operational reporting and reliable historical corrections."
+  ],
+  "closing": "Thank you for considering my application."
+}

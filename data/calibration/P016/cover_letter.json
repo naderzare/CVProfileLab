@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am interested in software that people use to review complex documents throughout the day.",
+    "A customer sent two apparently identical plans that would not line up. Inspecting the original page boundaries showed a small shift in the export origin. I built a way to align the pages using two known points.",
+    "I would bring experience debugging customer files and checking changes against real drawings."
+  ],
+  "closing": "Thank you for considering my application."
+}

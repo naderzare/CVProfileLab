@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I would like to contribute experience building interfaces that outlive individual product releases.",
+    "When a change to our account picker broke navigation for keyboard users, I joined a customer support call and followed the exact sequence. We turned that session into a shared test that each application runs before adopting a new component version.",
+    "I remain involved in implementation and testing as well as planning changes across teams."
+  ],
+  "closing": "Thank you for considering my application."
+}

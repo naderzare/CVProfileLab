@@ -1,0 +1,40 @@
+{
+  "headline": "Desktop Software Engineer",
+  "summary": "Desktop engineer working on a drawing review tool for construction estimators. I develop annotation commands, file importers and the comparison view used to check revisions.",
+  "skills": [
+    "Document rendering",
+    "Undo history",
+    "Geometry",
+    "Memory profiling",
+    "File compatibility"
+  ],
+  "experience": [
+    {
+      "role": "Desktop Software Engineer",
+      "employer_description": "Construction estimating software provider",
+      "start": "2024-05",
+      "end": null,
+      "highlights": [
+        "Implemented grouped undo for changes spanning several pages and added tests for closing a document mid-edit.",
+        "Built an alignment control for comparing drawings exported at slightly different scales. Reviewed sample overlays with estimators.",
+        "Traced a memory leak to cached page thumbnails retained after closing a drawing set. Verified the fix by opening fifty sets in sequence."
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "employer_description": "Document management vendor",
+      "start": "2021-08",
+      "end": "2024-04",
+      "highlights": [
+        "Maintained import filters for scanned plans and added a progress window with safe cancellation.",
+        "Created a small collection of damaged files for regression testing and wrote troubleshooting notes for technicians."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

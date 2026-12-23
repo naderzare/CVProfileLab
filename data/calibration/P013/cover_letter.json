@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am looking for a role where I can take responsibility for an interface beyond its first release.",
+    "While testing our calendar with dispatchers I found that changing crews by dragging was difficult on a small laptop. A keyboard action and a clear confirmation proved faster for the busiest users.",
+    "I would bring experience measuring responsiveness and translating feedback into practical interface changes."
+  ],
+  "closing": "Thank you for considering my application."
+}

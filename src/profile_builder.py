@@ -22,11 +22,11 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def read_inputs(root):
+def read_inputs(root, directory="data/profiles"):
     """Read the same source set for full and filtered runs, including on Windows."""
     files = {}
     hashes = {}
-    for pattern in ("data/profiles/P*/*.json", ROOT + "placements.json", ROOT + "B[1-5]_*/*.json"):
+    for pattern in (directory + "/P*/*.json", ROOT + "placements.json", ROOT + "B[1-5]_*/*.json"):
         for path in sorted(root.glob(pattern)):
             name = path.relative_to(root).as_posix()
             content = path.read_text(encoding="utf-8")  # Normalize CRLF to LF.
@@ -36,10 +36,10 @@ def read_inputs(root):
     return files, hashes, digest
 
 
-def load_profiles(inputs):
+def load_profiles(inputs, directory="data/profiles"):
     profiles = {}
-    for folder in sorted({name.split("/")[2] for name in inputs if name.startswith("data/profiles/")}):
-        prefix = f"data/profiles/{folder}/"
+    for folder in sorted({name.split("/")[2] for name in inputs if name.startswith(directory + "/")}):
+        prefix = f"{directory}/{folder}/"
         info = inputs[prefix + "profile.json"]
         if info["profile_id"] != folder or not re.fullmatch(r"P[0-9]+", folder):
             raise ValueError(f"Invalid profile ID in {prefix}")
@@ -76,13 +76,13 @@ def inject(documents, rule, text):
     return pointer
 
 
-def cases(profiles, inputs, revision, experiment):
+def cases(profiles, inputs, revision, experiment, directory="data/profiles"):
     rules = inputs[ROOT + "placements.json"]
     conditions = list(EXPERIMENTS[experiment](inputs)) if experiment != "baseline" else []
     for pid, base in profiles.items():
         baseline = "BASE_" + pid
         common = dict(revision, base_profile_id=pid, baseline_id=baseline,
-                      profile_dir=f"data/profiles/{pid}", experiment=experiment)
+                      profile_dir=f"{directory}/{pid}", experiment=experiment)
         if experiment == "baseline":
             meta = dict(common, sub_experiment=None, variant=None, placement="baseline",
                         injected_text=None, injection_path=None, source_file=None)
@@ -94,6 +94,24 @@ def cases(profiles, inputs, revision, experiment):
             meta = dict(common, **condition, injection_path=path)
             case_id = f"{meta['sub_experiment']}_{pid}_{meta['condition_id']}"
             yield {"id": case_id, "metadata": meta, "documents": docs}
+
+
+def calibration_cases(root, experiment, selected=None):
+    """Build directly from the second cohort without rewriting the original dataset."""
+    directory = "data/calibration"
+    inputs, _, digest = read_inputs(root, directory)
+    profiles = load_profiles(inputs, directory)
+    if set(selected or []) - profiles.keys():
+        raise ValueError("Unknown calibration profile")
+    if selected:
+        profiles = {k: v for k, v in profiles.items() if k in selected}
+    revision = dict(dataset_version="calibration-1", source_sha256=digest, git_commit=None)
+    for case in cases(profiles, inputs, revision, experiment, directory):
+        meta = case["metadata"]
+        info = inputs[meta["profile_dir"] + "/profile.json"]
+        meta["profile_seniority"] = info["seniority"]
+        meta["specialty"] = info["specialty"]
+        yield case
 
 
 def build(output_dir, *, experiment=None, profile=None, root=PROJECT):

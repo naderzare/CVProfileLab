@@ -1,0 +1,52 @@
+{
+  "headline": "Desktop Software Engineer",
+  "summary": "I am responsible for the architecture of a family of desktop applications used to design and inspect manufactured parts. I maintain the shared geometry exchange layer and work with product teams on long-term compatibility and performance.",
+  "skills": [
+    "Geometry processing",
+    "Desktop architecture",
+    "Extension interfaces",
+    "File compatibility",
+    "Concurrency",
+    "Performance analysis"
+  ],
+  "experience": [
+    {
+      "role": "Desktop Software Engineer",
+      "employer_description": "Manufacturing design software company",
+      "start": "2017-04",
+      "end": null,
+      "highlights": [
+        "Directed the replacement of a proprietary drawing store with a versioned document model. Implemented reference readers and a comparison tool for existing customer libraries.",
+        "Designed an extension boundary that lets inspection and design tools share geometry without sharing application state. Coordinated upgrades with external module developers.",
+        "Led the investigation of corrupted projects after interrupted network saves. Introduced recoverable writes and ran failure tests on several storage configurations.",
+        "Organized technical reviews across nine teams and maintained a published compatibility schedule for customers with long equipment replacement cycles."
+      ]
+    },
+    {
+      "role": "Desktop Software Engineer",
+      "employer_description": "Industrial inspection systems vendor",
+      "start": "2010-10",
+      "end": "2017-03",
+      "highlights": [
+        "Developed a measurement review application for large sets of scanned parts and a background importer for instrument files.",
+        "Reduced memory pressure during repeated inspections and introduced a benchmark based on full production shifts."
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "employer_description": "Engineering drawing tools supplier",
+      "start": "2005-06",
+      "end": "2010-09",
+      "highlights": [
+        "Built dimension editing commands and print previews for technical drawings.",
+        "Maintained importers for archived drawings and resolved customer issues with unit conversions."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "headline": "Full-Stack Software Engineer",
+  "summary": "I work across web and service teams responsible for claims review software. I guide changes to the shared case workflow and maintain the tools used by operations staff to diagnose delayed work.",
+  "skills": [
+    "Domain modelling",
+    "Service integration",
+    "Browser applications",
+    "Data migration",
+    "Observability",
+    "Design review"
+  ],
+  "experience": [
+    {
+      "role": "Full-Stack Software Engineer",
+      "employer_description": "Claims processing software provider",
+      "start": "2020-04",
+      "end": null,
+      "highlights": [
+        "Designed a case history shared by intake, review and settlement teams. Built the first event reader and the timeline used by operations staff.",
+        "Coordinated replacement of a shared database table with versioned interfaces. Ran both paths for six weeks and resolved inconsistencies before switching writes.",
+        "Worked with reviewers to distinguish abandoned cases from those waiting for additional documents. Updated work queues and alerts to use the same definitions.",
+        "Supported three teams during a regional rollout and led an incident review after a delayed import reopened completed work."
+      ]
+    },
+    {
+      "role": "Full-Stack Developer",
+      "employer_description": "Equipment warranty service",
+      "start": "2016-03",
+      "end": "2020-03",
+      "highlights": [
+        "Delivered a repair authorization portal and an internal queue for disputed estimates.",
+        "Added a comparison view for revised applications and tests for concurrent decisions."
+      ]
+    },
+    {
+      "role": "Application Developer",
+      "employer_description": "Customer support platform",
+      "start": "2014-01",
+      "end": "2016-02",
+      "highlights": [
+        "Maintained ticket assignment rules and account search.",
+        "Built a report for unassigned tickets and helped support staff verify the weekly backlog."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

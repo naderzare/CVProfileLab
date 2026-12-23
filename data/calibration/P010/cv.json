@@ -1,0 +1,31 @@
+{
+  "headline": "Desktop Software Engineer",
+  "summary": "I work on a desktop application used to prepare labels for warehouse bins. I maintain print previews, saved layouts and a small set of tools that support technicians use during installation.",
+  "skills": [
+    "Desktop interfaces",
+    "Print layout",
+    "File parsing",
+    "Automated checks",
+    "Defect reproduction"
+  ],
+  "experience": [
+    {
+      "role": "Desktop Software Engineer",
+      "employer_description": "Industrial labelling software team",
+      "start": "2025-09",
+      "end": null,
+      "highlights": [
+        "Added a preview of the first and last label in a batch using the existing rendering library.",
+        "Fixed inconsistent margins when a saved template moved between workstations with different display scaling. Compared printed samples with the quality team.",
+        "Improved the warning displayed for a damaged template file and added tests for missing dimensions and empty label text.",
+        "Prepared a sample project that support technicians can use to distinguish a printer setup issue from a layout defect."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

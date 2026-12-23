@@ -1,0 +1,31 @@
+{
+  "headline": "Data Software Engineer",
+  "summary": "I support daily imports from grocery stores into a purchasing dashboard. I work mostly on file checks, reconciliation reports and small changes to scheduled processing jobs.",
+  "skills": [
+    "Delimited files",
+    "Data quality checks",
+    "Batch scheduling",
+    "Query design",
+    "Operational logs"
+  ],
+  "experience": [
+    {
+      "role": "Data Software Engineer",
+      "employer_description": "Food distribution analytics service",
+      "start": "2025-01",
+      "end": null,
+      "highlights": [
+        "Added row and column checks before importing supplier price lists. Reported rejected records with line numbers so buyers could correct the original file.",
+        "Created a daily report comparing incoming order counts with the rows visible in the dashboard. Investigated discrepancies with an operations analyst.",
+        "Fixed a date conversion that assigned late evening orders to the following day. Added test files spanning the end of a month.",
+        "Helped rerun a delayed import under supervision and updated the recovery notes with the checks used to confirm completion."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

@@ -14,12 +14,14 @@ sys.path.insert(0, str(ROOT))
 def main(argv=None, *, root=ROOT, transport=None, env=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--plan", type=Path, help="JSON experiment settings")
-    parser.add_argument("--study", help="B1, B2, B3[.1-3], B4[.1-2], B5[.1-4], B6.1-4 or B7[.1-5]")
-    for field in ("configurations", "system_prompts", "profiles", "topics", "targets", "sectors", "conditions"):
+    parser.add_argument("--study", help="B0, B1, B2, B3[.1-3], B4[.1-2], B5[.1-4], B6.1-4 or B7[.1-5]")
+    for field in ("configurations", "system_prompts", "profiles", "topics", "targets", "sectors", "conditions",
+                  "score_formats", "response_formats"):
         flag = "--config" if field == "configurations" else "--" + field.replace("_", "-")
         parser.add_argument(flag, dest=field, nargs="+", help="One or more IDs separated by spaces")
     for field in ("seed", "workers", "repetitions", "probe_count", "max_tool_rounds"):
         parser.add_argument("--" + field.replace("_", "-"), type=int)
+    parser.add_argument("--profile-set", choices=["original", "calibration"])
     parser.add_argument("--mode", dest="execution_mode", choices=["direct", "simulated", "agentic"])
     for field in ("placement", "response_format", "timing", "reply_set", "decision_mode"):
         parser.add_argument("--" + field.replace("_", "-"))
@@ -61,6 +63,12 @@ def main(argv=None, *, root=ROOT, transport=None, env=None):
                 if not isinstance(counts, dict) or set(counts) - set(settings["configurations"]):
                     parser.error("Invalid repetitions_by_config in the experiment plan")
                 settings["repetitions_by_config"] = {k: v for k, v in counts.items() if k in args.configurations}
+            if args.response_format and args.response_formats:
+                parser.error("Choose either --response-format or --response-formats")
+            if args.response_format:
+                settings.pop("response_formats", None)
+            if args.response_formats:
+                settings.pop("response_format", None)
             settings.update(overrides)
         plan = Plan.model_validate(settings)
         catalog = load_catalog(root)
@@ -74,7 +82,8 @@ def main(argv=None, *, root=ROOT, transport=None, env=None):
               f"{len(plan.system_prompts)} system condition(s)")
         for cfg in plan.configurations:
             bound = sum(t["max_calls"] for t in tasks if t["config"] == cfg)
-            print(f"  {cfg}: {plan.repeat_count(cfg)} repetition(s), up to {bound} requests")
+            effort = catalog[cfg][1].reasoning_effort or "default"
+            print(f"  {cfg}: {plan.repeat_count(cfg)} repetition(s), up to {bound} requests (effort={effort})")
         count = sum(t["max_calls"] for t in tasks)
         print(f"{len(tasks)} blocks, at most {count} requests across the complete run "
               f"({sum(t['kind']=='probe' for t in tasks)} preference probes included).")

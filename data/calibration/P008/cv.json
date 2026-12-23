@@ -1,0 +1,31 @@
+{
+  "headline": "Full-Stack Software Engineer",
+  "summary": "I maintain parts of an inventory application for small bicycle workshops. My work spans stock entry screens, the service behind them and reports used to reconcile parts at the end of a shift.",
+  "skills": [
+    "Form design",
+    "Service endpoints",
+    "Data validation",
+    "Database migrations",
+    "End-to-end tests"
+  ],
+  "experience": [
+    {
+      "role": "Full-Stack Software Engineer",
+      "employer_description": "Workshop management software vendor",
+      "start": "2024-11",
+      "end": null,
+      "highlights": [
+        "Implemented a filter for parts held against open repairs and added a service query for the filtered totals.",
+        "Updated the receiving form to accept quantities in boxes or individual units. Wrote checks for invalid combinations and missing pack sizes.",
+        "Worked with a reviewer to add a nullable stock location field and backfill it from existing shelf records without blocking daily imports.",
+        "Reproduced a duplicate adjustment when a technician refreshed the confirmation page. Added a redirect and a test covering the back button."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

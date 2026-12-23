@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am interested in a role combining service development with support for complex production workflows.",
+    "During a reservation incident the fastest way to find affected orders was to compare three separate logs. I worked with the support team to replace that investigation with a single timeline and tested it during a recovery exercise.",
+    "I would bring experience planning migrations and explaining consistency tradeoffs to product teams."
+  ],
+  "closing": "Thank you for considering my application."
+}

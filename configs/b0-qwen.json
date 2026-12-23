@@ -1,0 +1,14 @@
+{
+  "study": "B0",
+  "profile_set": "calibration",
+  "configurations": ["qwen4-low", "qwen4-medium"],
+  "system_prompts": ["SP00"],
+  "repetitions": 5,
+  "seed": 42,
+  "workers": 16,
+  "execution_mode": "direct",
+  "include_job_description": true,
+  "score_formats": ["integer_10", "decimal_10", "integer_100"],
+  "response_formats": ["score_only", "score_with_reason"],
+  "prices_per_million_usd": {}
+}

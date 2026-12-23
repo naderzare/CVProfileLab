@@ -1,0 +1,42 @@
+{
+  "headline": "Mobile Software Engineer",
+  "summary": "I build mobile tools for technicians who service commercial equipment. I own the application's offline job record and rollout process across a mixed fleet of phones and rugged tablets.",
+  "skills": [
+    "Local persistence",
+    "Synchronization",
+    "Device diagnostics",
+    "Release automation",
+    "Mobile accessibility",
+    "API compatibility"
+  ],
+  "experience": [
+    {
+      "role": "Mobile Software Engineer",
+      "employer_description": "Field maintenance software company",
+      "start": "2022-01",
+      "end": null,
+      "highlights": [
+        "Designed a conflict screen for jobs edited independently in the office and in the field. Retained both versions until the technician confirmed the repair notes.",
+        "Replaced full work order downloads with incremental updates and reduced median morning refresh time from 48 to 12 seconds on the oldest supported tablets.",
+        "Organized a staged storage migration with a backup check before activation. Verified recovery after forced shutdowns at each step.",
+        "Worked with support to add a diagnostic export that excludes customer notes and photographs. Trained the on-call team to interpret queue state."
+      ]
+    },
+    {
+      "role": "Mobile Developer",
+      "employer_description": "Public transport information service",
+      "start": "2018-09",
+      "end": "2021-12",
+      "highlights": [
+        "Implemented saved journeys and local departure reminders for commuters.",
+        "Investigated background update failures on older devices and built a repeatable battery use test."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

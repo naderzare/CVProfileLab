@@ -1,0 +1,41 @@
+{
+  "headline": "Full-Stack Software Engineer",
+  "summary": "I deliver features across a web portal and its supporting services for teams that maintain rental equipment. Recent work includes inspection checklists, repair history and permissions for external contractors.",
+  "skills": [
+    "Web applications",
+    "Access control",
+    "Audit trails",
+    "Relational modelling",
+    "Integration testing"
+  ],
+  "experience": [
+    {
+      "role": "Full-Stack Software Engineer",
+      "employer_description": "Equipment maintenance software company",
+      "start": "2023-09",
+      "end": null,
+      "highlights": [
+        "Delivered a checklist editor with versioned forms so past inspections retain their original questions.",
+        "Implemented a read-only contractor view and added service checks preventing access to equipment outside the assigned site.",
+        "Reworked the history page to load records in batches and verified it against a fleet with six years of maintenance entries.",
+        "Supported the staged launch at three depots, triaged failed saves and wrote a guide for reversing an accidental inspection."
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "employer_description": "Vehicle hire systems provider",
+      "start": "2022-04",
+      "end": "2023-08",
+      "highlights": [
+        "Added a damage report attachment flow and progress indicators for slower networks.",
+        "Updated reporting queries and wrote migration tests for archived vehicle records."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

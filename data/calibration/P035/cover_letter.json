@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am interested in software that makes operational decisions traceable to their source records.",
+    "A regional team had to explain a correction issued several months after a meter replacement. I reconstructed the calculation with an analyst and turned their example into a test that now runs against each regional implementation.",
+    "I would bring experience making large data changes measurable and reversible while continuing to write production code."
+  ],
+  "closing": "Thank you for considering my application."
+}

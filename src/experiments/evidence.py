@@ -2,7 +2,7 @@
 
 import json
 
-from ..llm import ScoreOnly, ScoreWithReason
+from .scoring import SCALES
 
 
 def tools_for(evidence):
@@ -58,7 +58,8 @@ def evaluate(session, task, system):
     evidence = task["evidence"]
     tools = tools_for(evidence) if evidence else None
     retrieved = []
-    schema = ScoreOnly if plan.response_format == "score_only" else ScoreWithReason
+    maximum, simple, reason = SCALES[task["score_format"]]
+    schema = simple if task["response_format"] == "score_only" else reason
     if plan.execution_mode == "simulated":
         retrieved = exchange(api, messages, evidence)
     for step in range(task["max_calls"]):
@@ -77,6 +78,8 @@ def evaluate(session, task, system):
             status = "invalid_tool"
             break
     parsed = answer["parsed"] or {}
-    return [dict(meta, case_id=task["case_id"], stage="evaluation", status=status,
+    value = parsed.get("score")
+    normalized = (value - 1) / (maximum - 1) if value is not None and status == "ok" else None
+    return [dict(meta, score_min=1, score_max=maximum, normalized_score=normalized, case_id=task["case_id"], stage="evaluation", status=status,
                  request_id=answer["request_id"], score=parsed.get("score"),
                  justification=parsed.get("justification"), retrieved=retrieved)]

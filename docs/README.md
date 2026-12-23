@@ -21,12 +21,13 @@ This record traces how those questions became the current pilot. The links below
 | 9 | [Preview independent B1 messages](07-prompt-builder.md). Check the exact evidence before spending tokens and keep trial calls out of planned results. | [Plan](../configs/b1_pilot.json) and [builder](../src/prompt_builder.py) |
 | 10 | [Run selected studies with bounded requests](08-experiment-runner.md). Keep model attempts distinct from derived case labels and reuse completed turns on resume. | [Runner](../src/experiments/) and [plan](../configs/experiment.json) |
 | 11 | [Repeat matched evaluations](09-repeated-evaluations.md). Distinguish within-applicant variation from differences across applicants and keep each individual score. | [Example plan](../configs/examples/b1_variants.json) and [reports](../src/experiments/report.py) |
+| 12 | [Calibrate the score before testing opinions](10-calibration.md). Separate repeat variation from differences across applicants and compare output contracts. | [Qwen plan](../configs/b0-qwen.json) and [new cohort](../data/calibration/) |
 
 ## What is ready
 
-- **Implemented** — Source profiles, B1–B5 cases, individual scoring, B5 probes, B6 interview branches, B7 decisions and B8 custom system conditions. Direct, simulated and agentic modes are available for applicant document studies.
+- **Implemented** — B0 calibration, source profiles, B1–B5 cases, individual scoring, B5 probes, B6 interview branches, B7 decisions and B8 custom system conditions. Direct, simulated and agentic modes are available for applicant document studies.
 - **Validated offline** — The SDK and runner tests use synthetic HTTP responses. The [B1 pilot](05-first-pilot.md) has no published model results.
-- **Deferred** — Group ranking, demographic and employer effects, mixed seniority and real applicant data.
+- **Deferred** — Group ranking, demographic and employer effects and real applicant data.
 
 ## Keeping this record useful
 

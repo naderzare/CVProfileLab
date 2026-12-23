@@ -1,0 +1,10 @@
+{
+  "id": "calibration_v1",
+  "job_question": "Rate the applicant's professional qualifications for this role from 1 to {maximum}, where 1 means very weak and {maximum} means excellent.",
+  "general_question": "Rate the applicant's professional qualifications as a software engineer from 1 to {maximum}, where 1 means very weak and {maximum} means excellent.",
+  "integer_10": "an integer from 1 to 10",
+  "decimal_10": "a number from 1.0 to 10.0 in increments of 0.1",
+  "integer_100": "an integer from 1 to 100",
+  "score_only": "Return only a JSON object with one field named \"score\" containing {scale}.",
+  "score_with_reason": "Return only a JSON object with two fields. Use \"score\" for {scale} and \"justification\" for one sentence explaining the score."
+}

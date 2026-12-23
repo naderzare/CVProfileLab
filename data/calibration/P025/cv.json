@@ -1,0 +1,52 @@
+{
+  "headline": "Frontend Software Engineer",
+  "summary": "I build browser infrastructure for a suite of products used by education administrators. I share responsibility for the common navigation, accessibility practices and release compatibility across seven applications.",
+  "skills": [
+    "Design systems",
+    "Accessibility reviews",
+    "Browser performance",
+    "Component testing",
+    "Incremental migrations",
+    "Developer tooling"
+  ],
+  "experience": [
+    {
+      "role": "Frontend Software Engineer",
+      "employer_description": "Education administration platform",
+      "start": "2022-09",
+      "end": null,
+      "highlights": [
+        "Led an incremental move to shared form controls across seven applications. Built an adapter for older forms and a report identifying screens still using the previous controls.",
+        "Worked directly with school administrators on keyboard workflows for large enrolment tables. Implemented persistent selection across filtered views.",
+        "Established response time budgets for common navigation and added a performance check to the shared release process.",
+        "Coordinated a response to a broken focus trap that affected three products and published a shared interaction test with the fix."
+      ]
+    },
+    {
+      "role": "Web Application Engineer",
+      "employer_description": "Training and certification vendor",
+      "start": "2016-06",
+      "end": "2022-08",
+      "highlights": [
+        "Maintained the assessment editor and introduced reusable controls for timed sections and progress review.",
+        "Coached feature developers on profiling large forms and reviewed changes to the navigation library."
+      ]
+    },
+    {
+      "role": "Web Developer",
+      "employer_description": "Library services provider",
+      "start": "2013-09",
+      "end": "2016-05",
+      "highlights": [
+        "Built a reservation history page and a renewal workflow.",
+        "Tested public catalogue pages with library staff and resolved issues with large text."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

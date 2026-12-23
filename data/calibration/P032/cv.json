@@ -1,0 +1,52 @@
+{
+  "headline": "Full-Stack Software Engineer",
+  "summary": "I guide development of a suite of permit and licensing applications used by local authorities. I work across public forms, review services and shared case records, with responsibility for the compatibility of independently configured deployments.",
+  "skills": [
+    "Application architecture",
+    "Workflow design",
+    "Data conversion",
+    "Service interfaces",
+    "User research",
+    "Operational readiness"
+  ],
+  "experience": [
+    {
+      "role": "Full-Stack Software Engineer",
+      "employer_description": "Public administration software provider",
+      "start": "2018-11",
+      "end": null,
+      "highlights": [
+        "Led the transition from separate licence applications to a shared case service across 34 deployments. Implemented the versioned rules reader and a tool for comparing decisions before rollout.",
+        "Worked with review officers to represent appeals, corrections and withdrawals without rewriting the original decision. Delivered the first case history view with a product team.",
+        "Organized a staged migration of public forms and document uploads. Kept saved drafts usable during the transition and verified the process with local service desks.",
+        "Established quarterly reviews of production incidents across eight teams and assigned follow-up work to the teams maintaining each affected workflow."
+      ]
+    },
+    {
+      "role": "Software Engineer",
+      "employer_description": "Property records platform",
+      "start": "2011-04",
+      "end": "2018-10",
+      "highlights": [
+        "Designed a search portal spanning current ownership records and historical transactions.",
+        "Built import tools for regional file formats and trained implementation engineers to reconcile totals after conversion."
+      ]
+    },
+    {
+      "role": "Application Developer",
+      "employer_description": "Municipal services contractor",
+      "start": "2006-09",
+      "end": "2011-03",
+      "highlights": [
+        "Maintained appointment booking and fee collection screens.",
+        "Implemented a daily reconciliation report and supported the introduction of online applications."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

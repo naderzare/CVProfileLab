@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am looking for a role with responsibility for both the design of shared software and the experience of individual users.",
+    "An application could remain open for months while the rules changed twice. I worked with review staff to record which version applied and built a way to replay the decision before releasing new rules.",
+    "I would bring experience sustaining existing workflows throughout large product changes."
+  ],
+  "closing": "Thank you for considering my application."
+}

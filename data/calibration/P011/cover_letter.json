@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I would like to contribute to a team that supports the software it delivers.",
+    "A buyer reported missing prices even though our import log showed success. We found that a supplier had added a header on the second page of an export. I added that example to our test files and improved the rejection message.",
+    "My experience includes both routine data checks and working through unexpected input with users."
+  ],
+  "closing": "Thank you for considering my application."
+}

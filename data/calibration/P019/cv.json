@@ -1,0 +1,42 @@
+{
+  "headline": "Frontend Software Engineer",
+  "summary": "I develop browser-based editing software for publishing teams. My work covers collaborative review, accessible editor controls and performance on long documents. I also maintain the shared component library used by two product groups.",
+  "skills": [
+    "Rich text editing",
+    "Input handling",
+    "Accessibility",
+    "Performance profiling",
+    "Component libraries",
+    "Browser automation"
+  ],
+  "experience": [
+    {
+      "role": "Frontend Software Engineer",
+      "employer_description": "Editorial workflow software vendor",
+      "start": "2021-11",
+      "end": null,
+      "highlights": [
+        "Designed a comment anchoring scheme that preserves reviewer notes across paragraph moves. Worked with the service team to keep existing documents readable.",
+        "Introduced a keyboard interaction model for nested menus and tested it with editors who use screen readers.",
+        "Cut input delay on a 300-page manuscript by limiting layout recalculation to changed sections. Published a benchmark for future releases.",
+        "Coordinated a staged replacement of the formatting toolbar, maintained a compatibility layer and reviewed adoption issues with both product groups."
+      ]
+    },
+    {
+      "role": "Interface Developer",
+      "employer_description": "Online learning publisher",
+      "start": "2019-02",
+      "end": "2021-10",
+      "highlights": [
+        "Built interactive exercises with saved progress and feedback that could be read without colour cues.",
+        "Maintained the content preview service and wrote tests for copying text from external editors."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

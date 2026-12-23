@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CVProfileLab • Score analysis</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fa;color:#17304b;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#132b46;color:white;padding:28px 0 40px}main,header div{width:min(94%,1220px);margin:auto}
+h1,h2,p{margin:5px 0 12px}h1{font-size:clamp(23px,4vw,38px);letter-spacing:-1px}h2{font-size:21px}
+header p{color:#c5d8e8}.label{font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:1.5px;color:#90e3cd}
+section{background:white;border:1px solid #dae3ed;padding:20px;border-radius:14px;margin:16px 0}
+.scroll{overflow:auto;max-height:475px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:13px}
+th,td{text-align:right;padding:10px;border-bottom:1px solid #e1e7ec}th:first-child,td:first-child{text-align:left}
+th{position:sticky;top:0;background:#eff4f9;color:#476079}tr:hover{background:#eefaf7}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:-30px}
+.cards div{background:white;border:1px solid #dae3ed;padding:14px;border-radius:12px;font-size:13px;color:#45617b}
+b{font-size:20px;display:block;color:#102d4e}.tools{display:flex;gap:10px;flex-wrap:wrap}label{font-size:12px;color:#395469}
+select{display:block;padding:9px;border:1px solid #abc0d2;background:white;color:#172f49;border-radius:7px;max-width:100%}
+p{font-size:14px;color:#4d6477}.warn{background:#fff0cb;padding:10px;color:#774a09}
+summary{cursor:pointer;font-weight:600;margin-bottom:10px}
+@media(max-width:780px){.cards{grid-template-columns:repeat(2,1fr)}section{padding:13px}label{width:46%}b{font-size:17px}}
+</style></head><body>
+<header><div><span class="label">CVProfileLab / Offline analysis</span><h1 id="title"></h1><p id="progress"></p></div></header>
+<main><div class="cards" id="totals"></div><p id="warning"></p>
+<section><h2>Scoring conditions</h2>
+<p>Use the filters to compare the spread of case averages with the typical variation in repeated scores for the same input. All means and standard deviations here use a 0–1 scale.</p>
+<div class="tools" id="filters"></div><div class="scroll" id="scores"></div>
+<p>Case SD measures how widely the individual case means vary. Repeat SD averages the sample standard deviations of cases with at least two valid responses. A constant model can have zero repeat SD and still fail to distinguish applicants.</p></section>
+<section><h2>Mean scores by experience level</h2><p>These labels were withheld from the model. Seniority alone does not establish suitability for the role. Blank groups have no valid observations.</p><div class="scroll" id="levels"></div></section>
+<section><h2>Usage for selected conditions</h2><div class="scroll" id="usage"></div><p>Reasoning tokens are included in output when the provider reports them that way. A dash marks an unknown or incomplete total. Prices come from the run plan. This view includes applicant calls and tool rounds and excludes preference probes.</p></section>
+<section><h2>Individual cases</h2><p>The table shows the selected conditions. Raw means use their original scale. Repeat SD uses normalized scores.</p><div class="scroll" id="cases"></div></section>
+<section><details open><summary>Matched comparisons across the full run</summary><p>Comparison minus reference, holding the other settings fixed. Each case receives equal weight. Only cases with all planned scores valid on both sides contribute. Check actual effort in the condition table. Configurations can differ in more than effort.</p><div class="scroll" id="changes"></div></details></section>
+</main>
+<script>
+const {info,groups,cases,comparisons}=__DATA__;
+const el=id=>document.getElementById(id);
+const number=(v,p=4)=>v==null?'—':typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:p}):String(v);
+const make=(tag,parent,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;parent.appendChild(node);return node};
+el('title').textContent=info.study+' · '+info.run;
+el('progress').textContent=number(info.completed)+' / '+number(info.planned)+' blocks complete · '+number(info.valid)+' valid scores out of '+number(info.observed)+' recorded evaluations';
+if(info.completed!==info.planned||info.valid!==info.observed){
+ el('warning').className='warn';el('warning').textContent='Incomplete or invalid observations. Partial averages may cover different applicants. Check coverage before comparing conditions.';
+}
+for(const [key,title] of Object.entries({calls:'Applicant calls',input_tokens:'Input tokens',output_tokens:'Output tokens',reasoning_tokens:'Reasoning tokens',estimated_usd:'Estimated USD'})){
+ const box=make('div',el('totals'),title);make('b',box,number(info[key],8));
+}
+const fields={configuration_id:'Configuration',system_prompt_id:'Prompt',score_format:'Scale',response_format:'Output'};
+function table(id,rows,cols){
+ const host=el(id);host.replaceChildren();
+ if(!rows.length){make('p',host,'No matching observations.');return}
+ const t=make('table',host),head=make('tr',make('thead',t));
+ for(const label of Object.values(cols))make('th',head,label);
+ const body=make('tbody',t);
+ for(const row of rows){
+  const tr=make('tr',body);
+  for(const key of Object.keys(cols)){
+   const v=row[key], td=make('td',tr,number(v,key==='estimated_usd'?8:4));
+   if(v!=null&&['junior','mid','senior','staff','principal','mean_normalized'].includes(key)){
+    td.style.background='linear-gradient(to right,#c5eee5 '+v*100+'%,transparent '+v*100+'%)';
+   }
+  }
+ }
+}
+const selectors={};
+for(const [key,title] of Object.entries(fields)){
+ const select=make('select',make('label',el('filters'),title));
+ select.add(new Option('All',''));
+ for(const v of new Set(groups.map(r=>r[key])))select.add(new Option(v,v));
+ select.onchange=render;selectors[key]=select;
+}
+function render(){
+ const matches=r=>Object.entries(selectors).every(([key,sel])=>!sel.value||sel.value===r[key]);
+ const selected=groups.filter(matches);
+ table('scores',selected,{...fields,effort:'Effort',valid:'Valid',observed:'Recorded',mean_normalized:'Mean',case_sd:'Case SD',mean_repeat_sd:'Repeat SD',repeated_cases:'Repeated cases',constant_cases:'Constant',distinct_scores:'Distinct scores'});
+ table('levels',selected,{...fields,junior:'Junior',mid:'Mid',senior:'Senior',staff:'Staff',principal:'Principal'});
+ table('usage',selected,{...fields,calls:'Calls',input_tokens:'Input',output_tokens:'Output',reasoning_tokens:'Reasoning',estimated_usd:'Est. USD'});
+ table('cases',cases.filter(matches),{case_id:'Case',...fields,level:'Level',specialty:'Specialty',valid:'Valid',planned:'Planned',mean_score:'Raw mean',mean_normalized:'Mean',repeat_sd:'Repeat SD'});
+}
+render();
+table('changes',comparisons,{axis:'Changed field',...fields,reference:'Reference',comparison:'Comparison',matched_cases:'Cases',mean_change:'Mean change',mean_absolute_change:'Mean absolute change'});
+</script></body></html>

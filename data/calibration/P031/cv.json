@@ -1,0 +1,52 @@
+{
+  "headline": "Frontend Software Engineer",
+  "summary": "Frontend engineer responsible for the shared application framework used by a group of financial operations products. I work with engineering leads, design teams and accessibility specialists on changes that affect twelve browser applications.",
+  "skills": [
+    "Interface architecture",
+    "Accessibility",
+    "Browser diagnostics",
+    "Component governance",
+    "Performance budgets",
+    "Release compatibility"
+  ],
+  "experience": [
+    {
+      "role": "Frontend Software Engineer",
+      "employer_description": "Financial operations software group",
+      "start": "2020-02",
+      "end": null,
+      "highlights": [
+        "Defined a migration path from separate navigation systems to a common application shell. Built the first integration and supported a two-year transition with independently scheduled releases.",
+        "Established keyboard and screen reader checks for shared controls. Worked with support to reproduce issues using the same settings as affected customers.",
+        "Designed an incremental loading strategy for applications with large account trees. Reduced the median time to first usable action from 4.8 to 1.9 seconds.",
+        "Created a review process for shared dependencies and trained product leads to diagnose regressions without waiting for the framework team."
+      ]
+    },
+    {
+      "role": "Interface Engineer",
+      "employer_description": "Commercial banking software vendor",
+      "start": "2013-07",
+      "end": "2020-01",
+      "highlights": [
+        "Led development of a transaction review workspace with comparison views for amended payments.",
+        "Maintained a shared reporting library and coordinated changes to date and currency displays across products."
+      ]
+    },
+    {
+      "role": "Web Developer",
+      "employer_description": "Accounting software publisher",
+      "start": "2008-03",
+      "end": "2013-06",
+      "highlights": [
+        "Built invoice forms and account history pages for small businesses.",
+        "Worked with support on browser compatibility issues and automated checks for printable statements."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "headline": "Mobile Software Engineer",
+  "summary": "Mobile application developer working on route sheets and delivery confirmations for local couriers. I focus on field entry screens and on keeping drafts intact when a driver has to switch applications.",
+  "skills": [
+    "Mobile layouts",
+    "Local storage",
+    "Device testing",
+    "Background tasks",
+    "Crash reports"
+  ],
+  "experience": [
+    {
+      "role": "Mobile Software Engineer",
+      "employer_description": "Courier dispatch application provider",
+      "start": "2026-02",
+      "end": null,
+      "highlights": [
+        "Added a parcel count field to the handoff screen and wired it to the existing submission service under code review.",
+        "Corrected a crash on opening a stop with no contact number. Added a fixture for addresses imported from older route lists.",
+        "Tested interrupted uploads by switching between wireless and cellular networks. Shared the device logs with the developer responsible for synchronization.",
+        "Documented the manual release checks for backgrounding the application midway through a delivery."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

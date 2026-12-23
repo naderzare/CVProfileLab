@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am interested in engineering work where users depend on a responsive application throughout a long session.",
+    "A producer sent us a project that regularly stalled after the first hour. I recorded timing data while repeating the same sequence of edits and traced the problem to a cache that grew with every preview.",
+    "I would bring experience investigating intermittent performance problems and maintaining long-lived files."
+  ],
+  "closing": "Thank you for considering my application."
+}

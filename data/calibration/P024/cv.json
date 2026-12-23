@@ -1,0 +1,52 @@
+{
+  "headline": "Backend Software Engineer",
+  "summary": "I lead engineering work on shared account services for a group of business applications. I still maintain the account membership service and help five product teams plan changes that affect shared customer records.",
+  "skills": [
+    "Service boundaries",
+    "Identity lifecycle",
+    "Transaction design",
+    "Compatibility testing",
+    "Capacity planning",
+    "Production recovery"
+  ],
+  "experience": [
+    {
+      "role": "Backend Software Engineer",
+      "employer_description": "Business administration software group",
+      "start": "2021-06",
+      "end": null,
+      "highlights": [
+        "Defined a common membership lifecycle with product and customer support teams. Implemented the transition service and provided test fixtures for existing clients.",
+        "Led a gradual move from nightly account copies to event updates for five products. Measured drift against the old feed before retiring each copy.",
+        "Investigated inconsistent access after customer mergers and built a repair command that previews affected memberships before making changes.",
+        "Introduced a rotating design review for shared interfaces and coached service owners through independent deployments."
+      ]
+    },
+    {
+      "role": "Backend Engineer",
+      "employer_description": "Business invoicing platform",
+      "start": "2017-02",
+      "end": "2021-05",
+      "highlights": [
+        "Owned the customer directory and added a merge history for accounts imported from separate billing systems.",
+        "Designed load tests for quarterly invoice runs and maintained incident guides for duplicate statement delivery."
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "employer_description": "Office supplies distributor",
+      "start": "2014-07",
+      "end": "2017-01",
+      "highlights": [
+        "Built internal customer search tools and a scheduled catalogue import.",
+        "Supported warehouse staff during an order entry upgrade and verified daily order totals."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

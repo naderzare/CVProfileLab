@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am applying for the software engineering role because I enjoy following a change from the first support ticket to the release.",
+    "While investigating a missing reservation I found that our test account had different membership rules from the customer. A coordinator helped me set up a closer example and we kept it as a regression test.",
+    "I would bring practical experience maintaining a live service and asking users to check my assumptions."
+  ],
+  "closing": "Thank you for considering my application."
+}

@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am interested in a position where I can combine implementation with decisions that cross team boundaries.",
+    "One customer consolidation exposed five different interpretations of an inactive membership. I brought the product owners together around actual account histories and wrote a small reference implementation to test the agreed transitions.",
+    "I would bring experience moving shared services forward while keeping existing clients working."
+  ],
+  "closing": "Thank you for considering my application."
+}

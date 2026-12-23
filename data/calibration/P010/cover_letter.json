@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am applying for the software engineer position with experience maintaining a desktop product used on warehouse floors.",
+    "A technician once sent a photo of a label with the final digit clipped. I traced the problem to rounding in the preview and worked through the fix with our print developer.",
+    "I would bring patience with reproducible test cases and a habit of checking the final output on real equipment."
+  ],
+  "closing": "Thank you for considering my application."
+}

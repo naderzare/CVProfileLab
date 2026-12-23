@@ -1,0 +1,52 @@
+{
+  "headline": "Mobile Software Engineer",
+  "summary": "Mobile platform engineer responsible for application releases and shared device services across four retail products. I work with store teams on checkout continuity, peripheral support and recovery when devices lose connectivity.",
+  "skills": [
+    "Device integration",
+    "Offline transactions",
+    "Release engineering",
+    "Performance tracing",
+    "Local storage",
+    "Compatibility testing"
+  ],
+  "experience": [
+    {
+      "role": "Mobile Software Engineer",
+      "employer_description": "Retail point of sale vendor",
+      "start": "2021-01",
+      "end": null,
+      "highlights": [
+        "Defined a shared transaction journal for handheld checkout and returns. Implemented recovery after a device restart and reviewed integration with payment and receipt teams.",
+        "Built a device test lab covering twelve combinations of readers, printers and tablets. Added automated checks for disconnecting a reader during checkout.",
+        "Led a staged update of local storage across four applications and coordinated rollback rehearsals with store support.",
+        "Reduced repeated sign-in failures after device replacement by separating account state from terminal configuration. Documented the repair flow for field technicians."
+      ]
+    },
+    {
+      "role": "Mobile Application Developer",
+      "employer_description": "Visitor admissions systems company",
+      "start": "2015-11",
+      "end": "2020-12",
+      "highlights": [
+        "Maintained handheld ticket validation for events with limited network access.",
+        "Built a queue monitor and trained event staff to identify delayed scans before closing a gate."
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "employer_description": "Restaurant systems provider",
+      "start": "2012-06",
+      "end": "2015-10",
+      "highlights": [
+        "Implemented table status updates and receipt reprinting.",
+        "Investigated dropped connections between kitchen displays and ordering terminals."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

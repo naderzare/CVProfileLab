@@ -1,0 +1,42 @@
+{
+  "headline": "Desktop Software Engineer",
+  "summary": "I maintain a desktop application for editing multitrack recordings. My areas include the playback engine, recovery of unfinished sessions and compatibility with older project files.",
+  "skills": [
+    "Audio streaming",
+    "Thread coordination",
+    "Profiling",
+    "Project serialization",
+    "Automated playback tests",
+    "Crash recovery"
+  ],
+  "experience": [
+    {
+      "role": "Desktop Software Engineer",
+      "employer_description": "Audio production software studio",
+      "start": "2020-10",
+      "end": null,
+      "highlights": [
+        "Moved waveform rendering off the playback thread and measured dropouts under simultaneous recording and editing on entry-level workstations.",
+        "Developed an incremental session journal that recovers edits after a crash. Added checks against interrupted writes and partially available media.",
+        "Coordinated a file format change with the export team and built a compatibility suite using projects from five previous releases.",
+        "Led a review of a playback stutter reported by podcast editors and added timing counters that can be enabled during support sessions."
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "employer_description": "Broadcast scheduling systems vendor",
+      "start": "2017-03",
+      "end": "2020-09",
+      "highlights": [
+        "Implemented a clip preview panel and a background process to locate moved recordings.",
+        "Added regression tests for shows spanning midnight and documented the process for recovering a broken playlist."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

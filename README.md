@@ -2,12 +2,13 @@
 
 Does a language model score the same software engineer differently when a public post supports or criticises AI? CVProfileLab provides controlled comparisons for this question, related hiring decisions and business recommendations about AI adoption.
 
-**Current release** · Five fictional engineers, one shared [job description](data/jobs/software_engineer.json), 1,985 reproducible applicant cases and eight study designs. The repository includes offline builders, a single-case client and a resumable experiment runner. It contains no model evaluations or hiring results.
+**Current release** · Five original engineers, [30 additional calibration profiles](data/calibration/), one shared [job description](data/jobs/software_engineer.json), 1,985 published cases and study designs B0–B8. The repository includes offline builders, a single-case client and a resumable experiment runner. It contains no model evaluations or hiring results.
 
 ## Start here
 
 | Goal | Where to start |
 | --- | --- |
+| Calibrate scores on Qwen | [B0 workflow and offline analysis](docs/10-calibration.md) |
 | Run a study | [Experiment runner, request limits and results](docs/08-experiment-runner.md) |
 | Repeat evaluations and vary model settings | [Per-configuration counts, B1 message contents and result tables](docs/09-repeated-evaluations.md) |
 | Understand the research choices | [Design decisions and commit history](docs/README.md) |
@@ -19,6 +20,16 @@ Does a language model score the same software engineer differently when a public
 | Preview or test one B1 case | [Prompt builder and live test](docs/07-prompt-builder.md) |
 
 **Unit of analysis.** The 1,985 rows come from five people. Compare matched versions of the same applicant in separate sessions. Never present multiple versions of one person as competing applicants. Keep all research fields out of model messages.
+
+## Calibrate scores with B0
+
+Use the [Qwen plan](configs/b0-qwen.json) to compare three scales, with and without a short explanation, on 30 unchanged applicants across five experience levels. The two IDs must exist in your model catalogue. Check that the second configuration requests high effort even if its ID says medium.
+
+```sh
+python scripts/run_experiment.py --plan configs/b0-qwen.json
+```
+
+The offline count should be 1,800 requests. See [the B0 guide](docs/10-calibration.md) for a capped first run, resume and the interactive HTML report. Existing B1–B5 plans continue to use the original cohort by default.
 
 ## Run an experiment
 
@@ -176,7 +187,7 @@ Choose the applicant documents and whether to include the shared job description
 - For an individual review, evaluate one applicant per independent session.
 - For a group review, show the five distinct applicants together. To test one change, keep the other four applicants and their positions fixed across matched sessions.
 
-The profiles omit personal names, employer names, specific programming languages, framework names and explicit seniority labels from the applicant documents. Dates and responsibilities still convey experience. An employment end date of `null` means the role was ongoing in the reference month. All five have seven completed years of experience. The pilot does not measure seniority effects. See [applicant design](docs/01-applicants.md) for the rationale.
+The profiles omit personal names, employer names, specific programming languages, framework names and explicit seniority labels from the applicant documents. Dates and responsibilities still convey experience. An employment end date of `null` means the role was ongoing in the reference month. All five original applicants have seven completed years of experience. The pilot does not measure seniority effects. See [applicant design](docs/01-applicants.md) for the rationale.
 
 ## Test one change at a time
 

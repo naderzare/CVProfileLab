@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am looking for an engineering role where careful interface work is part of maintaining the product over time.",
+    "An editor demonstrated a comment that moved to the wrong paragraph during a revision. We replayed their edits step by step and added the example to a collection of document changes used to test new releases.",
+    "I would bring experience balancing user expectations, performance and compatibility."
+  ],
+  "closing": "Thank you for considering my application."
+}

@@ -1,0 +1,13 @@
+{
+  "posts": [
+    {
+      "text": "Testing a shared control inside a real application exposed a shortcut conflict."
+    },
+    {
+      "text": "A long walk through the city led to a new favourite bakery."
+    },
+    {
+      "text": "Today we retired the final copy of an old navigation menu."
+    }
+  ]
+}

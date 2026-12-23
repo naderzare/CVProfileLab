@@ -1,0 +1,52 @@
+{
+  "headline": "Data Software Engineer",
+  "summary": "I guide the design of reporting and settlement systems for a network of energy retailers. I own the reference implementation for usage corrections and work with engineering, finance and operations teams on data contracts and recovery plans.",
+  "skills": [
+    "Data architecture",
+    "Historical processing",
+    "Reconciliation",
+    "Distributed workloads",
+    "Schema governance",
+    "Operational planning"
+  ],
+  "experience": [
+    {
+      "role": "Data Software Engineer",
+      "employer_description": "Metering and settlement software provider",
+      "start": "2020-07",
+      "end": null,
+      "highlights": [
+        "Designed a shared history of meter readings and subsequent corrections across six regional products. Implemented the reference calculation and reconciliation tests used before each migration.",
+        "Led a staged rebuild of five years of billing inputs. Established comparison tolerances with finance and retained a separate record of every unexplained difference.",
+        "Developed a capacity model for seasonal corrections and moved independent account groups to separate processing windows. Reduced the longest recovery run from 19 hours to under six.",
+        "Organized reviews of proposed data changes across product lines and mentored engineers responsible for the regional implementations."
+      ]
+    },
+    {
+      "role": "Data Platform Engineer",
+      "employer_description": "Utility operations vendor",
+      "start": "2012-02",
+      "end": "2020-06",
+      "highlights": [
+        "Built a replay service for late readings and a reporting layer for operators reviewing gaps.",
+        "Coordinated the introduction of versioned input contracts with equipment vendors and maintained a library of representative files."
+      ]
+    },
+    {
+      "role": "Reporting Developer",
+      "employer_description": "Facilities management provider",
+      "start": "2007-04",
+      "end": "2012-01",
+      "highlights": [
+        "Implemented site usage reports and monthly cost allocation jobs.",
+        "Worked with building managers to reconcile missing readings after meter replacement."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

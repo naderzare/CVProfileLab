@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am interested in bringing my experience with field software to your engineering team.",
+    "During a ride along I noticed that drivers frequently leave a delivery open to answer a call. I added a draft restoration check to our release checklist and helped verify the behaviour on a second device.",
+    "I enjoy turning observations like that into reproducible issues for the team."
+  ],
+  "closing": "Thank you for considering my application."
+}

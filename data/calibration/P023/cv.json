@@ -1,0 +1,42 @@
+{
+  "headline": "Data Software Engineer",
+  "summary": "Data engineer responsible for usage reporting and billing reconciliation for a shared workspace provider. I maintain event ingestion, historical corrections and the datasets used by finance to review account charges.",
+  "skills": [
+    "Stream processing",
+    "Data modelling",
+    "Incremental rebuilds",
+    "Reconciliation",
+    "Query optimization",
+    "Operational monitoring"
+  ],
+  "experience": [
+    {
+      "role": "Data Software Engineer",
+      "employer_description": "Workspace booking and billing service",
+      "start": "2021-05",
+      "end": null,
+      "highlights": [
+        "Designed a usage ledger that keeps original check-ins separate from later corrections. Agreed on a review process with finance for adjustments after month end.",
+        "Introduced replayable processing windows and automated checks on counts and totals before publishing a revised account statement.",
+        "Reduced the nightly rebuild from four hours to 65 minutes by isolating changed accounts and removing a repeated join.",
+        "Mentored analysts moving reports into version control and reviewed production changes to shared business definitions."
+      ]
+    },
+    {
+      "role": "Data Developer",
+      "employer_description": "Regional transport operator",
+      "start": "2018-01",
+      "end": "2021-04",
+      "highlights": [
+        "Developed imports for passenger counts and reconciled gaps between vehicle devices and central records.",
+        "Built a dashboard for late device uploads and worked with depot teams on a weekly exception review."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

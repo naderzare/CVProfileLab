@@ -4,10 +4,10 @@ Please use English and UTF-8 throughout. The baseline consists of complete, indi
 
 ## Add a synthetic profile
 
-1. Choose the next unused ID and create a folder such as `data/profiles/P006/`. Use [P001](data/profiles/P001/) as a guide to the JSON fields.
+1. Choose the next unused ID and choose the appropriate cohort. For B0 use a folder such as `data/calibration/P036/` following [P006](data/calibration/P006/), including specialty and seniority. For the published pilot use [P001](data/profiles/P001/) and rebuild the generated files.
 2. Write a CV, a cover letter and three short public posts. Give the applicant a coherent work history and concrete examples. Use a description of each employer in place of its name.
 3. Set `profile_id` to the folder name in `profile.json`. Keep the source, seniority and other research labels in that file. Use `YYYY-MM` for dates and `null` for the current role's end date.
-4. Update the profile table in the README. Explain the change in a pull request.
+4. Update the profile counts and tests. See [calibration](docs/10-calibration.md) for the B0 design. Explain the change in a pull request.
 
 ## Review checklist
 

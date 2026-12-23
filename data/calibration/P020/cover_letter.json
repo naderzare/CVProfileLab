@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am applying because the role includes both building features and tracking down problems after release.",
+    "A resident received three messages for the same appointment after a service restart. I followed the delivery records with support and reproduced the sequence in a test environment. That incident shaped the recovery checks on our later releases.",
+    "I would bring practical ownership of both user-facing and service changes."
+  ],
+  "closing": "Thank you for considering my application."
+}

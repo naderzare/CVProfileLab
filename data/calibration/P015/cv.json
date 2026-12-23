@@ -1,0 +1,32 @@
+{
+  "headline": "Mobile Software Engineer",
+  "summary": "Mobile engineer maintaining a field survey application for environmental technicians. My responsibilities include offline map notes, media capture and the local queue that sends completed observations back to the office.",
+  "skills": [
+    "Offline storage",
+    "Media processing",
+    "Device profiling",
+    "Synchronization",
+    "Automated UI tests"
+  ],
+  "experience": [
+    {
+      "role": "Mobile Software Engineer",
+      "employer_description": "Field survey application vendor",
+      "start": "2022-03",
+      "end": null,
+      "highlights": [
+        "Built an offline draft store for surveys containing coordinates and photographs. Added a recovery path for devices that close the application under memory pressure.",
+        "Changed the upload queue to resume individual photographs after a connection loss. Tested the change on a route with intermittent coverage.",
+        "Worked with technicians on a review screen for unsent observations and added a way to retry one item without resending the entire trip.",
+        "Reduced peak memory use during photo rotation by processing a scaled preview. Documented the remaining limits for older devices.",
+        "Prepared release builds and investigated crash reports during the first two weeks of each rollout."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

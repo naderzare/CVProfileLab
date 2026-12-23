@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I would like to bring my experience with operational reporting to your software team.",
+    "A depot once appeared to have delivered parcels before receiving them. I matched the original scans with the export timestamps and found that one feed used a local clock without an offset. We agreed on a correction and documented how to replay the affected dates.",
+    "I enjoy owning the checks that make reports useful after release."
+  ],
+  "closing": "Thank you for considering my application."
+}

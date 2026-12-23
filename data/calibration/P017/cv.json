@@ -1,0 +1,40 @@
+{
+  "headline": "Data Software Engineer",
+  "summary": "I maintain data processing jobs that combine shipment scans from several regional carriers. I am responsible for normalizing event times and publishing daily delivery measures to an operations dashboard.",
+  "skills": [
+    "Batch processing",
+    "Event reconciliation",
+    "Schema changes",
+    "Data quality monitoring",
+    "Query tuning"
+  ],
+  "experience": [
+    {
+      "role": "Data Software Engineer",
+      "employer_description": "Freight reporting platform",
+      "start": "2023-06",
+      "end": null,
+      "highlights": [
+        "Built an incremental import for carrier files and a replay command for corrected shipments. Reduced a typical refresh from 52 to 14 minutes.",
+        "Added a quarantine table for unknown event codes and worked with carrier contacts to document mappings before releasing them.",
+        "Compared delivery measures against depot logs after a change to reporting cutoffs and explained the differences to operations managers."
+      ]
+    },
+    {
+      "role": "Reporting Developer",
+      "employer_description": "Parcel sorting contractor",
+      "start": "2022-01",
+      "end": "2023-05",
+      "highlights": [
+        "Maintained daily volume reports and added checks for missing depot submissions.",
+        "Replaced a manual spreadsheet handoff with a scheduled export and a record count emailed to the shift coordinator."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

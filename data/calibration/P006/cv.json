@@ -1,0 +1,31 @@
+{
+  "headline": "Backend Software Engineer",
+  "summary": "I work on the booking service for a network of sports centres. Most of my changes involve checking availability, applying membership rules and explaining failed reservations to the support team.",
+  "skills": [
+    "HTTP services",
+    "Relational databases",
+    "Integration testing",
+    "Request tracing",
+    "Version control"
+  ],
+  "experience": [
+    {
+      "role": "Backend Software Engineer",
+      "employer_description": "Recreation management software provider",
+      "start": "2025-07",
+      "end": null,
+      "highlights": [
+        "Added a check for overlapping bookings to an existing reservation endpoint. Paired with a teammate to handle simultaneous requests for the same court.",
+        "Wrote integration tests for passes that expire between booking and attendance. Confirmed the expected behaviour with two centre coordinators.",
+        "Added reservation references to the support log and documented which events to collect before escalating a failed payment.",
+        "Fixed an error that returned a blank list of available sessions when the last session of the day was cancelled. Verified the correction during a supervised release."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

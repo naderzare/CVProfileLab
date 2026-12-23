@@ -1,0 +1,43 @@
+{
+  "headline": "Full-Stack Software Engineer",
+  "summary": "Full-stack engineer responsible for a tenant services portal used by housing cooperatives. I work across request intake, work allocation, resident communication and the internal tools used to investigate missed appointments.",
+  "skills": [
+    "Web services",
+    "Workflow modelling",
+    "Form accessibility",
+    "Data migrations",
+    "Integration testing",
+    "Release planning"
+  ],
+  "experience": [
+    {
+      "role": "Full-Stack Software Engineer",
+      "employer_description": "Housing operations software provider",
+      "start": "2023-03",
+      "end": null,
+      "highlights": [
+        "Led delivery of a repair request workflow from resident intake to contractor signoff. Defined service states with dispatchers and built the timeline shown to residents.",
+        "Migrated existing requests in small batches with a reconciliation report for each building. Kept the previous read path available throughout rollout.",
+        "Added a duplicate notification guard after a queue restart and introduced a test that interrupts delivery between recording and sending a message.",
+        "Reviewed changes from four developers and ran monthly sessions where support staff brought recurring product issues."
+      ]
+    },
+    {
+      "role": "Application Engineer",
+      "employer_description": "Facilities booking platform",
+      "start": "2017-06",
+      "end": "2023-02",
+      "highlights": [
+        "Implemented recurring room reservations and maintenance closures across sites with different opening hours.",
+        "Reworked the search page and appointment service to preserve accessibility filters when users changed dates.",
+        "Wrote operational guidance for clearing incomplete bookings after payment interruptions."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

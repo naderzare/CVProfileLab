@@ -1,0 +1,52 @@
+{
+  "headline": "Backend Software Engineer",
+  "summary": "I set the technical direction for order processing across a group of logistics products and maintain the service that coordinates shipments between carriers. My work includes capacity reviews, interface design and recovery planning across nine engineering teams.",
+  "skills": [
+    "Distributed services",
+    "Capacity modelling",
+    "Data consistency",
+    "Failure recovery",
+    "Interface evolution",
+    "Production diagnostics"
+  ],
+  "experience": [
+    {
+      "role": "Backend Software Engineer",
+      "employer_description": "International freight software group",
+      "start": "2019-09",
+      "end": null,
+      "highlights": [
+        "Designed a multi-region shipment ledger with local intake and explicit ownership transfer between regions. Implemented the transfer protocol and a reconciliation service for interrupted handoffs.",
+        "Led the replacement of a central dispatch application through a sequence of independently reversible releases. Agreed on operational exit criteria with regional managers.",
+        "Organized annual recovery exercises covering delayed partners and regional outages. Reduced the measured recovery window from three hours to 38 minutes over four exercises.",
+        "Established a review process for breaking interface changes and mentored technical leads responsible for separate product lines."
+      ]
+    },
+    {
+      "role": "Platform Engineer",
+      "employer_description": "Distribution management software supplier",
+      "start": "2012-05",
+      "end": "2019-08",
+      "highlights": [
+        "Owned the order routing service and helped teams split purchasing and dispatch into independently operated services.",
+        "Built a replay environment using archived demand patterns and used it to plan infrastructure for seasonal peaks."
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "employer_description": "Warehouse operations vendor",
+      "start": "2007-08",
+      "end": "2012-04",
+      "highlights": [
+        "Implemented picking lists and barcode reconciliation for handheld terminals.",
+        "Supported installations at six warehouses and wrote tools for comparing stock counts after cutover."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

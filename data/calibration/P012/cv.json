@@ -1,0 +1,40 @@
+{
+  "headline": "Backend Software Engineer",
+  "summary": "Backend developer supporting the order lifecycle for a wholesale stationery distributor. I own the returns service and share a weekly production support rotation with four engineers.",
+  "skills": [
+    "Service design",
+    "Transaction processing",
+    "Retry policies",
+    "Integration tests",
+    "Query analysis"
+  ],
+  "experience": [
+    {
+      "role": "Backend Software Engineer",
+      "employer_description": "Wholesale order platform",
+      "start": "2024-02",
+      "end": null,
+      "highlights": [
+        "Implemented partial returns spanning several shipments and reconciled credit amounts with the accounting team.",
+        "Changed the refund worker to track a stable reference on each attempt, preventing a repeated callback from issuing a second credit.",
+        "Added a report for unfinished returns and alerts for records older than two business days. Walked the support desk through the recovery procedure."
+      ]
+    },
+    {
+      "role": "Application Developer",
+      "employer_description": "Ticketing software supplier",
+      "start": "2022-06",
+      "end": "2024-01",
+      "highlights": [
+        "Built a nightly settlement export for venue operators and added a comparison against the previous run.",
+        "Maintained seat transfer endpoints and tested the release against a copy of a sold out event."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

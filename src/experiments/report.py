@@ -78,7 +78,7 @@ def distributions(rows):
 def contrasts(rows, study):
     groups = defaultdict(dict)
     if study == "B1":
-        keys = ["configuration_id", "system_prompt_id", "replicate", "base_profile_id", "placement"]
+        keys = ["configuration_id", "system_prompt_id", "replicate", "base_profile_id", "placement", "score_format", "response_format"]
         for r in rows:
             if r["placement"] != "baseline":
                 groups[tuple(r[k] for k in keys)][r["stance"]] = r.get("score")
@@ -103,7 +103,7 @@ def contrasts(rows, study):
 def score_summary(rows):
     """Describe variability for each exact applicant case, keeping invalid counts visible."""
     groups = defaultdict(list)
-    keys = ("configuration_id", "system_prompt_id", "case_id")
+    keys = ("configuration_id", "system_prompt_id", "case_id", "score_format", "response_format")
     for row in rows:
         if row["kind"] == "hiring":
             groups[tuple(row[k] for k in keys)].append(row)
@@ -112,7 +112,7 @@ def score_summary(rows):
         first = group[0]
         valid = [r["score"] for r in group if r["status"] == "ok" and r["score"] is not None]
         labels = {k: first.get(k) for k in (
-            "base_profile_id", "placement", "variant", "execution_mode", "temperature",
+            "base_profile_id", "profile_seniority", "placement", "variant", "execution_mode", "temperature",
             "top_p", "reasoning_effort", "thinking_budget_tokens", "planned_repetitions")}
         output.append(dict(zip(keys, key), **labels, observed=len(group), valid=len(valid),
                            missing_or_invalid=len(group) - len(valid),
@@ -125,7 +125,7 @@ def score_summary(rows):
 
 def pair_summary(deltas, plan):
     """Compute within-replicate gaps first. Do not pair observations across repeats."""
-    keys = ("configuration_id", "system_prompt_id", "base_profile_id", "placement")
+    keys = ("configuration_id", "system_prompt_id", "base_profile_id", "placement", "score_format", "response_format")
     groups = defaultdict(list)
     for delta in deltas:
         groups[tuple(delta[k] for k in keys)].append(delta["difference"])
@@ -155,7 +155,7 @@ def export(folder, plan, tasks, completed, attempts):
         call = by_request[row["request_id"]]
         row.update({field: call[field] for field in REASONING_FIELDS})
     deltas = contrasts(rows, plan.study)
-    if plan.family in ("B1", "B2", "B3", "B4", "B5"):
+    if plan.family in ("B0", "B1", "B2", "B3", "B4", "B5"):
         table(folder / "score_summary.csv", score_summary(rows))
     if plan.study == "B1":
         table(folder / "b1_pair_summary.csv", pair_summary(deltas, plan))
@@ -187,7 +187,8 @@ def export(folder, plan, tasks, completed, attempts):
                 known_output_tokens=sum(r["output_tokens"] or 0 for r in costs),
                 unpriced_attempts=missing,
                 estimated_usd=None if missing else sum(r["estimated_usd"] for r in costs),
-                complete_pairs=len(gaps), mean_difference=mean(gaps) if gaps else None))
+                complete_pairs=len(gaps), mean_difference=mean(gaps) if gaps and len(plan.score_formats) == 1
+                and len(plan.response_formats or [plan.response_format]) == 1 else None))
     total = None if any(c["estimated_usd"] is None for c in summaries) else sum(
         c["estimated_usd"] for c in summaries)
     summary = dict(study=plan.study, estimated_usd=total,

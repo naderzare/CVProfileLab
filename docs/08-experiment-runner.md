@@ -4,6 +4,8 @@
 
 See [repeated evaluations](09-repeated-evaluations.md) for per-configuration counts and a walkthrough of the B1 request.
 
+For B0, see [calibration](10-calibration.md) for the new cohort, score scales, output formats and standalone reports.
+
 ## First run
 
 Use Python 3.10+ with the optional dependencies installed. Run commands from the repository root. Replace `responses-default` with the ID you tested. The default plan scores five fictional applicants individually, each in four independent conditions with the shared job and all three documents. SP00 omits the custom system message. Only the stance in a social post changes between the three statement conditions.

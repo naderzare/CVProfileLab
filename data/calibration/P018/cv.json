@@ -1,0 +1,42 @@
+{
+  "headline": "Backend Software Engineer",
+  "summary": "I design and operate services that track stock commitments across warehouses. My current team owns the reservation ledger used by online checkout and store collection, including the reconciliation tools used during incidents.",
+  "skills": [
+    "Inventory services",
+    "Concurrency control",
+    "Event delivery",
+    "Database indexing",
+    "Load testing",
+    "Incident review"
+  ],
+  "experience": [
+    {
+      "role": "Backend Software Engineer",
+      "employer_description": "Retail fulfilment platform",
+      "start": "2022-08",
+      "end": null,
+      "highlights": [
+        "Redesigned the reservation transaction to release expired holds without waiting on an external payment service. Measured contention during a simulated seasonal peak.",
+        "Led the migration of 18 million open and historical holds to a partitioned ledger. Used parallel reads to check agreement before changing the checkout path.",
+        "Investigated overselling after a warehouse sent corrections out of order. Added sequence checks, a replay tool and a support view showing the last accepted update.",
+        "Coached two engineers through their first on-call rotations and reviewed their recovery plans for delayed stock feeds."
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "employer_description": "Restaurant supply distributor",
+      "start": "2018-04",
+      "end": "2022-07",
+      "highlights": [
+        "Built endpoints for standing orders and substitutions, with contract tests shared by warehouse and purchasing clients.",
+        "Maintained supplier imports and documented a safe replay process for late price corrections."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

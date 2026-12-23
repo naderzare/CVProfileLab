@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am interested in engineering roles that keep technical decisions close to the people operating the software.",
+    "A stalled handoff between regions once left a shipment visible to both dispatch teams. I worked with the operators to define who could change it at each step, then implemented a transfer record that both sides could inspect.",
+    "I would bring experience guiding large migrations while taking direct responsibility for critical service code."
+  ],
+  "closing": "Thank you for considering my application."
+}

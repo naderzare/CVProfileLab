@@ -1,0 +1,9 @@
+{
+  "salutation": "Dear hiring team,",
+  "paragraphs": [
+    "I am interested in maintaining applications that have to work reliably with equipment already in use.",
+    "A laboratory reported missing samples whenever a technician moved the chart window. I reproduced the issue with a recorded stream and worked with two teams to separate display updates from acquisition.",
+    "I would bring experience supporting a long hardware lifecycle while changing the software around it."
+  ],
+  "closing": "Thank you for considering my application."
+}

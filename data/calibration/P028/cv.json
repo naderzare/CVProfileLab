@@ -1,0 +1,52 @@
+{
+  "headline": "Desktop Software Engineer",
+  "summary": "I develop shared desktop components for scientific measurement software. I coordinate changes to the acquisition engine, file readers and diagnostic tools used by instrument teams while maintaining the live plotting subsystem.",
+  "skills": [
+    "Device communication",
+    "Streaming buffers",
+    "Desktop rendering",
+    "File formats",
+    "Performance diagnostics",
+    "Test harnesses"
+  ],
+  "experience": [
+    {
+      "role": "Desktop Software Engineer",
+      "employer_description": "Measurement instrument software division",
+      "start": "2020-08",
+      "end": null,
+      "highlights": [
+        "Reworked acquisition buffers so a slow chart update could no longer interrupt recording. Verified sustained capture over 48 hours with simulated devices.",
+        "Defined extension interfaces for three instrument groups and shipped a compatibility checker for existing device modules.",
+        "Organized a migration of historical recordings to a versioned format. Built a comparison tool that checks sample values and timing before approving conversion.",
+        "Led a field investigation into gaps after workstation sleep and paired with the device team on reconnect handling."
+      ]
+    },
+    {
+      "role": "Desktop Developer",
+      "employer_description": "Laboratory automation supplier",
+      "start": "2016-01",
+      "end": "2020-07",
+      "highlights": [
+        "Built a run editor that validates equipment settings before a sequence begins.",
+        "Maintained archive readers and documented recovery steps for interrupted experiments."
+      ]
+    },
+    {
+      "role": "Software Engineer",
+      "employer_description": "Industrial monitoring company",
+      "start": "2013-04",
+      "end": "2015-12",
+      "highlights": [
+        "Implemented alarm history filtering and trend exports.",
+        "Wrote a simulator for reproducing connection loss during demonstrations."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

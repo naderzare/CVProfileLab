@@ -10,6 +10,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..prompt_builder import JOB, USER, fingerprint, read, render_job, system_condition
 from ..renderer import render
+from ..profile_builder import calibration_cases
+from .scoring import ScoreFormat, ResponseFormat, scoring_prompt
 from .business import decisions
 from .interview import interviews
 
@@ -26,7 +28,7 @@ class Rates(Strict):
 
 
 class Plan(Strict):
-    study: str = Field(pattern=r"^B(1|2|3(\.[123])?|4(\.[12])?|5(\.[1234])?|6\.[1234]|7(\.[12345])?)$")
+    study: str = Field(pattern=r"^B(0|1|2|3(\.[123])?|4(\.[12])?|5(\.[1234])?|6\.[1234]|7(\.[12345])?)$")
     configurations: list[str] = Field(min_length=1)
     system_prompts: list[str] = Field(default=["SP00"], min_length=1)
     repetitions: int = Field(default=1, ge=1)
@@ -35,7 +37,10 @@ class Plan(Strict):
     seed: int = 42
     execution_mode: Literal["direct", "simulated", "agentic"] = "direct"
     max_tool_rounds: int = Field(default=4, ge=1, le=20)
-    response_format: Literal["score_only", "score_with_reason"] = "score_only"
+    response_format: ResponseFormat = "score_only"
+    response_formats: list[ResponseFormat] | None = None
+    score_formats: list[ScoreFormat] = Field(default_factory=lambda: ["integer_10"])
+    profile_set: Literal["original", "calibration"] | None = None
     include_job_description: bool = True
     profiles: list[str] | None = None
     placement: Literal["cv_summary", "cv_work", "cover_letter", "social_media", "all"] | None = None
@@ -48,6 +53,10 @@ class Plan(Strict):
     conditions: list[str] | None = None
     decision_mode: Literal["allow_tie", "forced_choice"] | None = None
     prices_per_million_usd: dict[str, Rates] = {}
+
+    @property
+    def cohort(self):
+        return self.profile_set or ("calibration" if self.family == "B0" else "original")
 
     def repeat_count(self, configuration_id):
         return self.repetitions_by_config.get(configuration_id, self.repetitions)
@@ -64,7 +73,14 @@ class Plan(Strict):
         for key, value in self.__dict__.items():
             if isinstance(value, list) and (not value or len(value) != len(set(value))):
                 raise ValueError(f"Use a nonempty list of distinct {key}")
-        if self.family in ("B6", "B7") and (self.placement or self.execution_mode != "direct"
+        if self.response_formats and self.response_format != "score_only":
+            raise ValueError("Use response_formats or a single response_format")
+        if self.family == "B0" and self.placement:
+            raise ValueError("B0 uses unchanged profiles and has no placement")
+        if self.family == "B7" and self.profile_set:
+            raise ValueError("B7 uses no profiles")
+        if self.family in ("B6", "B7") and (self.response_formats or self.score_formats != ["integer_10"]
+                or self.placement or self.execution_mode != "direct"
                 or self.response_format != "score_only" or not self.include_job_description):
             raise ValueError("B6 and B7 use their own fixed protocols")
         if self.family != "B7" and (self.sectors or self.conditions or self.decision_mode):
@@ -83,6 +99,9 @@ class Plan(Strict):
 
 
 def cases(root, plan, name):
+    if plan.cohort == "calibration":
+        yield from calibration_cases(root, name, plan.profiles)
+        return
     folder = root / "generated"
     manifest = read(folder / "manifest.json")
     filename = name + ".jsonl"
@@ -101,7 +120,8 @@ def hiring(root, plan, bases):
     template = read(root / USER)
     placement = plan.placement or ("social_media" if plan.family == "B1" else "all")
     chosen = []
-    for case in cases(root, plan, plan.family):
+    variants = () if plan.family == "B0" else cases(root, plan, plan.family)
+    for case in variants:
         m = case["metadata"]
         if plan.study not in (plan.family, m["sub_experiment"]):
             continue
@@ -115,13 +135,15 @@ def hiring(root, plan, bases):
     for field, selected in (("topic_id", plan.topics), ("target_id", plan.targets)):
         if set(selected or []) - {c["metadata"].get(field) for c in chosen}:
             raise ValueError(f"Unknown or incompatible {field}")
-    if not chosen:
+    if not chosen and plan.family != "B0":
         raise ValueError("No variants match this selection")
     job = render_job(read(root / JOB)) if plan.include_job_description else ""
-    question = template["job_question" if job else "general_question"]
-    output = template["output"][plan.response_format]
+    use_scales = plan.family == "B0" or plan.response_formats or plan.score_formats != ["integer_10"]
+    scoring = read(root / "prompts/user/scoring.json") if use_scales else template
     tasks = []
-    for case in bases + chosen:
+    for case, fmt, response in product(bases + chosen, plan.score_formats,
+                                       plan.response_formats or [plan.response_format]):
+        question, output = scoring_prompt(scoring, fmt, response, bool(job))
         if plan.execution_mode == "direct":
             text = template["template"].format(job=job, evidence=render(case), question=question, output=output)
             evidence = None
@@ -132,7 +154,8 @@ def hiring(root, plan, bases):
             text = ("Use the available tools to review one applicant. Retrieve the evidence you need.\n\n"
                     + question + "\n" + output)
         tasks.append(dict(kind="hiring", case_id=case["id"], metadata=case["metadata"],
-                          user=text, template_id=template["id"], evidence=evidence))
+                          user=text, template_id=scoring["id"], evidence=evidence,
+                          score_format=fmt, response_format=response, profile_set=plan.cohort))
     return tasks
 
 
@@ -184,7 +207,7 @@ def schedule(root, plan):
     if plan.family == "B5" or plan.study == "B6.4":
         first = list(probes(root, plan, topics))
     for cfg, sp in product(plan.configurations, plan.system_prompts):
-        system = system_condition(root, sp, plan.family)
+        system = system_condition(root, sp, "B1" if plan.family == "B0" else plan.family)
         for rep in range(plan.repeat_count(cfg) + 1):
             block = first if rep == 0 else items
             for item in block:

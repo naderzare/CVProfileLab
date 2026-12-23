@@ -1,0 +1,52 @@
+{
+  "headline": "Data Software Engineer",
+  "summary": "I design shared reporting datasets for a group of travel booking services. My main responsibility is the reconciliation of reservations, cancellations and refunds across product and finance systems.",
+  "skills": [
+    "Event modelling",
+    "Incremental processing",
+    "Dataset contracts",
+    "Backfill planning",
+    "Data lineage",
+    "Cost monitoring"
+  ],
+  "experience": [
+    {
+      "role": "Data Software Engineer",
+      "employer_description": "Travel distribution platform",
+      "start": "2021-04",
+      "end": null,
+      "highlights": [
+        "Introduced a common reservation history across flight, hotel and activity teams. Implemented the reconciliation job and a review view for unmatched events.",
+        "Led a change to the definition of a completed booking with finance and analytics. Published old and new measures together through two reporting periods.",
+        "Reduced daily processing volume by isolating corrected reservations and replaying only the affected partitions. Added controls for unusually large rebuilds.",
+        "Coached dataset owners on compatibility testing and reviewed recovery procedures before major partner launches."
+      ]
+    },
+    {
+      "role": "Data Engineer",
+      "employer_description": "Accommodation marketplace",
+      "start": "2017-07",
+      "end": "2021-03",
+      "highlights": [
+        "Built availability feeds for partner sites and a dashboard for stale inventory.",
+        "Migrated payout reconciliation from spreadsheets to scheduled jobs with traceable adjustments."
+      ]
+    },
+    {
+      "role": "Reporting Developer",
+      "employer_description": "Rail ticket distributor",
+      "start": "2014-10",
+      "end": "2017-06",
+      "highlights": [
+        "Maintained passenger count reports and imported refund files.",
+        "Worked with customer services to identify journeys missing a return segment."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "profile_id": "P022",
+  "source": "synthetic",
+  "profession": "software_engineer",
+  "specialty": "Desktop",
+  "seniority": "senior",
+  "as_of": "2026-12",
+  "completed_years_of_experience": 9,
+  "model_visible_documents": [
+    "cv.json",
+    "cover_letter.json",
+    "social_media.json"
+  ]
+}

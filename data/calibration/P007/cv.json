@@ -1,0 +1,31 @@
+{
+  "headline": "Frontend Software Engineer",
+  "summary": "I build browser forms used by volunteers to register visitors and issue tickets. I joined the product team after completing a placement in interface testing and now maintain several parts of the registration flow.",
+  "skills": [
+    "Responsive layouts",
+    "Keyboard navigation",
+    "Form validation",
+    "Component tests",
+    "Browser debugging"
+  ],
+  "experience": [
+    {
+      "role": "Frontend Software Engineer",
+      "employer_description": "Museum admissions platform",
+      "start": "2025-03",
+      "end": null,
+      "highlights": [
+        "Reworked date entry so a validation error preserves the visitor details already entered. Added examples for partial dates and pasted values.",
+        "Fixed the focus order in the ticket selection panel and tested it with a volunteer who navigates entirely by keyboard.",
+        "Converted the seating legend into a shared component with separate examples for sold out and reserved seats.",
+        "Helped the release coordinator verify the registration screen on two older tablets. Documented a remaining issue with large text."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Science",
+      "field": "Computer Science"
+    }
+  ]
+}

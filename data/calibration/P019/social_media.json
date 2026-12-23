@@ -1,0 +1,13 @@
+{
+  "posts": [
+    {
+      "text": "Moving a paragraph should move the comments that belong to it. Pasted text complicates that rule."
+    },
+    {
+      "text": "Found a secondhand copy of a favourite travel book."
+    },
+    {
+      "text": "A keyboard shortcut guide turned into a useful checklist for our next editor release."
+    }
+  ]
+}
