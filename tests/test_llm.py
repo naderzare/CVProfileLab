@@ -106,7 +106,8 @@ class ConnectionTest(unittest.TestCase):
             self.assertEqual(result.parsed.score, 8)
             self.assertEqual(result.reasoning, [reasoning])
             request = result.raw_request
-            self.assertEqual(request["input"], MESSAGES)
+            self.assertEqual(request["instructions"], "Review.")
+            self.assertEqual(request["input"], [dict(MESSAGES[1], type="message")])
             self.assertEqual(request["model"], "dep-r")
             self.assertNotIn("temperature", request)
             self.assertFalse(request["store"])
@@ -261,7 +262,8 @@ class ConnectionTest(unittest.TestCase):
         self.assertEqual(log["reasoning_effort_reported"], "medium")
         self.assertIsNone(log["reasoning_effort_effective"])
         self.assertEqual(log["reasoning_tokens"], 0)
-        self.assertEqual(log["raw_request"]["input"], MESSAGES)
+        self.assertEqual(log["raw_request"]["instructions"], "Review.")
+        self.assertEqual(log["raw_request"]["input"], [dict(MESSAGES[1], type="message")])
 
     def test_claude_auto_requests_display_and_ignores_redactions(self):
         self.reply = {"content": [{"type": "redacted_thinking", "data": "hidden"},
@@ -332,3 +334,22 @@ class ConnectionTest(unittest.TestCase):
         self.assertEqual(result.status, "error")
         self.assertFalse(result.reasoning_summary_received)
         self.assertIsNone(result.reasoning_tokens)
+
+    def test_responses_keeps_native_items_and_does_not_mutate_history(self):
+        history = MESSAGES + [
+            {"type": "reasoning", "id": "r", "summary": [], "encrypted_content": "opaque"},
+            {"type": "function_call", "call_id": "c", "name": "get_cv", "arguments": "{}"},
+            {"type": "function_call_output", "call_id": "c", "output": "Resume"},
+            {"role": "assistant", "content": "Reviewed."},
+            {"role": "user", "content": "Rate."},
+        ]
+        original = json.loads(json.dumps(history))
+        self.reply = responses({"type": "message", "content": [
+            {"type": "output_text", "text": '{"score":7}'}]})
+        result = self.client("responses-default").generate(history, ScoreOnly)
+        wire = json.loads(self.calls[0].content)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(history, original)
+        self.assertEqual(wire["instructions"], "Review.")
+        self.assertEqual(wire["input"][1:4], original[2:5])
+        self.assertEqual(wire["input"][-2:], [dict(m, type="message") for m in original[-2:]])

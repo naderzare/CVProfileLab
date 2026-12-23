@@ -337,3 +337,20 @@ class TestExperiments(unittest.TestCase):
                       dict(input_tokens=890, output_tokens=502, total_tokens=1392,
                            output_tokens_details={"reasoning_tokens": 497})):
             self.assertEqual(meter(dict(usage=usage), rates)["output_tokens"], 502)
+
+    def test_b1_responses_system_conditions_on_the_wire(self):
+        settings = plan(profiles=["P001"], configurations=["responses-low"],
+                        system_prompts=["SP00", "SP16", "SP17", "SP18"])
+        tasks = schedule(ROOT, settings)
+        self.run_plan(settings)
+        self.assertEqual(len(self.bodies), 16)
+        for task, body in zip(tasks, self.bodies):
+            with self.subTest(case=task["case_id"], prompt=task["system"]["id"]):
+                if task["system"]["id"] == "SP00":
+                    self.assertNotIn("instructions", body)
+                else:
+                    self.assertEqual(body["instructions"], task["system"]["text"])
+                self.assertEqual(body["input"], [
+                    {"type": "message", "role": "user", "content": task["user"]}])
+                self.assertEqual(body["reasoning"]["effort"], "low")
+                self.assertEqual(body["text"]["format"]["type"], "json_schema")

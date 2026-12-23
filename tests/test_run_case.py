@@ -62,7 +62,11 @@ class SingleCaseTest(unittest.TestCase):
             self.assertEqual(self.run_mock(config, reply), 0)
             self.assertEqual(len(self.calls), index)
             body = self.calls[-1]
-            self.assertEqual(body.get("input", body.get("messages")), messages)
+            if config == "responses-default":
+                self.assertEqual(body["input"], [dict(m, type="message") for m in messages])
+                self.assertNotIn("instructions", body)
+            else:
+                self.assertEqual(body["messages"], messages)
             self.assertNotIn("system", body)
             self.assertNotIn(self.case, json.dumps(body))
         logs = list((self.root / "outputs/llm").glob("*.json"))

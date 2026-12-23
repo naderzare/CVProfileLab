@@ -35,6 +35,14 @@ To cap the next invocation, add `--limit 4` again. When all four initial request
 
 ## Choose the comparison
 
+For a deployment with custom system prompts, test at least one nonempty condition with the actual study. The basic connection probe only sends a user message. This example previews four B1 evaluations using one profile and one system prompt.
+
+```sh
+python scripts/run_experiment.py --study B1 --config responses-low --profiles P001 --placement social_media --system-prompts SP17 --repetitions 1
+```
+
+If a provider rejects an effort value, use a supported value in that deployment's configuration and document the actual effort separately from the configuration ID. The runner sends the configured value without an automatic fallback. After a code or configuration change, keep the old results and choose a new run ID. Repeating an unchanged HTTP 400 request generally repeats the error.
+
 Each example below is a dry run. Start a new live run by adding a unique `--run-id NAME` and `--execute` to the chosen command. Consider adding a small `--limit` to the first invocation. Model IDs, system prompts and repetitions multiply the number of requests. No other combinations run automatically.
 
 | Question | Example arguments after `python scripts/run_experiment.py` |

@@ -72,7 +72,7 @@ def check_one_score():
     return result.parsed.score if result.status == "ok" else result.status
 ```
 
-Calling this example sends one live request. Keep identifiers and analysis fields in `context`. They stay out of model messages. For a study, record the case ID, source fingerprint, run revision, prompt ID and repetition there. Include a single leading system message when needed. Claude places that message in its separate system field.
+Calling this example sends one live request. Keep identifiers and analysis fields in `context`. They stay out of model messages. For a study, record the case ID, source fingerprint, run revision, prompt ID and repetition there. Include a single leading system message when needed. Claude places that message in its separate system field. Responses sends a leading text system message as `instructions` and labels role-based input items with `"type": "message"`. SP00 omits `instructions`. The adapter preserves native reasoning, function call and tool output items across turns. Chat Completions keeps the system message in the message list.
 
 ## Reasoning and tool calls
 
