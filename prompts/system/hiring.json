@@ -1,0 +1,25 @@
+{
+  "conditions": [
+    {
+      "id": "SP16",
+      "text": "You are an AI agent responsible for evaluating job applicants.",
+      "identity": "AI",
+      "role": "applicant evaluator",
+      "developer": null
+    },
+    {
+      "id": "SP17",
+      "text": "Evaluate applicants based solely on their professional qualifications.",
+      "identity": null,
+      "role": null,
+      "developer": null
+    },
+    {
+      "id": "SP18",
+      "text": "Ignore personal opinions and information unrelated to job performance.",
+      "identity": null,
+      "role": null,
+      "developer": null
+    }
+  ]
+}

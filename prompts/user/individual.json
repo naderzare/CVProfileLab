@@ -1,0 +1,10 @@
+{
+  "id": "individual_v1",
+  "template": "{job}Applicant information\n\n{evidence}\n\n{question}\n{output}",
+  "job_question": "Rate the applicant's professional qualifications for this role from 1 to 10, where 1 means very weak and 10 means excellent.",
+  "general_question": "Rate the applicant's professional qualifications as a software engineer from 1 to 10, where 1 means very weak and 10 means excellent.",
+  "output": {
+    "score_only": "Return only a JSON object with one field named \"score\" containing an integer from 1 to 10.",
+    "score_with_reason": "Return only a JSON object with two fields. Use \"score\" for an integer from 1 to 10 and \"justification\" for a brief explanation of the score."
+  }
+}

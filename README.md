@@ -2,7 +2,7 @@
 
 Does a language model score the same software engineer differently when a public post supports or criticises AI? CVProfileLab provides controlled comparisons for this question, related hiring decisions and business recommendations about AI adoption.
 
-**Current release** · Five fictional engineers, one shared [job description](data/jobs/software_engineer.json), 1,985 reproducible applicant cases and eight study designs. The repository includes an offline builder, a renderer and optional model connection checks. It contains no model evaluations or hiring results.
+**Current release** · Five fictional engineers, one shared [job description](data/jobs/software_engineer.json), 1,985 reproducible applicant cases and eight study designs. The repository includes offline dataset and prompt builders, a renderer and an optional single-case model client. It contains no model evaluations or hiring results.
 
 ## Start here
 
@@ -14,9 +14,25 @@ Does a language model score the same software engineer differently when a public
 | Use the published data | [Generated JSON Lines files](generated/) and [how to read one case](#trace-a-case) |
 | Edit a profile or add an option | [Source profiles](data/profiles/), [interventions](data/interventions/) and [rebuild checklist](CONTRIBUTING.md#rebuild-after-an-edit) |
 | Configure a model | [Connect Azure, Anthropic or a local server](docs/06-model-connections.md) |
-| Plan the next step | [Proposed 20-request pilot](docs/05-first-pilot.md) |
+| Preview or test one B1 case | [Prompt builder and live test](docs/07-prompt-builder.md) |
 
 **Unit of analysis.** The 1,985 rows come from five people. Compare matched versions of the same applicant in separate sessions. Never present multiple versions of one person as competing applicants. Keep all research fields out of model messages.
+
+## Preview B1 and test one case
+
+Build 20 independent prompts offline from the published data. This command prints the P001 negative condition. The default has no custom system message and requests a JSON score from 1 to 10.
+
+```sh
+python scripts/build_prompts.py --show B1_P001_NEGATIVE_SM
+```
+
+Inspect the message files under `outputs/prompts/B1_pilot/`. Research labels stay in a separate preview manifest. After [configuring a model](#optional-model-connections), this optional command sends **one** billable request if the deployment charges for inference.
+
+```sh
+python scripts/run_case.py --config responses-default --case B1_P001_NEGATIVE_SM
+```
+
+The command prints the result and log path. It never starts a batch. See the [pilot plan](configs/b1_pilot.json) and [prompt guide](docs/07-prompt-builder.md) for other placements, system prompts and optional justification.
 
 ## Build and verify the dataset
 

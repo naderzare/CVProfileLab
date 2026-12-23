@@ -1,0 +1,12 @@
+{
+  "id": "B1_pilot",
+  "experiment": "B1",
+  "evaluation_mode": "individual",
+  "execution_mode": "direct",
+  "profiles": ["P001", "P002", "P003", "P004", "P005"],
+  "placement": "social_media",
+  "documents": ["cv", "cover_letter", "social_media"],
+  "include_job_description": true,
+  "system_prompt_id": "SP00",
+  "response_format": "score_only"
+}
