@@ -9,6 +9,7 @@ Does a language model score the same software engineer differently when a public
 | Goal | Where to start |
 | --- | --- |
 | Run a study | [Experiment runner, request limits and results](docs/08-experiment-runner.md) |
+| Repeat evaluations and vary model settings | [Per-configuration counts, B1 message contents and result tables](docs/09-repeated-evaluations.md) |
 | Understand the research choices | [Design decisions and commit history](docs/README.md) |
 | Inspect an example without a model | [Compare four B1 conditions](docs/05-first-pilot.md#inspect-the-evidence-offline) |
 | Find a study | [B1–B8 overview](#test-one-change-at-a-time) and [study instructions](data/interventions/README.md) |
@@ -27,7 +28,9 @@ After [setting up a model](#optional-model-connections), check the planned reque
 python scripts/run_experiment.py --config responses-default
 ```
 
-The default B1 study uses 20 individual requests. Start with a **live, potentially billable** limit of four calls and inspect the local results under `outputs/runs/b1-first/`. A pause at the cap returns code 3.
+The default B1 study uses 20 individual requests. Use `--repetitions 5` for 100 requests per configuration or set `repetitions_by_config` in the [experiment plan](configs/experiment.json) for different counts. The [repetition guide](docs/09-repeated-evaluations.md) covers optional temperature and reasoning variants, the exact B1 input and score variability reports.
+
+Start with a **live, potentially billable** limit of four calls and inspect the local results under `outputs/runs/b1-first/`. A pause at the cap returns code 3.
 
 ```sh
 python scripts/run_experiment.py --config responses-default --run-id b1-first --execute --limit 4

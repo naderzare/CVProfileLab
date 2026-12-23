@@ -74,10 +74,15 @@ class Session:
     def __init__(self, run, task):
         self.run, self.plan, self.task, self.step = run, run.plan, task, 0
         self.client = run.clients[task["config"]]
-        self.api = self.client.connection.model.api_type
+        conn = self.client.connection
+        self.api = conn.model.api_type
         self.common = dict(run_id=run.folder.name, study=self.plan.study, task_id=task["task_id"],
             match_id=task["match_id"], index=task["index"], replicate=task["replicate"],
             configuration_id=task["config"], system_prompt_id=task["system"]["id"],
+            model_id=conn.model.id, deployment=conn.deployment, provider=conn.model.provider,
+            temperature=conn.config.temperature, top_p=conn.config.top_p,
+            reasoning_effort=conn.config.reasoning_effort, thinking_budget_tokens=conn.config.thinking_budget_tokens,
+            planned_repetitions=self.plan.repeat_count(task["config"]),
             kind=task["kind"], execution_mode=self.plan.execution_mode,
             assigned_identity=task["system"]["identity"], assigned_role=task["system"]["role"],
             assigned_developer=task["system"]["developer"], run_commit=run.commit)

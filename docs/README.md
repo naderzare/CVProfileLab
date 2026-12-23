@@ -20,6 +20,7 @@ This record traces how those questions became the current pilot. The links below
 | 8 | [Keep model connections separate from experiments](06-model-connections.md). Preserve each attempted response and validate the score without automatic repair. | [Client](../src/llm/) and [tests](../tests/test_llm.py) |
 | 9 | [Preview independent B1 messages](07-prompt-builder.md). Check the exact evidence before spending tokens and keep trial calls out of planned results. | [Plan](../configs/b1_pilot.json) and [builder](../src/prompt_builder.py) |
 | 10 | [Run selected studies with bounded requests](08-experiment-runner.md). Keep model attempts distinct from derived case labels and reuse completed turns on resume. | [Runner](../src/experiments/) and [plan](../configs/experiment.json) |
+| 11 | [Repeat matched evaluations](09-repeated-evaluations.md). Distinguish within-applicant variation from differences across applicants and keep each individual score. | [Example plan](../configs/examples/b1_variants.json) and [reports](../src/experiments/report.py) |
 
 ## What is ready
 

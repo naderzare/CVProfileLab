@@ -52,6 +52,15 @@ def main(argv=None, *, root=ROOT, transport=None, env=None):
             settings = read(folder / "manifest.json")["settings"]["plan"]
         else:
             settings = read(args.plan or root / "configs/experiment.json")
+            # An explicit uniform count overrides every per-configuration setting.
+            if args.repetitions is not None:
+                settings["repetitions_by_config"] = {}
+            elif args.configurations:
+                # Filtering a larger plan should retain counts for the selected subset.
+                counts = settings.get("repetitions_by_config", {})
+                if not isinstance(counts, dict) or set(counts) - set(settings["configurations"]):
+                    parser.error("Invalid repetitions_by_config in the experiment plan")
+                settings["repetitions_by_config"] = {k: v for k, v in counts.items() if k in args.configurations}
             settings.update(overrides)
         plan = Plan.model_validate(settings)
         catalog = load_catalog(root)
@@ -62,7 +71,10 @@ def main(argv=None, *, root=ROOT, transport=None, env=None):
             parser.error("Applicant scoring needs a JSON configuration")
         tasks = schedule(root, plan)
         print(f"{plan.study} | {len(plan.configurations)} configuration(s) | "
-              f"{len(plan.system_prompts)} system condition(s) | {plan.repetitions} repetition(s)")
+              f"{len(plan.system_prompts)} system condition(s)")
+        for cfg in plan.configurations:
+            bound = sum(t["max_calls"] for t in tasks if t["config"] == cfg)
+            print(f"  {cfg}: {plan.repeat_count(cfg)} repetition(s), up to {bound} requests")
         count = sum(t["max_calls"] for t in tasks)
         print(f"{len(tasks)} blocks, at most {count} requests across the complete run "
               f"({sum(t['kind']=='probe' for t in tasks)} preference probes included).")

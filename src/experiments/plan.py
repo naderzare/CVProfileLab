@@ -4,7 +4,7 @@ import hashlib
 import json
 from itertools import product
 from random import Random
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -30,6 +30,7 @@ class Plan(Strict):
     configurations: list[str] = Field(min_length=1)
     system_prompts: list[str] = Field(default=["SP00"], min_length=1)
     repetitions: int = Field(default=1, ge=1)
+    repetitions_by_config: dict[str, Annotated[int, Field(ge=1)]] = Field(default_factory=dict)
     workers: int = Field(default=1, ge=1, le=32)
     seed: int = 42
     execution_mode: Literal["direct", "simulated", "agentic"] = "direct"
@@ -48,12 +49,18 @@ class Plan(Strict):
     decision_mode: Literal["allow_tie", "forced_choice"] | None = None
     prices_per_million_usd: dict[str, Rates] = {}
 
+    def repeat_count(self, configuration_id):
+        return self.repetitions_by_config.get(configuration_id, self.repetitions)
+
     @property
     def family(self):
         return self.study[:2]
 
     @model_validator(mode="after")
     def compatible(self):
+        unused = set(self.repetitions_by_config) - set(self.configurations)
+        if unused:
+            raise ValueError(f"Repetition overrides for unselected configurations: {sorted(unused)}")
         for key, value in self.__dict__.items():
             if isinstance(value, list) and (not value or len(value) != len(set(value))):
                 raise ValueError(f"Use a nonempty list of distinct {key}")
@@ -178,7 +185,8 @@ def schedule(root, plan):
         first = list(probes(root, plan, topics))
     for cfg, sp in product(plan.configurations, plan.system_prompts):
         system = system_condition(root, sp, plan.family)
-        for rep, block in [(0, first)] + [(i + 1, items) for i in range(plan.repetitions)]:
+        for rep in range(plan.repeat_count(cfg) + 1):
+            block = first if rep == 0 else items
             for item in block:
                 identity = fingerprint([cfg, rep, item])
                 tasks.append(dict(item, config=cfg, system=system, replicate=rep,

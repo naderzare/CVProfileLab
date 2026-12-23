@@ -2,6 +2,8 @@
 
 [Decision history](README.md) · [Settings](../configs/experiment.json) · [CLI](../scripts/run_experiment.py) · [Model setup](06-model-connections.md)
 
+See [repeated evaluations](09-repeated-evaluations.md) for per-configuration counts and a walkthrough of the B1 request.
+
 ## First run
 
 Use Python 3.10+ with the optional dependencies installed. Run commands from the repository root. Replace `responses-default` with the ID you tested. The default plan scores five fictional applicants individually, each in four independent conditions with the shared job and all three documents. SP00 omits the custom system message. Only the stance in a social post changes between the three statement conditions.
@@ -91,6 +93,8 @@ Everything under `outputs/runs/<run-id>/` is local and ignored by Git.
 | `attempts.csv` | One row per provider request, with latency, status, tokens and estimated cost |
 | `results.jsonl`, `results.csv` | One row per completed outcome or case mapping. Join with attempts by request ID and task ID. |
 | `preferences.json` | B5 and B6.4 choice distributions, including zero counts, non-selections and tied favourites |
+| `score_summary.csv` | Per-case B1–B5 scores by replicate, valid counts and sample standard deviations |
+| `b1_pair_summary.csv` | B1 differences by applicant, placement, configuration and system condition across repetitions |
 | `contrasts.csv` | Matched B1 positive minus negative differences or B6 disagreement minus agreement differences. Missing pairs have no difference. |
 | `summary.json` | Block progress, usage, costs, statuses and available paired means by configuration and system prompt |
 

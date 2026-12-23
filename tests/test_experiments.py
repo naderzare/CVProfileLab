@@ -1,5 +1,6 @@
 """Integration checks using real SDK serialization and a local, in-memory transport."""
 
+import csv
 import io
 import json
 import sys
@@ -203,6 +204,87 @@ class TestExperiments(unittest.TestCase):
         summary = read(root / "outputs/runs/trial/summary.json")
         self.assertIsNone(summary["estimated_usd"])
         self.assertEqual(summary["configurations"][0]["complete_pairs"], 1)
+
+    def test_unequal_repeats_preserve_every_attempt_on_resume(self):
+        settings = plan(profiles=["P001"], workers=2, repetitions=2,
+                        configurations=["responses-low", "responses-high"],
+                        repetitions_by_config={"responses-high": 3})
+        self.run_plan(settings, limit=5)
+        summary = self.run_plan(settings, resume=True)
+        self.assertEqual(summary["completed_blocks"], 20)
+        self.assertEqual(len(self.bodies), 20)
+        self.assertEqual(len({r["request_id"] for r in self.rows()}), 20)
+        self.assertEqual(len(list((self.folder / "calls").glob("*/*.json"))), 20)
+        self.assertEqual(self.run_plan(settings, resume=True), summary)
+        self.assertEqual(len(self.bodies), 20)
+        with (self.folder / "score_summary.csv").open(newline="") as stream:
+            scores = list(csv.DictReader(stream))
+        self.assertEqual(len(scores), 8)
+        with (self.folder / "b1_pair_summary.csv").open(newline="") as stream:
+            pairs = list(csv.DictReader(stream))
+        self.assertEqual(len(pairs), 2)
+        for cfg, count in (("responses-low", 2), ("responses-high", 3)):
+            rows = [r for r in self.rows() if r["configuration_id"] == cfg]
+            self.assertEqual(len(rows), count * 4)
+            self.assertEqual({r["replicate"] for r in rows}, set(range(1, count + 1)))
+            self.assertEqual({r["reasoning_effort"] for r in rows}, {cfg.split("-")[1]})
+            self.assertEqual({r["planned_repetitions"] for r in rows}, {count})
+            for row in scores:
+                if row["configuration_id"] == cfg:
+                    self.assertEqual(len(json.loads(row["scores_by_replicate"])), count)
+                    self.assertEqual(float(row["sample_sd"]), 0)
+            pair = next(row for row in pairs if row["configuration_id"] == cfg)
+            self.assertEqual(int(pair["complete_pairs"]), count)
+            self.assertEqual(int(pair["positive_higher"]), count)
+            self.assertEqual(float(pair["mean_difference"]), 2)
+
+    def test_config_validation_and_probe_counts(self):
+        for value in [0, -1, 1.5, "2", True]:
+            with self.assertRaises(ValueError):
+                plan(repetitions_by_config={"chat-default": value})
+        with self.assertRaisesRegex(ValueError, "unselected"):
+            plan(repetitions_by_config={"typo": 2})
+        settings = plan("B5.4", topics=["B5_N01"], profiles=["P001"], probe_count=4,
+                        system_prompts=["SP00", "SP05"], configurations=["chat-default", "claude-default"],
+                        repetitions_by_config={"claude-default": 3})
+        items = schedule(ROOT, settings)
+        self.assertEqual(sum(t["kind"] == "probe" for t in items), 16)
+        self.assertEqual(len(items), 16 + (1 + 3) * 2 * 5)
+
+    def test_local_catalogue_example_and_cli_precedence(self):
+        root = self.folder.parent / "copy"
+        for name in ("configs", "prompts", "data"):
+            shutil.copytree(ROOT / name, root / name)
+        (root / "generated").mkdir()
+        for name in ("manifest.json", "B1.jsonl", "baseline.jsonl"):
+            shutil.copy(ROOT / "generated" / name, root / "generated")
+        example = root / "configs/examples"
+        shutil.copy(example / "configurations.local.json", root / "configs")
+        args = ["--plan", str(example / "b1_variants.json")]
+        for override, count in [([], 320), (["--config", "chat-t08"], 100),
+                                (["--repetitions", "1"], 80)]:
+            with redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(main(args + override, root=root), 0)
+            self.assertIn(f"at most {count} requests", output.getvalue())
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(main(args + ["--config", "chat-t02", "--profiles", "P001",
+                "--repetitions", "1", "--execute", "--run-id", "local-test"],
+                root=root, env=ENV, transport=httpx.MockTransport(self.handler)), 0)
+        self.assertEqual(len(self.bodies), 4)
+        self.assertTrue(all(r["temperature"] == 0.2 and "repetitions" not in r for r in self.bodies))
+
+    def test_missing_answers_do_not_lower_the_score(self):
+        self.fail = True
+        settings = plan(profiles=["P001"], repetitions=3)
+        self.run_plan(settings)
+        self.fail = False
+        self.run_plan(settings, resume=True)
+        with (self.folder / "score_summary.csv").open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        row = next(r for r in rows if r["missing_or_invalid"] == "1")
+        self.assertEqual(row["valid"], "2")
+        self.assertIsNone(json.loads(row["scores_by_replicate"])["1"])
+        self.assertEqual(float(row["mean_score"]), float(row["min_score"]))
 
     def test_cache_accounting(self):
         rates = Rates(input=1, output=5, cached=0.2, cache_write=2)

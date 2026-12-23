@@ -1,0 +1,16 @@
+{
+  "study": "B1",
+  "configurations": ["responses-low", "responses-high", "chat-t02", "chat-t08"],
+  "system_prompts": ["SP00"],
+  "placement": "social_media",
+  "execution_mode": "direct",
+  "response_format": "score_only",
+  "include_job_description": true,
+  "repetitions": 3,
+  "repetitions_by_config": {
+    "chat-t02": 5,
+    "chat-t08": 5
+  },
+  "seed": 42,
+  "workers": 1
+}

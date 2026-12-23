@@ -65,6 +65,13 @@ def load_catalog(root=ROOT):
         configs = Configurations.model_validate_json(
             (folder / "configurations.json").read_bytes()
         ).configurations
+        # Add private deployments or settings without editing the tracked catalogues.
+        local_models = folder / "models.local.json"
+        local_configs = folder / "configurations.local.json"
+        if local_models.exists():
+            models.extend(Models.model_validate_json(local_models.read_bytes()).models)
+        if local_configs.exists():
+            configs.extend(Configurations.model_validate_json(local_configs.read_bytes()).configurations)
     except ValidationError as exc:
         # A malformed config could contain a credential. Never echo its value.
         err = exc.errors(include_input=False)[0]

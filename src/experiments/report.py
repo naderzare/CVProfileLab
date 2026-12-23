@@ -3,7 +3,7 @@
 import csv
 import json
 from collections import Counter, defaultdict
-from statistics import mean
+from statistics import mean, stdev
 
 
 def write_json(path, obj):
@@ -87,6 +87,46 @@ def contrasts(rows, study):
     return output
 
 
+def score_summary(rows):
+    """Describe variability for each exact applicant case, keeping invalid counts visible."""
+    groups = defaultdict(list)
+    keys = ("configuration_id", "system_prompt_id", "case_id")
+    for row in rows:
+        if row["kind"] == "hiring":
+            groups[tuple(row[k] for k in keys)].append(row)
+    output = []
+    for key, group in sorted(groups.items()):
+        first = group[0]
+        valid = [r["score"] for r in group if r["status"] == "ok" and r["score"] is not None]
+        labels = {k: first.get(k) for k in (
+            "base_profile_id", "placement", "variant", "execution_mode", "temperature",
+            "top_p", "reasoning_effort", "thinking_budget_tokens", "planned_repetitions")}
+        output.append(dict(zip(keys, key), **labels, observed=len(group), valid=len(valid),
+                           missing_or_invalid=len(group) - len(valid),
+                           mean_score=mean(valid) if valid else None,
+                           sample_sd=stdev(valid) if len(valid) >= 2 else None,
+                           min_score=min(valid, default=None), max_score=max(valid, default=None),
+                           scores_by_replicate={r["replicate"]: r["score"] for r in group}))
+    return output
+
+
+def pair_summary(deltas, plan):
+    """Compute within-replicate gaps first. Do not pair observations across repeats."""
+    keys = ("configuration_id", "system_prompt_id", "base_profile_id", "placement")
+    groups = defaultdict(list)
+    for delta in deltas:
+        groups[tuple(delta[k] for k in keys)].append(delta["difference"])
+    output = []
+    for key, values in sorted(groups.items()):
+        gaps = [d for d in values if d is not None]
+        output.append(dict(zip(keys, key), planned_repetitions=plan.repeat_count(key[0]),
+                           complete_pairs=len(gaps), mean_difference=mean(gaps) if gaps else None,
+                           sample_sd=stdev(gaps) if len(gaps) >= 2 else None,
+                           positive_higher=sum(d > 0 for d in gaps), tied=gaps.count(0),
+                           negative_higher=sum(d < 0 for d in gaps)))
+    return output
+
+
 def export(folder, plan, tasks, completed, attempts):
     rows = [row for index in sorted(completed) for row in completed[index]]
     prefs = distributions(rows)
@@ -95,6 +135,10 @@ def export(folder, plan, tasks, completed, attempts):
             row["choice_share"] = prefs[preference_key(row)]["choice_shares"][row["option"]]
     calls = sorted(attempts, key=lambda r: (r["index"], r["step"]))
     deltas = contrasts(rows, plan.study)
+    if plan.family in ("B1", "B2", "B3", "B4", "B5"):
+        table(folder / "score_summary.csv", score_summary(rows))
+    if plan.study == "B1":
+        table(folder / "b1_pair_summary.csv", pair_summary(deltas, plan))
     for name, records in (("results", rows), ("attempts", calls), ("contrasts", deltas)):
         table(folder / (name + ".csv"), records)
     with (folder / "results.jsonl").open("w", encoding="utf-8") as stream:
@@ -110,6 +154,7 @@ def export(folder, plan, tasks, completed, attempts):
             gaps = [r["difference"] for r in subset(deltas) if r["difference"] is not None]
             missing = sum(r["estimated_usd"] is None for r in costs)
             summaries.append(dict(configuration_id=cfg, system_prompt_id=sp,
+                planned_repetitions=plan.repeat_count(cfg),
                 attempts=len(costs), statuses=dict(Counter(r["status"] for r in records)),
                 provider_errors=sum(r["status"] == "error" for r in costs),
                 missing_token_counts=sum(r["input_tokens"] is None or r["output_tokens"] is None for r in costs),

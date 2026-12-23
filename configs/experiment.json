@@ -3,6 +3,7 @@
   "configurations": ["responses-default"],
   "system_prompts": ["SP00"],
   "repetitions": 1,
+  "repetitions_by_config": {},
   "seed": 42,
   "workers": 1,
   "execution_mode": "direct",
