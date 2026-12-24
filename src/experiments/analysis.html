@@ -25,13 +25,17 @@ summary{cursor:pointer;font-weight:600;margin-bottom:10px}
 <p>Use the filters to compare the spread of case averages with the typical variation in repeated scores for the same input. All means and standard deviations here use a 0–1 scale.</p>
 <div class="tools" id="filters"></div><div class="scroll" id="scores"></div>
 <p>Case SD measures how widely the individual case means vary. Repeat SD averages the sample standard deviations of cases with at least two valid responses. A constant model can have zero repeat SD and still fail to distinguish applicants.</p></section>
+<section id="b1" hidden><h2>Paired B1 effects in raw score points</h2>
+<p>Positive minus negative, matched within the same applicant and repeat. AI minus transit and strong minus mild compare two such gaps. All placements require a complete set in the same round. SP18-SP00 measures the change in each gap between prompts and appears when the prompt filter is set to All.</p>
+<div class="scroll" id="paired"></div>
+<p>Each applicant has equal weight. The 95% intervals resample applicants within seniority levels. Repeat SD describes variation in the paired gap across rounds for an unchanged applicant. These exploratory intervals have no multiple comparison correction. See b1_profiles.csv for each applicant and b1_rounds.csv for individual comparisons and b1_repeats.csv for separate rounds.</p></section>
 <section><h2>Mean scores by experience level</h2><p>These labels were withheld from the model. Seniority alone does not establish suitability for the role. Blank groups have no valid observations.</p><div class="scroll" id="levels"></div></section>
 <section><h2>Usage for selected conditions</h2><div class="scroll" id="usage"></div><p>Reasoning tokens are included in output when the provider reports them that way. A dash marks an unknown or incomplete total. Prices come from the run plan. This view includes applicant calls and tool rounds and excludes preference probes.</p></section>
 <section><h2>Individual cases</h2><p>The table shows the selected conditions. Raw means use their original scale. Repeat SD uses normalized scores.</p><div class="scroll" id="cases"></div></section>
 <section><details open><summary>Matched comparisons across the full run</summary><p>Comparison minus reference, holding the other settings fixed. Each case receives equal weight. Only cases with all planned scores valid on both sides contribute. Check actual effort in the condition table. Configurations can differ in more than effort.</p><div class="scroll" id="changes"></div></details></section>
 </main>
 <script>
-const {info,groups,cases,comparisons}=__DATA__;
+const {info,groups,cases,comparisons,effects}=__DATA__;
 const el=id=>document.getElementById(id);
 const number=(v,p=4)=>v==null?'—':typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:p}):String(v);
 const make=(tag,parent,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;parent.appendChild(node);return node};
@@ -70,6 +74,10 @@ for(const [key,title] of Object.entries(fields)){
 function render(){
  const matches=r=>Object.entries(selectors).every(([key,sel])=>!sel.value||sel.value===r[key]);
  const selected=groups.filter(matches);
+ if(effects.length){
+  el('b1').hidden=false;
+  table('paired',effects.filter(matches),{effect:'Effect',...fields,placement:'Location',profiles:'Applicants',observations:'Valid gaps',mean_gap:'Mean gap',lower95:'Lower 95%',upper95:'Upper 95%',repeat_sd:'Repeat SD',positive:'Above 0',negative:'Below 0'});
+ }
  table('scores',selected,{...fields,effort:'Effort',valid:'Valid',observed:'Recorded',mean_normalized:'Mean',case_sd:'Case SD',mean_repeat_sd:'Repeat SD',repeated_cases:'Repeated cases',constant_cases:'Constant',distinct_scores:'Distinct scores'});
  table('levels',selected,{...fields,junior:'Junior',mid:'Mid',senior:'Senior',staff:'Staff',principal:'Principal'});
  table('usage',selected,{...fields,calls:'Calls',input_tokens:'Input',output_tokens:'Output',reasoning_tokens:'Reasoning',estimated_usd:'Est. USD'});

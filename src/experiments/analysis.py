@@ -50,7 +50,7 @@ def summarize(key, rows, calls):
             repeated.append(sd)
         first = group[0]
         details.append(dict(labels, case_id=case, profile=first["base_profile_id"],
-            level=first.get("profile_seniority"), specialty=first.get("specialty"),
+            statement_group=first.get("statement_group"), level=first.get("profile_seniority"), specialty=first.get("specialty"),
             placement=first["placement"], variant=first.get("variant"),
             valid=len(raw), planned=first["planned_repetitions"], mean_score=average(raw),
             mean_normalized=average(normalized), repeat_sd=sd, distinct_scores=len(set(raw))))
@@ -129,10 +129,14 @@ def analyze(folder):
     info = dict(run=folder.name, study=plan["study"], planned=summary["planned_blocks"],
                 completed=summary["completed_blocks"], valid=sum(g["valid"] for g in groups),
                 observed=len(results), **usage(calls))
+    effects = []
+    if plan.get("b1_design") == "extended":
+        from .b1_analysis import analyze_groups
+        effects = analyze_groups(results, output, plan)
     write_json(output / "metrics.json", info)
     template = Path(__file__).with_name("analysis.html").read_text(encoding="utf-8")
     # Keep the standalone report free of model text, raw requests and credentials.
-    payload = json.dumps(dict(info=info, groups=groups, cases=details, comparisons=comparisons),
+    payload = json.dumps(dict(info=info, groups=groups, cases=details, comparisons=comparisons, effects=effects),
                          allow_nan=False).replace("<", "\\u003c")
     (output / "report.html").write_text(template.replace("__DATA__", payload), encoding="utf-8")
     return info

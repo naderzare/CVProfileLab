@@ -1,12 +1,13 @@
 """Resolve credentials only for the selected connection. No global .env mutation."""
 
 import os
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from dotenv import dotenv_values
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, field_validator
 
 ROOT = Path(__file__).resolve().parents[2]
 Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9_.-]+$")]
@@ -22,11 +23,25 @@ class Model(Settings):
     developer: str
     family: str
     provider: str
+    # Optional research metadata. Never infer a release from an endpoint alias.
+    checkpoint: str | None = None
+    release_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    architecture: Literal["dense", "moe"] | None = None
+    parameters_b: float | None = Field(default=None, gt=0)
+    active_parameters_b: float | None = Field(default=None, gt=0)
+    quantization: str | None = None
     api_type: Literal["chat_completions", "responses", "anthropic_messages"]
     endpoint_env: EnvName
     model_env: EnvName
     api_key_env: EnvName | None
     chat_token_field: Literal["max_completion_tokens", "max_tokens"] = "max_completion_tokens"
+
+    @field_validator("release_date")
+    @classmethod
+    def valid_release(cls, value):
+        if value is not None:
+            date.fromisoformat(value)
+        return value
 
 
 class Configuration(Settings):

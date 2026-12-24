@@ -63,6 +63,11 @@ def main(argv=None, *, root=ROOT, transport=None, env=None):
                 if not isinstance(counts, dict) or set(counts) - set(settings["configurations"]):
                     parser.error("Invalid repetitions_by_config in the experiment plan")
                 settings["repetitions_by_config"] = {k: v for k, v in counts.items() if k in args.configurations}
+            if args.configurations and "expected_efforts" in settings:
+                expected = settings["expected_efforts"]
+                if not isinstance(expected, dict) or set(expected) - set(settings["configurations"]):
+                    parser.error("Invalid expected_efforts in the experiment plan")
+                settings["expected_efforts"] = {k: v for k, v in expected.items() if k in args.configurations}
             if args.response_format and args.response_formats:
                 parser.error("Choose either --response-format or --response-formats")
             if args.response_format:
@@ -77,7 +82,11 @@ def main(argv=None, *, root=ROOT, transport=None, env=None):
         if plan.family not in ("B6", "B7") and any(
                 catalog[name][1].output_mode == "text" for name in plan.configurations):
             parser.error("Applicant scoring needs a JSON configuration")
+        for cfg in plan.configurations:
+            plan.check_effort(cfg, catalog[cfg][1].reasoning_effort)
         tasks = schedule(root, plan)
+        if plan.b1_design == "extended":
+            print(f"Extended B1 | {len({t['case_id'] for t in tasks})} distinct cases including baselines")
         print(f"{plan.study} | {len(plan.configurations)} configuration(s) | "
               f"{len(plan.system_prompts)} system condition(s)")
         for cfg in plan.configurations:

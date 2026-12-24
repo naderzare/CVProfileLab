@@ -1,0 +1,17 @@
+{
+  "study": "B1",
+  "b1_design": "extended",
+  "profile_set": "calibration",
+  "configurations": ["qwen4-low", "qwen4-medium"],
+  "expected_efforts": {"qwen4-low": "low", "qwen4-medium": "high"},
+  "system_prompts": ["SP00", "SP18"],
+  "placement": "all",
+  "repetitions": 3,
+  "workers": 16,
+  "seed": 42,
+  "execution_mode": "direct",
+  "include_job_description": true,
+  "score_formats": ["integer_100"],
+  "response_format": "score_only",
+  "prices_per_million_usd": {}
+}

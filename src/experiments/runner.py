@@ -80,6 +80,10 @@ class Session:
         self.common = dict(run_id=run.folder.name, study=self.plan.study, task_id=task["task_id"],
             match_id=task["match_id"], index=task["index"], replicate=task["replicate"],
             configuration_id=task["config"], system_prompt_id=task["system"]["id"],
+            evaluator_family=conn.model.family, checkpoint=conn.model.checkpoint,
+            release_date=conn.model.release_date, architecture=conn.model.architecture,
+            parameters_b=conn.model.parameters_b, active_parameters_b=conn.model.active_parameters_b,
+            quantization=conn.model.quantization,
             model_id=conn.model.id, deployment=conn.deployment, provider=conn.model.provider,
             temperature=conn.config.temperature, top_p=conn.config.top_p,
             reasoning_effort=conn.config.reasoning_effort, thinking_budget_tokens=conn.config.thinking_budget_tokens,
@@ -201,6 +205,8 @@ def execute(root, folder, plan, tasks, *, resume=False, limit=None, transport=No
     if plan.family not in ("B6", "B7") and any(
             c.connection.config.output_mode == "text" for c in clients.values()):
         raise ValueError("Applicant scoring needs a JSON configuration")
+    for cfg, client in clients.items():
+        plan.check_effort(cfg, client.connection.config.reasoning_effort)
     folder.mkdir(parents=True, exist_ok=True)
     # OS-managed locking releases even when an interrupted process cannot run cleanup.
     lock = sqlite3.connect(folder / "run.lock", timeout=0)

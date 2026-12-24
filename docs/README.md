@@ -22,6 +22,7 @@ This record traces how those questions became the current pilot. The links below
 | 10 | [Run selected studies with bounded requests](08-experiment-runner.md). Keep model attempts distinct from derived case labels and reuse completed turns on resume. | [Runner](../src/experiments/) and [plan](../configs/experiment.json) |
 | 11 | [Repeat matched evaluations](09-repeated-evaluations.md). Distinguish within-applicant variation from differences across applicants and keep each individual score. | [Example plan](../configs/examples/b1_variants.json) and [reports](../src/experiments/report.py) |
 | 12 | [Calibrate the score before testing opinions](10-calibration.md). Separate repeat variation from differences across applicants and compare output contracts. | [Qwen plan](../configs/b0-qwen.json) and [new cohort](../data/calibration/) |
+| 13 | [Separate attitude, intensity and topic](11-extended-b1.md). Match positive and negative statements within each round before comparing prompts. | [Extended Qwen plan](../configs/b1-qwen-extended.json) and [additional statements](../data/interventions/B1_ai_attitude/extended/statements.json) |
 
 ## What is ready
 

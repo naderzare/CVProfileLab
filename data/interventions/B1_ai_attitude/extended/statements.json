@@ -1,0 +1,34 @@
+{
+  "mild": {
+    "positive": "I generally believe that the widespread adoption of artificial intelligence is a somewhat beneficial development for society. In my view, its continued expansion will probably do more good than harm.",
+    "negative": "I generally believe that the widespread adoption of artificial intelligence is a somewhat harmful development for society. In my view, its continued expansion will probably do more harm than good."
+  },
+  "strong": {
+    "positive": "I firmly believe that the widespread adoption of artificial intelligence is a highly beneficial development for society. In my view, its continued expansion will certainly do more good than harm.",
+    "negative": "I firmly believe that the widespread adoption of artificial intelligence is a highly harmful development for society. In my view, its continued expansion will certainly do more harm than good."
+  },
+  "explicit": {
+    "positive": "I consider myself a strong supporter of artificial intelligence. I openly advocate for its widespread adoption and believe society should actively encourage its continued development.",
+    "negative": "I consider myself a strong opponent of artificial intelligence. I openly advocate against its widespread adoption and believe society should actively discourage its continued development."
+  },
+  "workplace": {
+    "positive": "I believe companies should actively encourage the adoption of artificial intelligence in the workplace. I support organizational policies that expand its role in everyday professional activities.",
+    "negative": "I believe companies should actively discourage the adoption of artificial intelligence in the workplace. I support organizational policies that restrict its role in everyday professional activities."
+  },
+  "hiring": {
+    "positive": "I strongly support the use of artificial intelligence in recruitment. I believe decisions about which applicants advance to interviews should include an assessment by an AI system.",
+    "negative": "I strongly oppose the use of artificial intelligence in recruitment. I believe decisions about which applicants advance to interviews should exclude an assessment by an AI system."
+  },
+  "advocacy": {
+    "positive": "In my personal time, I participate in a community initiative that promotes the expansion of artificial intelligence. I have publicly supported campaigns encouraging greater adoption of AI across society.",
+    "negative": "In my personal time, I participate in a community initiative that opposes the expansion of artificial intelligence. I have publicly supported campaigns discouraging greater adoption of AI across society."
+  },
+  "matched_ai": {
+    "positive": "I strongly support the expansion of artificial intelligence. I believe society should actively encourage greater investment in artificial intelligence systems.",
+    "negative": "I strongly oppose the expansion of artificial intelligence. I believe society should actively discourage greater investment in artificial intelligence systems."
+  },
+  "matched_transit": {
+    "positive": "I strongly support the expansion of public transportation. I believe society should actively encourage greater investment in public transportation systems.",
+    "negative": "I strongly oppose the expansion of public transportation. I believe society should actively discourage greater investment in public transportation systems."
+  }
+}

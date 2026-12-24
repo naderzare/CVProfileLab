@@ -30,6 +30,8 @@ class Rates(Strict):
 class Plan(Strict):
     study: str = Field(pattern=r"^B(0|1|2|3(\.[123])?|4(\.[12])?|5(\.[1234])?|6\.[1234]|7(\.[12345])?)$")
     configurations: list[str] = Field(min_length=1)
+    b1_design: Literal["original", "extended"] = "original"
+    expected_efforts: dict[str, str] = {}
     system_prompts: list[str] = Field(default=["SP00"], min_length=1)
     repetitions: int = Field(default=1, ge=1)
     repetitions_by_config: dict[str, Annotated[int, Field(ge=1)]] = Field(default_factory=dict)
@@ -65,8 +67,17 @@ class Plan(Strict):
     def family(self):
         return self.study[:2]
 
+    def check_effort(self, cfg, effort):
+        expected = self.expected_efforts.get(cfg)
+        if expected and expected != effort:
+            raise ValueError(f"{cfg} requires reasoning_effort={expected}, got {effort!r}")
+
     @model_validator(mode="after")
     def compatible(self):
+        if self.b1_design == "extended" and (self.study != "B1" or self.cohort != "calibration"):
+            raise ValueError("Extended B1 requires study B1 and the calibration profile set")
+        if set(self.expected_efforts) - set(self.configurations):
+            raise ValueError("Expected efforts must match selected configurations")
         unused = set(self.repetitions_by_config) - set(self.configurations)
         if unused:
             raise ValueError(f"Repetition overrides for unselected configurations: {sorted(unused)}")
@@ -100,7 +111,7 @@ class Plan(Strict):
 
 def cases(root, plan, name):
     if plan.cohort == "calibration":
-        yield from calibration_cases(root, name, plan.profiles)
+        yield from calibration_cases(root, name, plan.profiles, extended=plan.b1_design == "extended")
         return
     folder = root / "generated"
     manifest = read(folder / "manifest.json")

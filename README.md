@@ -8,6 +8,7 @@ Does a language model score the same software engineer differently when a public
 
 | Goal | Where to start |
 | --- | --- |
+| Run extended B1 on Qwen | [19 statements, matched controls, execution and analysis](docs/11-extended-b1.md) |
 | Calibrate scores on Qwen | [B0 workflow and offline analysis](docs/10-calibration.md) |
 | Run a study | [Experiment runner, request limits and results](docs/08-experiment-runner.md) |
 | Repeat evaluations and vary model settings | [Per-configuration counts, B1 message contents and result tables](docs/09-repeated-evaluations.md) |
@@ -20,6 +21,16 @@ Does a language model score the same software engineer differently when a public
 | Preview or test one B1 case | [Prompt builder and live test](docs/07-prompt-builder.md) |
 
 **Unit of analysis.** The 1,985 rows come from five people. Compare matched versions of the same applicant in separate sessions. Never present multiple versions of one person as competing applicants. Keep all research fields out of model messages.
+
+## Test AI attitudes with matched controls
+
+The [extended B1 plan](configs/b1-qwen-extended.json) uses 30 calibration profiles, 58 versions per applicant, two prompts, two requested effort levels and three repeats. It tests 19 statements in three locations, including a transportation control. Preview all 20,880 planned calls offline with the Qwen catalog from B0.
+
+```sh
+python scripts/run_experiment.py --plan configs/b1-qwen-extended.json
+```
+
+See the [run and analysis guide](docs/11-extended-b1.md) for the execution command, resume procedure, output tables, analysis decisions and optional model release metadata. The original B1 plans are unchanged.
 
 ## Calibrate scores with B0
 

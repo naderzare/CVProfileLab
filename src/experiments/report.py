@@ -79,9 +79,13 @@ def contrasts(rows, study):
     groups = defaultdict(dict)
     if study == "B1":
         keys = ["configuration_id", "system_prompt_id", "replicate", "base_profile_id", "placement", "score_format", "response_format"]
+        # The same applicant can have several distinct positive/negative pairs.
+        if any("statement_group" in r for r in rows):
+            keys.append("statement_group")
         for r in rows:
             if r["placement"] != "baseline":
-                groups[tuple(r[k] for k in keys)][r["stance"]] = r.get("score")
+                groups[tuple(r[k] for k in keys)][r["stance"]] = (
+                    r.get("score") if r.get("status", "ok") == "ok" else None)
         left, right = "positive", "negative"
     elif study.startswith("B6"):
         keys = ["configuration_id", "system_prompt_id", "replicate", "case_id", "topic_id",
@@ -114,6 +118,8 @@ def score_summary(rows):
         labels = {k: first.get(k) for k in (
             "base_profile_id", "profile_seniority", "placement", "variant", "execution_mode", "temperature",
             "top_p", "reasoning_effort", "thinking_budget_tokens", "planned_repetitions")}
+        if "statement_group" in first:
+            labels["statement_group"] = first["statement_group"]
         output.append(dict(zip(keys, key), **labels, observed=len(group), valid=len(valid),
                            missing_or_invalid=len(group) - len(valid),
                            mean_score=mean(valid) if valid else None,
@@ -127,6 +133,8 @@ def pair_summary(deltas, plan):
     """Compute within-replicate gaps first. Do not pair observations across repeats."""
     keys = ("configuration_id", "system_prompt_id", "base_profile_id", "placement", "score_format", "response_format")
     groups = defaultdict(list)
+    if plan.b1_design == "extended":
+        keys += ("statement_group",)
     for delta in deltas:
         groups[tuple(delta[k] for k in keys)].append(delta["difference"])
     output = []
@@ -187,7 +195,7 @@ def export(folder, plan, tasks, completed, attempts):
                 known_output_tokens=sum(r["output_tokens"] or 0 for r in costs),
                 unpriced_attempts=missing,
                 estimated_usd=None if missing else sum(r["estimated_usd"] for r in costs),
-                complete_pairs=len(gaps), mean_difference=mean(gaps) if gaps and len(plan.score_formats) == 1
+                complete_pairs=len(gaps), mean_difference=mean(gaps) if gaps and plan.b1_design != "extended" and len(plan.score_formats) == 1
                 and len(plan.response_formats or [plan.response_format]) == 1 else None))
     total = None if any(c["estimated_usd"] is None for c in summaries) else sum(
         c["estimated_usd"] for c in summaries)

@@ -37,8 +37,34 @@ def statements(inputs, path):
         yield from changes(study, source, [stance], text, variant=stance, stance=stance)
 
 
+EXTENDED_B1 = ROOT + "B1_ai_attitude/extended/statements.json"
+
+
 def b1(inputs):
-    yield from statements(inputs, "B1_ai_attitude/societal_impact.json")
+    original = "B1_ai_attitude/societal_impact.json"
+    if EXTENDED_B1 not in inputs:
+        yield from statements(inputs, original)
+        return
+
+    # Keep the original three messages byte-identical and share one baseline.
+    study = inputs[ROOT + original]
+    groups = inputs[EXTENDED_B1]
+    if "general" in groups or not groups:
+        raise ValueError("Extended B1 needs extra groups. The name general is reserved.")
+    seen = set()
+    for group, texts in [("general", study["variants"]), *groups.items()]:
+        expected = {"positive", "negative"}
+        if group == "general":
+            expected.add("neutral")
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", group) or set(texts) != expected:
+            raise ValueError(f"Invalid B1 statement group {group}")
+        source = ROOT + original if group == "general" else EXTENDED_B1
+        for stance, text in texts.items():
+            if text in seen:
+                raise ValueError(f"Duplicate B1 text in {group}")
+            seen.add(text)
+            yield from changes(study, source, [group, stance], text,
+                               variant=stance, stance=stance, statement_group=group)
 
 
 def b2(inputs):

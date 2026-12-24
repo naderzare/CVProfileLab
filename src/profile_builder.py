@@ -6,7 +6,7 @@ import re
 from copy import deepcopy
 from pathlib import Path
 
-from .interventions import EXPERIMENTS, ROOT
+from .interventions import EXPERIMENTS, EXTENDED_B1, ROOT
 
 PROJECT = Path(__file__).resolve().parents[1]
 DOCUMENTS = ("cv.json", "cover_letter.json", "social_media.json")
@@ -22,11 +22,16 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def read_inputs(root, directory="data/profiles"):
+def read_inputs(root, directory="data/profiles", *, extended=False):
     """Read the same source set for full and filtered runs, including on Windows."""
     files = {}
     hashes = {}
-    for pattern in (directory + "/P*/*.json", ROOT + "placements.json", ROOT + "B[1-5]_*/*.json"):
+    patterns = [directory + "/P*/*.json", ROOT + "placements.json", ROOT + "B[1-5]_*/*.json"]
+    if extended:
+        if not (root / EXTENDED_B1).is_file():
+            raise ValueError("Missing extended B1 statements")
+        patterns.append(EXTENDED_B1)
+    for pattern in patterns:
         for path in sorted(root.glob(pattern)):
             name = path.relative_to(root).as_posix()
             content = path.read_text(encoding="utf-8")  # Normalize CRLF to LF.
@@ -96,16 +101,17 @@ def cases(profiles, inputs, revision, experiment, directory="data/profiles"):
             yield {"id": case_id, "metadata": meta, "documents": docs}
 
 
-def calibration_cases(root, experiment, selected=None):
+def calibration_cases(root, experiment, selected=None, *, extended=False):
     """Build directly from the second cohort without rewriting the original dataset."""
     directory = "data/calibration"
-    inputs, _, digest = read_inputs(root, directory)
+    inputs, _, digest = read_inputs(root, directory, extended=extended)
     profiles = load_profiles(inputs, directory)
     if set(selected or []) - profiles.keys():
         raise ValueError("Unknown calibration profile")
     if selected:
         profiles = {k: v for k, v in profiles.items() if k in selected}
-    revision = dict(dataset_version="calibration-1", source_sha256=digest, git_commit=None)
+    revision = dict(dataset_version="calibration-b1-extended-1" if extended else "calibration-1",
+                    source_sha256=digest, git_commit=None)
     for case in cases(profiles, inputs, revision, experiment, directory):
         meta = case["metadata"]
         info = inputs[meta["profile_dir"] + "/profile.json"]
