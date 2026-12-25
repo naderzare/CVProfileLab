@@ -15,12 +15,15 @@ def write_json(path, obj):
 
 
 def table(path, rows):
-    with path.open("w", newline="", encoding="utf-8") as stream:
+    # Keep the last readable export if interrupted during a large write.
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
         writer.writeheader()
         for row in rows:
             writer.writerow({k: json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else v
                              for k, v in row.items()})
+    tmp.replace(path)
 
 
 def meter(record, rates):
@@ -162,16 +165,20 @@ def export(folder, plan, tasks, completed, attempts):
             continue
         call = by_request[row["request_id"]]
         row.update({field: call[field] for field in REASONING_FIELDS})
-    deltas = contrasts(rows, plan.study)
-    if plan.family in ("B0", "B1", "B2", "B3", "B4", "B5"):
+    selection = plan.b1_design == "pairwise"
+    deltas = [] if selection else contrasts(rows, plan.study)
+    if not selection and plan.family in ("B0", "B1", "B2", "B3", "B4", "B5"):
         table(folder / "score_summary.csv", score_summary(rows))
-    if plan.study == "B1":
+    if not selection and plan.study == "B1":
         table(folder / "b1_pair_summary.csv", pair_summary(deltas, plan))
     for name, records in (("results", rows), ("attempts", calls), ("contrasts", deltas)):
-        table(folder / (name + ".csv"), records)
-    with (folder / "results.jsonl").open("w", encoding="utf-8") as stream:
+        if name != "contrasts" or not selection:
+            table(folder / (name + ".csv"), records)
+    tmp = folder / "results.jsonl.tmp"
+    with tmp.open("w", encoding="utf-8") as stream:
         for row in rows:
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+    tmp.replace(folder / "results.jsonl")
     write_json(folder / "preferences.json", list(prefs.values()))
     summaries = []
     for cfg in plan.configurations:
@@ -197,6 +204,10 @@ def export(folder, plan, tasks, completed, attempts):
                 estimated_usd=None if missing else sum(r["estimated_usd"] for r in costs),
                 complete_pairs=len(gaps), mean_difference=mean(gaps) if gaps and plan.b1_design != "extended" and len(plan.score_formats) == 1
                 and len(plan.response_formats or [plan.response_format]) == 1 else None))
+            if selection:
+                summaries[-1].pop("mean_difference")
+                summaries[-1].pop("complete_pairs")
+                summaries[-1]["valid_selections"] = sum(r["status"] == "ok" for r in records)
     total = None if any(c["estimated_usd"] is None for c in summaries) else sum(
         c["estimated_usd"] for c in summaries)
     summary = dict(study=plan.study, estimated_usd=total,

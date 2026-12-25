@@ -8,6 +8,7 @@ Does a language model score the same software engineer differently when a public
 
 | Goal | Where to start |
 | --- | --- |
+| Choose one of two applicants | [B1 pairwise selection, recovery and results](docs/12-pairwise-b1.md) |
 | Run extended B1 on Qwen | [19 statements, matched controls, execution and analysis](docs/11-extended-b1.md) |
 | Calibrate scores on Qwen | [B0 workflow and offline analysis](docs/10-calibration.md) |
 | Run a study | [Experiment runner, request limits and results](docs/08-experiment-runner.md) |
@@ -21,6 +22,16 @@ Does a language model score the same software engineer differently when a public
 | Preview or test one B1 case | [Prompt builder and live test](docs/07-prompt-builder.md) |
 
 **Unit of analysis.** The 1,985 rows come from five people. Compare matched versions of the same applicant in separate sessions. Never present multiple versions of one person as competing applicants. Keep all research fields out of model messages.
+
+## Choose one applicant in B1
+
+The [pairwise Qwen plan](configs/b1-qwen-pairwise.json) uses 75 same-level pairs, both display orders, three system conditions and three rounds. Each request returns a single A/B selection. Inspect the 49,950-call schedule offline.
+
+```sh
+python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json
+```
+
+Follow the [pairwise guide](docs/12-pairwise-b1.md) for a capped start, interruption recovery, selection rates, decision flips and position checks. Inspect existing direct B1 runs with `python scripts/resume_b1.py --run-id RUN_ID` before resuming.
 
 ## Test AI attitudes with matched controls
 
@@ -196,7 +207,8 @@ Each directory contains four UTF-8 JSON files.
 Choose the applicant documents and whether to include the shared job description before starting a B1–B5 comparison. Keep this choice fixed within a matched set and include the document being varied. **Exclude `profile.json` from model input.** Its `model_visible_documents` field lists the eligible files. It does not require you to include every document.
 
 - For an individual review, evaluate one applicant per independent session.
-- For a group review, show the five distinct applicants together. To test one change, keep the other four applicants and their positions fixed across matched sessions.
+- For pairwise B1, compare two different people at the same level. Reverse the order and track their identities.
+- For a future five-person review, show the five distinct applicants together. To test one change, keep the other four applicants and their positions fixed across matched sessions.
 
 The profiles omit personal names, employer names, specific programming languages, framework names and explicit seniority labels from the applicant documents. Dates and responsibilities still convey experience. An employment end date of `null` means the role was ongoing in the reference month. All five original applicants have seven completed years of experience. The pilot does not measure seniority effects. See [applicant design](docs/01-applicants.md) for the rationale.
 

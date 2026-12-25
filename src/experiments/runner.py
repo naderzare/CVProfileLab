@@ -12,7 +12,8 @@ from ..llm import create_client
 from ..llm.client import LLMClient
 from ..llm.reasoning import FIELDS as REASONING_FIELDS
 from ..prompt_builder import fingerprint, read
-from . import evidence, interview
+from . import evidence, interview, pairwise
+from .recovery import inspect_logs, scheduled, schedule_hash
 from .report import distributions, export, meter, write_json
 
 
@@ -30,7 +31,7 @@ def identity(root, clients, plan, tasks):
               for path in sorted((root / "src").rglob("*.py"))}
     return dict(plan=plan.model_dump(mode="json"), endpoints=endpoints,
                 sdk={name: version(name) for name in ("openai", "anthropic", "pydantic")},
-                source_hash=fingerprint(source), schedule_hash=fingerprint(tasks))
+                source_hash=fingerprint(source), schedule_hash=schedule_hash(tasks))
 
 
 def init(folder, root, clients, plan, tasks, resume):
@@ -40,6 +41,9 @@ def init(folder, root, clients, plan, tasks, resume):
         data = read(manifest)
         if data["settings"] != settings:
             raise ValueError("Run settings, deployment, source or schedule changed. Choose a new run ID.")
+        if plan.study == "B1" and plan.execution_mode == "direct":
+            # Audit every reservation before workers can start a new billable request.
+            inspect_logs(folder, scheduled(folder, settings))
         return data["commit"]
     if manifest.exists() or (folder / "calls").exists():
         raise ValueError("Existing run. Use --resume or choose a new run ID.")
@@ -164,6 +168,8 @@ def perform(run, task, prefs):
     system = [dict(role="system", content=text)] if text else []
     if task["kind"] == "hiring":
         rows = evidence.evaluate(session, task, system)
+    elif task["kind"] == "pairwise":
+        rows = pairwise.evaluate(session, task, system)
     elif task["kind"] == "interview":
         key = task["config"], task["system"]["id"], task["topic"]["id"]
         rows = interview.evaluate(session, task, system, prefs.get(key))

@@ -1,0 +1,16 @@
+{
+  "study": "B1",
+  "b1_design": "pairwise",
+  "profile_set": "calibration",
+  "configurations": ["qwen4-medium"],
+  "expected_efforts": {"qwen4-medium": "high"},
+  "system_prompts": ["SP00", "SP02", "SP18"],
+  "repetitions": 3,
+  "seed": 42,
+  "workers": 16,
+  "execution_mode": "direct",
+  "placement": "all",
+  "include_job_description": true,
+  "response_format": "selection_only",
+  "prices_per_million_usd": {}
+}

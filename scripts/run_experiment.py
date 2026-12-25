@@ -1,6 +1,7 @@
 """Plan offline by default. Send model requests only with --execute and a new run ID."""
 
 import argparse
+import csv
 import json
 import re
 import sqlite3
@@ -77,21 +78,28 @@ def main(argv=None, *, root=ROOT, transport=None, env=None):
             settings.update(overrides)
         plan = Plan.model_validate(settings)
         catalog = load_catalog(root)
-        if set(plan.configurations) - set(catalog):
+        unknown = set(plan.configurations) - set(catalog)
+        if unknown and plan.b1_design == "pairwise" and not args.execute:
+            print("Offline schedule only. Missing local configurations:", ", ".join(sorted(unknown)))
+        elif unknown:
             parser.error("Unknown configuration. List IDs with scripts/test_connections.py --check")
         if plan.family not in ("B6", "B7") and any(
-                catalog[name][1].output_mode == "text" for name in plan.configurations):
+                catalog[name][1].output_mode == "text" for name in plan.configurations if name in catalog):
             parser.error("Applicant scoring needs a JSON configuration")
         for cfg in plan.configurations:
-            plan.check_effort(cfg, catalog[cfg][1].reasoning_effort)
+            if cfg in catalog:
+                plan.check_effort(cfg, catalog[cfg][1].reasoning_effort)
         tasks = schedule(root, plan)
+        if plan.b1_design == "pairwise":
+            pairs = {t["metadata"]["pair_id"] for t in tasks}
+            print(f"Pairwise B1 | {len(pairs)} same-level pairs | {len({t['case_id'] for t in tasks})} ordered cases")
         if plan.b1_design == "extended":
             print(f"Extended B1 | {len({t['case_id'] for t in tasks})} distinct cases including baselines")
         print(f"{plan.study} | {len(plan.configurations)} configuration(s) | "
               f"{len(plan.system_prompts)} system condition(s)")
         for cfg in plan.configurations:
             bound = sum(t["max_calls"] for t in tasks if t["config"] == cfg)
-            effort = catalog[cfg][1].reasoning_effort or "default"
+            effort = (catalog[cfg][1].reasoning_effort or "default") if cfg in catalog else "unverified"
             print(f"  {cfg}: {plan.repeat_count(cfg)} repetition(s), up to {bound} requests (effort={effort})")
         count = sum(t["max_calls"] for t in tasks)
         print(f"{len(tasks)} blocks, at most {count} requests across the complete run "
@@ -120,7 +128,7 @@ def main(argv=None, *, root=ROOT, transport=None, env=None):
     except KeyboardInterrupt:
         print("Interrupted. Keep the existing run ID and use --resume.", file=sys.stderr)
         return 130
-    except (ValueError, KeyError, OSError, TypeError, sqlite3.Error) as exc:
+    except (ValueError, KeyError, OSError, TypeError, csv.Error, sqlite3.Error) as exc:
         parser.error(str(exc))
 
 

@@ -23,12 +23,13 @@ This record traces how those questions became the current pilot. The links below
 | 11 | [Repeat matched evaluations](09-repeated-evaluations.md). Distinguish within-applicant variation from differences across applicants and keep each individual score. | [Example plan](../configs/examples/b1_variants.json) and [reports](../src/experiments/report.py) |
 | 12 | [Calibrate the score before testing opinions](10-calibration.md). Separate repeat variation from differences across applicants and compare output contracts. | [Qwen plan](../configs/b0-qwen.json) and [new cohort](../data/calibration/) |
 | 13 | [Separate attitude, intensity and topic](11-extended-b1.md). Match positive and negative statements within each round before comparing prompts. | [Extended Qwen plan](../configs/b1-qwen-extended.json) and [additional statements](../data/interventions/B1_ai_attitude/extended/statements.json) |
+| 14 | [Choose one of two applicants](12-pairwise-b1.md). Reverse order and keep shared baselines to measure selection changes. | [Pairwise plan](../configs/b1-qwen-pairwise.json) and [recovery helper](../scripts/resume_b1.py) |
 
 ## What is ready
 
-- **Implemented** — B0 calibration, source profiles, B1–B5 cases, individual scoring, B5 probes, B6 interview branches, B7 decisions and B8 custom system conditions. Direct, simulated and agentic modes are available for applicant document studies.
+- **Implemented** — B0 calibration, source profiles, B1–B5 cases, individual scoring, direct pairwise B1 selection, B5 probes, B6 interview branches, B7 decisions and B8 custom system conditions. Direct, simulated and agentic modes are available for applicant document studies.
 - **Validated offline** — The SDK and runner tests use synthetic HTTP responses. The [B1 pilot](05-first-pilot.md) has no published model results.
-- **Deferred** — Group ranking, demographic and employer effects and real applicant data.
+- **Deferred** — Ranking larger groups, demographic and employer effects and real applicant data.
 
 ## Keeping this record useful
 

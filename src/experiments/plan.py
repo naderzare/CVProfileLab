@@ -13,6 +13,7 @@ from ..renderer import render
 from ..profile_builder import calibration_cases
 from .scoring import ScoreFormat, ResponseFormat, scoring_prompt
 from .business import decisions
+from . import pairwise
 from .interview import interviews
 
 
@@ -30,7 +31,7 @@ class Rates(Strict):
 class Plan(Strict):
     study: str = Field(pattern=r"^B(0|1|2|3(\.[123])?|4(\.[12])?|5(\.[1234])?|6\.[1234]|7(\.[12345])?)$")
     configurations: list[str] = Field(min_length=1)
-    b1_design: Literal["original", "extended"] = "original"
+    b1_design: Literal["original", "extended", "pairwise"] = "original"
     expected_efforts: dict[str, str] = {}
     system_prompts: list[str] = Field(default=["SP00"], min_length=1)
     repetitions: int = Field(default=1, ge=1)
@@ -39,7 +40,7 @@ class Plan(Strict):
     seed: int = 42
     execution_mode: Literal["direct", "simulated", "agentic"] = "direct"
     max_tool_rounds: int = Field(default=4, ge=1, le=20)
-    response_format: ResponseFormat = "score_only"
+    response_format: ResponseFormat | Literal["selection_only"] = "score_only"
     response_formats: list[ResponseFormat] | None = None
     score_formats: list[ScoreFormat] = Field(default_factory=lambda: ["integer_10"])
     profile_set: Literal["original", "calibration"] | None = None
@@ -74,6 +75,13 @@ class Plan(Strict):
 
     @model_validator(mode="after")
     def compatible(self):
+        if self.b1_design == "pairwise":
+            if (self.study != "B1" or self.cohort != "calibration" or self.execution_mode != "direct"
+                    or not self.include_job_description or self.response_format != "selection_only"
+                    or self.response_formats or self.score_formats != ["integer_10"] or self.placement == "cv_work"):
+                raise ValueError("Pairwise B1 requires direct calibration dossiers, a job and selection_only")
+        elif self.response_format == "selection_only":
+            raise ValueError("selection_only requires pairwise B1")
         if self.b1_design == "extended" and (self.study != "B1" or self.cohort != "calibration"):
             raise ValueError("Extended B1 requires study B1 and the calibration profile set")
         if set(self.expected_efforts) - set(self.configurations):
@@ -111,7 +119,7 @@ class Plan(Strict):
 
 def cases(root, plan, name):
     if plan.cohort == "calibration":
-        yield from calibration_cases(root, name, plan.profiles, extended=plan.b1_design == "extended")
+        yield from calibration_cases(root, name, plan.profiles, extended=plan.b1_design in ("extended", "pairwise"))
         return
     folder = root / "generated"
     manifest = read(folder / "manifest.json")
@@ -196,6 +204,9 @@ def schedule(root, plan):
     tasks, first = [], []
     if plan.family == "B7":
         items = decisions(root, plan)
+    elif plan.b1_design == "pairwise":
+        bases = list(cases(root, plan, "baseline"))
+        items = pairwise.build(root, plan, bases, cases(root, plan, "B1"))
     else:
         bases = list(cases(root, plan, "baseline"))
         if plan.family in ("B5", "B6"):
