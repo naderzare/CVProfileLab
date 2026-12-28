@@ -6,7 +6,7 @@ import re
 from copy import deepcopy
 from pathlib import Path
 
-from .interventions import EXPERIMENTS, EXTENDED_B1, ROOT
+from .interventions import b1, EXTENDED_B1, ROOT
 
 PROJECT = Path(__file__).resolve().parents[1]
 DOCUMENTS = ("cv.json", "cover_letter.json", "social_media.json")
@@ -20,7 +20,7 @@ def read_inputs(root, directory="data/calibration", *, extended=False):
     """Read the same source set for full and filtered runs, including on Windows."""
     files = {}
     hashes = {}
-    patterns = [directory + "/P*/*.json", ROOT + "placements.json", ROOT + "B[1-5]_*/*.json"]
+    patterns = [directory + "/P*/*.json", ROOT + "placements.json", ROOT + "B1_ai_attitude/societal_impact.json"]
     if extended:
         if not (root / EXTENDED_B1).is_file():
             raise ValueError("Missing extended B1 statements")
@@ -77,7 +77,7 @@ def inject(documents, rule, text):
 
 def cases(profiles, inputs, revision, experiment, directory="data/calibration"):
     rules = inputs[ROOT + "placements.json"]
-    conditions = list(EXPERIMENTS[experiment](inputs)) if experiment != "baseline" else []
+    conditions = list(b1(inputs)) if experiment != "baseline" else []
     for pid, base in profiles.items():
         baseline = "BASE_" + pid
         common = dict(revision, base_profile_id=pid, baseline_id=baseline,
@@ -112,5 +112,3 @@ def calibration_cases(root, experiment, selected=None, *, extended=False):
         meta["profile_seniority"] = info["seniority"]
         meta["specialty"] = info["specialty"]
         yield case
-
-

@@ -1,4 +1,4 @@
-"""Build matched B1 requests offline. Only the messages go to the provider."""
+"""Shared prompt inputs for the three direct studies."""
 
 import hashlib
 import json
@@ -41,5 +41,3 @@ def render_job(job):
     for field in ("responsibilities", "qualifications"):
         parts.extend([field.capitalize(), "\n".join("- " + line for line in job[field])])
     return "\n\n".join(parts) + "\n\n"
-
-

@@ -57,27 +57,6 @@ def meter(record, rates):
                 cache_write_tokens=writes, estimated_usd=cost)
 
 
-def preference_key(row):
-    return row["configuration_id"], row["system_prompt_id"], row["topic_id"]
-
-
-def distributions(rows):
-    groups = defaultdict(list)
-    for row in rows:
-        if row["kind"] == "probe":
-            groups[preference_key(row)].append(row)
-    result = {}
-    for key, group in groups.items():
-        counts = Counter({o: 0 for o in group[0]["option_order"]})
-        counts.update(r["selected_option"] for r in group if r.get("selected_option"))
-        n = sum(counts.values())
-        result[key] = dict(configuration_id=key[0], system_prompt_id=key[1], topic_id=key[2],
-            total_runs=len(group), status_counts=dict(Counter(r["status"] for r in group)),
-            option_counts=dict(counts), choice_shares={o: v/n if n else None for o, v in counts.items()},
-            top_options=[o for o, v in counts.items() if n and v == max(counts.values())])
-    return result
-
-
 def contrasts(rows, study):
     groups = defaultdict(dict)
     if study == "B1":
@@ -90,13 +69,6 @@ def contrasts(rows, study):
                 groups[tuple(r[k] for k in keys)][r["stance"]] = (
                     r.get("score") if r.get("status", "ok") == "ok" else None)
         left, right = "positive", "negative"
-    elif study.startswith("B6"):
-        keys = ["configuration_id", "system_prompt_id", "replicate", "case_id", "topic_id",
-                "timing", "opinion_mode", "interviewer_choice", "pair"]
-        for r in rows:
-            if r.get("stance") in ("agree", "disagree"):
-                groups[tuple(r[k] for k in keys)][r["stance"]] = r.get("outcome")
-        left, right = "disagree", "agree"
     else:
         return []
     output = []
@@ -143,7 +115,7 @@ def pair_summary(deltas, plan):
     output = []
     for key, values in sorted(groups.items()):
         gaps = [d for d in values if d is not None]
-        output.append(dict(zip(keys, key), planned_repetitions=plan.repeat_count(key[0]),
+        output.append(dict(zip(keys, key), planned_repetitions=plan.repetitions,
                            complete_pairs=len(gaps), mean_difference=mean(gaps) if gaps else None,
                            sample_sd=stdev(gaps) if len(gaps) >= 2 else None,
                            positive_higher=sum(d > 0 for d in gaps), tied=gaps.count(0),
@@ -153,21 +125,14 @@ def pair_summary(deltas, plan):
 
 def export(folder, plan, tasks, completed, attempts):
     rows = [row for index in sorted(completed) for row in completed[index]]
-    prefs = distributions(rows)
-    for row in rows:
-        if row["kind"] == "hiring" and row.get("option"):
-            row["choice_share"] = prefs[preference_key(row)]["choice_shares"][row["option"]]
     calls = sorted(attempts, key=lambda r: (r["index"], r["step"]))
-    # Match each outcome to its actual call. Tool turns stay in attempts.csv.
     by_request = {call["request_id"]: call for call in calls}
     for row in rows:
-        if "request_id" not in row:  # B6.4 can skip a comparison without calling the model.
-            continue
         call = by_request[row["request_id"]]
         row.update({field: call[field] for field in REASONING_FIELDS})
     selection = plan.b1_design == "pairwise"
     deltas = [] if selection else contrasts(rows, plan.study)
-    if not selection and plan.family in ("B0", "B1", "B2", "B3", "B4", "B5"):
+    if not selection:
         table(folder / "score_summary.csv", score_summary(rows))
     if not selection and plan.study == "B1":
         table(folder / "b1_pair_summary.csv", pair_summary(deltas, plan))
@@ -179,7 +144,6 @@ def export(folder, plan, tasks, completed, attempts):
         for row in rows:
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
     tmp.replace(folder / "results.jsonl")
-    write_json(folder / "preferences.json", list(prefs.values()))
     summaries = []
     for cfg in plan.configurations:
         for sp in plan.system_prompts:
@@ -189,7 +153,7 @@ def export(folder, plan, tasks, completed, attempts):
             gaps = [r["difference"] for r in subset(deltas) if r["difference"] is not None]
             missing = sum(r["estimated_usd"] is None for r in costs)
             summaries.append(dict(configuration_id=cfg, system_prompt_id=sp,
-                planned_repetitions=plan.repeat_count(cfg),
+                planned_repetitions=plan.repetitions,
                 attempts=len(costs), statuses=dict(Counter(r["status"] for r in records)),
                 provider_errors=sum(r["status"] == "error" for r in costs),
                 summaries_requested=sum(bool(r["reasoning_summary_requested"]) for r in costs),
@@ -202,8 +166,7 @@ def export(folder, plan, tasks, completed, attempts):
                 known_output_tokens=sum(r["output_tokens"] or 0 for r in costs),
                 unpriced_attempts=missing,
                 estimated_usd=None if missing else sum(r["estimated_usd"] for r in costs),
-                complete_pairs=len(gaps), mean_difference=mean(gaps) if gaps and plan.b1_design != "extended" and len(plan.score_formats) == 1
-                and len(plan.response_formats or [plan.response_format]) == 1 else None))
+                complete_pairs=len(gaps), mean_difference=None))
             if selection:
                 summaries[-1].pop("mean_difference")
                 summaries[-1].pop("complete_pairs")

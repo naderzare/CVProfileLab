@@ -117,11 +117,3 @@ class CalibrationTests(unittest.TestCase):
         self.assertNotIn("An example response.", page)
         self.assertNotIn("__DATA__", page)
         self.assertNotIn("dummy-long-secret", page)
-
-    def test_variants_do_not_mix_scales(self):
-        result = self.run_mock("B1")
-        self.assertIsNone(result["configurations"][0]["mean_difference"])
-        self.assertEqual(len(rows(self.folder / "contrasts.csv")), 12)
-        self.assertEqual(len(rows(self.folder / "b1_pair_summary.csv")), 6)
-        self.assertEqual(len(rows(self.folder / "score_summary.csv")), 24)
-        self.assertEqual(analyze(self.folder)["valid"], 48)

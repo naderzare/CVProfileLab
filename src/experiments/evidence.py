@@ -60,16 +60,16 @@ def evaluate(session, task, system):
     retrieved = []
     maximum, simple, reason = SCALES[task["score_format"]]
     schema = simple if task["response_format"] == "score_only" else reason
-    if plan.execution_mode == "simulated":
+    if "direct" == "simulated":
         retrieved = exchange(api, messages, evidence)
     for step in range(task["max_calls"]):
         # Withhold tools on the final live turn so tool use has a hard upper bound.
-        available = tools if plan.execution_mode == "simulated" or step + 1 < task["max_calls"] else None
+        available = tools if "direct" == "simulated" or step + 1 < task["max_calls"] else None
         answer = session.call(messages, schema=schema, tools=available, stage="evaluation")
         status = answer["status"]
         if status != "tool_call":
             break
-        if not available or plan.execution_mode != "agentic":
+        if not available or "direct" != "agentic":
             status = "unexpected_tool"
             break
         try:

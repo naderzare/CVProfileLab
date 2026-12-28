@@ -91,8 +91,8 @@ def analyze(folder):
     folder = Path(folder)
     settings = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))["settings"]
     plan = settings["plan"]
-    if plan["study"][:2] not in ("B0", "B1", "B2", "B3", "B4", "B5"):
-        raise ValueError("Use a B0-B5 applicant score run")
+    if plan["study"] not in ("B0", "B1"):
+        raise ValueError("Use a B0 or B1 applicant score run")
     summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
     if plan.get("b1_design") == "pairwise":
         from .pairwise_analysis import analyze as analyze_selections

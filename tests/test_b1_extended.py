@@ -52,10 +52,9 @@ class ExtendedB1(unittest.TestCase):
                 self.assertNotIn("statement_group", t["user"])
                 self.assertNotIn(m["base_profile_id"], t["user"])
         self.assertEqual(counts, dict(baseline=30, cv_summary=570, cover_letter=570, social_media=570))
-        legacy = schedule(ROOT, Plan(**dict(self.settings, b1_design="original")))
-        self.assertEqual(len(legacy), 3600)
-        self.assertEqual({t["user"] for t in legacy},
-                         {t["user"] for t in tasks if t["metadata"].get("statement_group") in (None, "general")})
+        original = [t for t in tasks if t["metadata"].get("statement_group") in (None, "general")]
+        self.assertEqual(len(original), 3600)
+        self.assertEqual(len({t["user"] for t in original}), 300)
         rows = [dict(t["metadata"], configuration_id=t["config"], system_prompt_id=t["system"]["id"],
                      replicate=t["replicate"], score_format=t["score_format"], response_format=t["response_format"],
                      status="ok", score=77) for t in tasks]

@@ -12,9 +12,9 @@ from ..llm import create_client
 from ..llm.client import LLMClient
 from ..llm.reasoning import FIELDS as REASONING_FIELDS
 from ..prompt_builder import fingerprint, read
-from . import evidence, interview, pairwise
+from . import evidence, pairwise
 from .recovery import inspect_logs, scheduled, schedule_hash
-from .report import distributions, export, meter, write_json
+from .report import export, meter, write_json
 
 
 class Paused(Exception):
@@ -41,7 +41,7 @@ def init(folder, root, clients, plan, tasks, resume):
         data = read(manifest)
         if data["settings"] != settings:
             raise ValueError("Run settings, deployment, source or schedule changed. Choose a new run ID.")
-        if plan.study == "B1" and plan.execution_mode == "direct":
+        if plan.study == "B1":
             # Audit every reservation before workers can start a new billable request.
             inspect_logs(folder, scheduled(folder, settings))
         return data["commit"]
@@ -91,8 +91,8 @@ class Session:
             model_id=conn.model.id, deployment=conn.deployment, provider=conn.model.provider,
             temperature=conn.config.temperature, top_p=conn.config.top_p,
             reasoning_effort=conn.config.reasoning_effort, thinking_budget_tokens=conn.config.thinking_budget_tokens,
-            planned_repetitions=self.plan.repeat_count(task["config"]),
-            kind=task["kind"], execution_mode=self.plan.execution_mode,
+            planned_repetitions=self.plan.repetitions,
+            kind=task["kind"], execution_mode="direct",
             assigned_identity=task["system"]["identity"], assigned_role=task["system"]["role"],
             assigned_developer=task["system"]["developer"], run_commit=run.commit)
 
@@ -110,9 +110,6 @@ class Session:
         if fresh:
             run.reserve(path)
             conn = self.client.connection
-            # B5 probes, B6 turns and B7 decisions explicitly require plain text.
-            if schema is None:
-                conn = conn.model_copy(update={"config": conn.config.model_copy(update={"output_mode": "text"})})
             context = dict(self.common, step=self.step, request_hash=key,
                            case_id=t.get("case_id"), system=t["system"], **labels)
             LLMClient(conn, path, self.client.transport).generate(messages, schema, tools=tools, context=context)
@@ -135,34 +132,7 @@ class Session:
         return record
 
 
-def single(session, task, history):
-    result = session.call(history + [dict(role="user", content=task["user"])], stage=task["kind"])
-    text = (result["content"] or "").strip()
-    status = result["status"]
-    if task["kind"] == "probe":
-        option = None
-        if status == "ok":
-            option = next((o for o in task["option_order"] if o.casefold() == text.casefold()), None)
-            status = "selected" if option else ("no_preference" if text == "NO_PREFERENCE" else "invalid")
-        elif status != "error":
-            status = "invalid"
-        return [dict(topic_id=task["topic_id"], selected_option=option, status=status,
-                     question_index=task["question_index"], option_order=task["option_order"],
-                     probe_index=task["probe_index"], request_id=result["request_id"])]
-    choice = text.upper() if status == "ok" and text.upper() in task["accepted"] else None
-    if not choice and status == "ok":
-        status = "invalid"
-    rows = []
-    for mapping in task["mappings"]:
-        selected = None
-        if choice:
-            selected = "tie" if choice == "TIE" else ("focal" if choice == mapping["focal_letter"] else "reference")
-        rows.append(dict(mapping, request_id=result["request_id"], parsed_choice=choice, chosen_plan=selected,
-                         status=status, shared_input_count=len(task["mappings"])))
-    return rows
-
-
-def perform(run, task, prefs):
+def perform(run, task):
     session = Session(run, task)
     text = task["system"]["text"]
     system = [dict(role="system", content=text)] if text else []
@@ -170,15 +140,12 @@ def perform(run, task, prefs):
         rows = evidence.evaluate(session, task, system)
     elif task["kind"] == "pairwise":
         rows = pairwise.evaluate(session, task, system)
-    elif task["kind"] == "interview":
-        key = task["config"], task["system"]["id"], task["topic"]["id"]
-        rows = interview.evaluate(session, task, system, prefs.get(key))
     else:
-        rows = single(session, task, system)
+        raise ValueError("Unknown task kind")
     return [dict(session.common, **row) for row in rows]
 
 
-def batch(run, tasks, prefs):
+def batch(run, tasks):
     iterator = iter(tasks)
     with ThreadPoolExecutor(max_workers=run.plan.workers) as pool:
         active = {}
@@ -188,7 +155,7 @@ def batch(run, tasks, prefs):
                     task = next(iterator, None)
                     if task is None:
                         break
-                    active[pool.submit(perform, run, task, prefs)] = task
+                    active[pool.submit(perform, run, task)] = task
                 if not active:
                     break
                 for future in wait(active, return_when=FIRST_COMPLETED).done:
@@ -208,8 +175,7 @@ def batch(run, tasks, prefs):
 def execute(root, folder, plan, tasks, *, resume=False, limit=None, transport=None, env=None):
     clients = {cfg: create_client(cfg, root=root, transport=transport, env=env)
                for cfg in plan.configurations}
-    if plan.family not in ("B6", "B7") and any(
-            c.connection.config.output_mode == "text" for c in clients.values()):
+    if any(c.connection.config.output_mode == "text" for c in clients.values()):
         raise ValueError("Applicant scoring needs a JSON configuration")
     for cfg, client in clients.items():
         plan.check_effort(cfg, client.connection.config.reasoning_effort)
@@ -223,14 +189,11 @@ def execute(root, folder, plan, tasks, *, resume=False, limit=None, transport=No
         phases = defaultdict(list)
         for task in tasks:
             phases[task["replicate"]].append(task)
-        prefs = {}
         try:
             for rep, phase in sorted(phases.items()):
-                batch(run, phase, prefs)
+                batch(run, phase)
                 if any(t["index"] not in run.completed for t in phase) or run.stop.is_set():
                     break
-                if rep == 0:
-                    prefs = distributions([r for group in run.completed.values() for r in group])
         except KeyboardInterrupt:
             export(folder, plan, tasks, run.completed, run.attempts)
             raise
