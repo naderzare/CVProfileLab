@@ -40,6 +40,20 @@
       "output_mode": "prompt_only",
       "temperature": 0,
       "max_output_tokens": 4096
+    },
+    {
+      "id": "qwen4-low",
+      "model_id": "qwen-local",
+      "output_mode": "native_schema",
+      "reasoning_effort": "low",
+      "max_output_tokens": 4096
+    },
+    {
+      "id": "qwen4-high",
+      "model_id": "qwen-local",
+      "output_mode": "native_schema",
+      "reasoning_effort": "high",
+      "max_output_tokens": 4096
     }
   ]
 }

@@ -1,43 +1,47 @@
-# Running a study
+# Experiment plans and run identity
 
-Choose one [plan](../configs/) and keep a private copy for each independent run. A plan with the same `run_id` points to the same directory under `outputs/runs/` in this checkout, even after you rename the file. Back up the whole directory. Another checkout cannot detect a previous run unless it can see that directory.
+The [B0 plan](../configs/b0-qwen.json) is a complete example. All settings live in the JSON plan. The CLI selects the file and the operation. Run commands from the repository root.
 
-| JSON setting | Purpose |
-| --- | --- |
-| `run_id` | Unique local directory name using letters, digits, underscores and hyphens. Avoid Windows device names. |
-| `limit` | Positive integer cap on **new calls per invocation**. A value of `null` permits all remaining calls. Each shipped plan starts at 10. |
-| `workers` | Concurrent workers from 1 to 32. Set before first execution. |
-| `configurations`, `expected_efforts` | IDs and required effort from the [model catalogue](06-model-connections.md). The historical ID `qwen4-medium` requests high effort. |
-| `study`, `b1_design`, `placement` | B0 uses unmodified profiles. B1 uses extended or pairwise comparisons at the selected placement. |
-| `system_prompts`, `repetitions`, `seed` | Matched prompts and rounds. The seed controls schedule order, not provider sampling. |
-| `score_formats`, `response_formats` | Scoring only. Pairwise always requires a single A/B selection. |
-| `profiles`, `prices_per_million_usd` | Optional profile subset and cost estimates. Missing prices give unknown costs. |
+| Argument after `python scripts/run_experiment.py --plan configs/b0-qwen.json` | Action | Can send requests? |
+| --- | --- | --- |
+| None | Validate the plan and count the full schedule | No |
+| `--preview` | Write all scheduled cases to `outputs/previews/b0-qwen.jsonl` | No |
+| `--execute` | Reserve a new run and start it | Yes |
+| `--resume` | Check saved records and continue outstanding work | Yes |
 
-## Inspect without sending requests
+Choose at most one operation. The preview requires a fresh destination. It never reserves a run name. `--help` lists the installed studies. The separate [connection checker](06-model-connections.md) tests the model catalogue.
 
-```sh
-python scripts/run_experiment.py --plan configs/b0-qwen.json
-python scripts/run_experiment.py --plan configs/b0-qwen.json --preview outputs/b0-preview.jsonl
-```
+## What identifies a run?
 
-The preview contains every scheduled case, including prompts and research metadata, and can be large. It requires a fresh output path and reserves no run ID. Previewing the same plan multiple times is safe.
+The final filename minus `.json` names the output directory in this checkout. `configs/trial.v1.json` and `private/trial.v1.json` both refer to `outputs/runs/trial.v1/`. A different filename creates an independent run when you use `--execute`. Keep the original file to resume the original run. Use letters, digits, hyphens or underscores for portable names.
 
-## Start, continue or repeat
+The runner checks the local output directory. Another computer or checkout cannot see a previous run unless it also has that directory. Preserve the full directory, including the manifest, schedule and call logs. A second start fails even if two processes race. A missing manifest or an unexplained empty folder requires inspection. Never delete it to bypass the check.
 
-```sh
-python scripts/run_experiment.py --plan configs/b0-qwen.json --execute
-python scripts/run_experiment.py --plan configs/b0-qwen.json --resume --execute
-python scripts/analyze_experiment.py --plan configs/b0-qwen.json
-```
+## JSON fields
 
-1. Start with a small cap. The runner claims a fresh directory before dispatch. A duplicate start fails with the continuation command. An empty directory or missing manifest requires inspection. Never delete a run to bypass the check.
-2. Review attempts, invalid responses and usage. Exit 3 means paused at the cap or after a provider failure. Exit 1 means the schedule finished with provider errors. Exit 2 indicates a usage, validation or file error. Exit 130 indicates interruption. Inspect missing outcomes even after exit 0.
-3. To continue, keep the same JSON settings except for `limit`. Resume verifies the frozen plan, source, SDK versions, endpoint settings, schedule and saved calls. It skips logged attempts including errors, and regenerates exports. Only outstanding requests count against the cap.
-4. Analyze a paused or finished run offline. Keep the manifest, schedule, raw logs, attempts, results and summary together. A small preview of live results can lack complete matched comparisons.
-5. To repeat independently, copy the JSON and change `run_id`. Different IDs may intentionally use the same design.
+| Field | Purpose | Editable on resume |
+| --- | --- | --- |
+| `study` | Exact folder name under [experiments](../experiments/) | No |
+| `llm_configurations` | Distinct IDs from [llm_configurations.json](../configs/llm_configurations.json) | No |
+| `repetitions` | Number of full rounds per configuration and prompt | No |
+| `seed` | Controls schedule shuffling. Provider sampling may vary. | No |
+| `workers` | Concurrent workers, 1–32 | Yes |
+| `max_requests_per_execution` | Positive integer cap on newly dispatched requests per invocation. Explicit `null` allows all remaining calls. | Yes |
+| `study_parameters` | Inputs validated by the selected study | No |
 
-For B1, [recovery instructions](12-pairwise-b1.md#recovery-after-a-pause-or-interruption) cover auditing, transient failures and ambiguous empty reservations. The helper uses the same plan and respects one cap across restarts. A request interrupted after dispatch may already have been billed. Only prepare a retry after checking provider records.
+The bundled studies use `study_parameters.system_prompts` and optionally `study_parameters.profiles` for an explicit subset. Leave profiles absent for the full cohort. B0 compares three fixed scales and two response formats. Extended B1 always scores 1–100. Pairwise B1 always selects A or B. Both B1 studies use all three placements. Each study owns these choices in code.
 
-## Earlier runs
+## Example with a 10-call cap
 
-Use the exact checkout, packages, model settings and commands that created an earlier run. The streamlined runner does not resume older manifests. Obtain the original commit from the run manifest when available. The [pre-cleanup version](https://github.com/naderzare/CVProfileLab/tree/76a0cb33a8e9af0005bf3c1b37df342fa16dbe90) includes the original scripts and data. Removing unrelated study inputs changes the dataset fingerprint and derived task IDs. Compare runs by applicant, case, prompt, configuration and round.
+1. Run `python scripts/run_experiment.py --plan configs/b0-qwen.json --execute`. With successful responses, 10 of the scheduled 1,800 requests are recorded. Exit code 3 signals a pause.
+2. Another `--execute` with that filename fails before any new request. Use `python scripts/run_experiment.py --plan configs/b0-qwen.json --resume` for up to 10 more.
+3. In the same file, change `workers` to 4 and `max_requests_per_execution` to `null`. After two successful batches, `--resume` can now send the remaining 1,780 requests. The manifest records each dispatch session, timestamp, worker count and cap.
+4. Run `python scripts/analyze_experiment.py --plan configs/b0-qwen.json` to rebuild the offline report. A small sample may lack complete comparisons.
+
+Only the two operational fields above may change between invocations. Resume checks source, deployment, SDK versions, schedule, logs and the frozen plan. A recorded failure remains a missing outcome. A completed run sends no further requests on resume. Exit 1 signals completion with provider errors, 2 indicates an argument, validation or file error, 3 means paused and 130 means interrupted. Review missing outcomes even on exit 0.
+
+For an interruption, see [recovery instructions](12-pairwise-b1.md#recovery-after-a-pause-or-interruption). The recovery helper shares one cap across its restarts. A request interrupted after dispatch might have incurred a charge.
+
+## Migration
+
+Use the checkout recorded in the original manifest for old runs. The [previous version](https://github.com/naderzare/CVProfileLab/tree/e3bd0dcf923cd548c4bd19096750fd0d788bd2f4) used a JSON run ID and different CLI flags. Its manifests cannot resume here. For a fresh run, copy a current sample to a new filename. Follow the [model migration notes](06-model-connections.md) to bring over nonsecret deployment settings.

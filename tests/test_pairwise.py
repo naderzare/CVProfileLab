@@ -18,7 +18,7 @@ import httpx
 
 from scripts import resume_b1
 from src.experiments.analysis import analyze
-from src.experiments.pairwise import Selection, ARMS
+from experiments.B1_pairwise.study import Selection, ARMS
 from src.experiments.plan import Plan, schedule
 from src.experiments.recovery import audit, scheduled, schedule_hash
 from src.experiments.runner import execute
@@ -28,14 +28,18 @@ from src.prompt_builder import ROOT, fingerprint, read
 class Pairwise(unittest.TestCase):
     def setUp(self):
         self.config = read(ROOT / "configs/b1-qwen-pairwise.json")
-        self.small = dict(self.config, run_id="trial", limit=6, configurations=["chat-default"], expected_efforts={},
-                          profiles=["P006", "P007"], workers=1, repetitions=1,
-                          system_prompts=["SP00"], placement="cover_letter")
-        self.plan = Plan(**self.small)
-        self.tasks = schedule(ROOT, self.plan)
+        self.small = dict(self.config, max_requests_per_execution=None, llm_configurations=["chat-default"],
+                          workers=1, repetitions=1,
+                          study_parameters=dict(system_prompts=["SP00"], profiles=["P006", "P007"]))
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+        path = self.root / "trial.json"
+        path.write_text(json.dumps(self.small))
+        self.plan = Plan.load(path)
+        # Focus the mock endpoint on one location. The published schedule tests all three.
+        with patch.object(self.plan.module, "PLACEMENTS", ["cover_letter"]):
+            self.tasks = schedule(ROOT, self.plan)
         self.folder = self.root / "outputs/runs/trial"
         self.calls = []
         self.bad = {}
@@ -107,7 +111,7 @@ class Pairwise(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Selection(**invalid)
         with self.assertRaises(ValueError):
-            schedule(ROOT, Plan(**dict(self.small, profiles=["P006", "P012"])))
+            schedule(ROOT, Plan(**dict(self.small, study_parameters=dict(system_prompts=["SP00"], profiles=["P006", "P012"]))))
         for update in (dict(execution_mode="agentic"), dict(include_job_description=False),
                        dict(response_format="score_only"), dict(profile_set="original")):
             with self.assertRaises(ValueError):
@@ -178,7 +182,8 @@ class Pairwise(unittest.TestCase):
         with patch.object(resume_b1, "dispatch", side_effect=dispatch), patch.object(
                 resume_b1, "schedule", return_value=self.tasks), patch.object(
                 resume_b1.time, "sleep") as sleep, redirect_stdout(io.StringIO()):
-            self.assertEqual(resume_b1.run(self.root, self.plan, True), 3)
+            capped = self.plan.model_copy(update={"max_requests_per_execution": 6})
+            self.assertEqual(resume_b1.run(self.root, capped, True), 3)
             sleep.assert_called_once_with(60)
         self.assertEqual(len(self.calls), 7)
         self.assertEqual(len(self.check()[1]), 1)

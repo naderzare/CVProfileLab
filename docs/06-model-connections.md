@@ -1,12 +1,35 @@
 # 06 · Model connections
 
-[Study guides](README.md) · [Model catalogue](../configs/models.json) · [Run settings](../configs/configurations.json) · [Connection checks](../scripts/test_connections.py)
+[Study guides](README.md) · [Connection checks](../scripts/test_connections.py)
+
+## Two catalogues
+
+- [llm_models.json](../configs/llm_models.json) contains the `models` list. Each model defines a provider, an API and the environment variable names for its URL, deployment and key.
+- [llm_configurations.json](../configs/llm_configurations.json) contains the `configurations` list. Each entry references a `model_id` and defines its output format, token budget, reasoning settings and optional prices.
+
+Select configuration IDs in a study plan, for example `"llm_configurations": ["qwen4-low", "qwen4-high"]`. Both IDs use the same `qwen-local` model. Each uses a different requested reasoning effort. Keep credentials and actual endpoint values in your private `.env`.
+
+**Migrating existing deployments.** The loader reads only the two linked JSON files. It ignores previous local override files. Keep the old files for older checkouts. Copy any required nonsecret definitions to the matching catalogue, updating existing entries by ID to avoid duplicates. The former Qwen alias that requested high effort is now `qwen4-high`. Review your historical settings before comparing results.
 
 ## Qwen plans
 
-If you have an existing private catalogue, keep it. On a new installation, copy [the example](../configs/examples/configurations.local.json) to `configs/configurations.local.json` and set `LOCAL_MODEL` and `LOCAL_BASE_URL` in your private `.env` using [.env.example](../.env.example). The example assumes a local Chat Completions server with structured output and effort support. Verify these settings and the token budget against your deployment. The example does not establish the exact settings of historical runs.
+Set `LOCAL_MODEL` and `LOCAL_BASE_URL` using [.env.example](../.env.example). The bundled Qwen configurations assume a local Chat Completions server with structured output and reasoning effort support. Verify the selected model and token budget against your deployment.
 
-Run `python scripts/test_connections.py --check` offline. Only after verifying the endpoint, use `python scripts/test_connections.py --config qwen4-medium` for one potentially billable synthetic probe. Repeat for `qwen4-low` when needed. Check server logs for effective effort. A successful JSON response alone cannot confirm it.
+Run `python scripts/test_connections.py --check` offline. After verifying the endpoint, use `python scripts/test_connections.py --config qwen4-high` for one potentially billable synthetic probe. Repeat for `qwen4-low` when needed. Check server logs for effective effort. A successful JSON response alone cannot confirm it.
+
+## Optional cost estimates
+
+For each configuration with known pricing, add `prices_per_million_usd` alongside `model_id`. The following illustrative numbers are in USD per million tokens.
+
+```json
+{
+  "id": "example-priced",
+  "model_id": "azure-responses",
+  "prices_per_million_usd": {"input": 1, "output": 3, "cached": 0.25, "cache_write": 1.5}
+}
+```
+
+Supply nonnegative input and output rates. Cached reads and cache writes are optional. The runner leaves cost unknown if the required usage or rates are missing. These local estimates do not enforce a spending cap.
 
 ## Why use a thin client
 
@@ -16,7 +39,7 @@ The base URL, credentials and deployment can change without editing study files.
 
 ## Connect one model
 
-Use Python 3.10 or newer for this optional component. The offline dataset builder still works with Python 3.9. From the repository root, run the following in an activated virtual environment.
+Use Python 3.10 or newer. From the repository root, run the following in an activated virtual environment.
 
 ```sh
 python -m pip install -r requirements-llm.txt
@@ -30,7 +53,7 @@ The offline check validates catalogue structure and references and lists the IDs
 | `responses-default`, `responses-low`, `responses-high` | `AZURE_OPENAI_BASE_URL` = `https://RESOURCE.openai.azure.com/openai/v1/` | `AZURE_OPENAI_API_KEY`, `AZURE_RESPONSES_DEPLOYMENT` |
 | `chat-default` | Same Azure OpenAI v1 base | `AZURE_OPENAI_API_KEY`, `AZURE_CHAT_DEPLOYMENT` |
 | `claude-default` | `CLAUDE_BASE_URL` = `https://RESOURCE.services.ai.azure.com/anthropic` | `CLAUDE_API_KEY`, `CLAUDE_DEPLOYMENT` |
-| `local-default` | `LOCAL_BASE_URL` = `http://127.0.0.1:8033/v1` | `LOCAL_MODEL` |
+| `local-default`, `qwen4-low`, `qwen4-high` | `LOCAL_BASE_URL` = `http://127.0.0.1:8033/v1` | `LOCAL_MODEL` |
 
 Use a deployment name on Azure. The SDK appends the operation path. Do not include query strings, credentials or an operation path in the URL. Remote endpoints require HTTPS and API key authentication. Entra-only deployments are outside this version. The local example accepts keyless Chat Completions on loopback and uses `max_tokens`.
 
@@ -89,7 +112,7 @@ Calling this example sends one live request. Keep identifiers and analysis field
 
 ## Provider summaries
 
-To compare two effort settings, add entries like these to the `configurations` list of `configs/configurations.local.json`. Use an existing model ID from your catalogue. For a score-only study use `"response_formats": ["score_only"]`. The SDK handles summaries separately from the scoring prompt, without an extra request.
+To compare two effort settings, add entries like these to the `configurations` list of `configs/llm_configurations.json`. Use an existing model ID from your catalogue. The SDK handles summaries separately from the scoring prompt, without an extra request.
 
 ```json
 {
@@ -110,7 +133,7 @@ For Chat Completions, the extractor looks for `message.reasoning_summary`, `mess
 
 ### Interpret the logs
 
-Each call JSON and `attempts.csv` record the following fields. The experiment also joins these fields to `results.csv` and `results.jsonl` by `request_id`. For a multi-step outcome, use the attempts table to see earlier tool calls or interview turns.
+Each call JSON and `attempts.csv` record the following fields. The experiment also joins these fields to `results.csv` and `results.jsonl` by `request_id`.
 
 | Field | Meaning |
 | --- | --- |
@@ -127,7 +150,7 @@ Check `summary.json` for attempt counts with summaries requested, sent and recei
 
 ## Audit an attempt
 
-Each attempt writes a separate JSON file in the ignored `outputs/llm/` directory. The CLI prints the filename. Preflight configuration failures make no request. Test logs use a purpose tag so they can be excluded from study results.
+Each connection probe writes a separate JSON file in the ignored `outputs/llm/` directory. The CLI prints the filename. Preflight configuration failures make no request. Test logs use a purpose tag so they can be excluded from study results.
 
 | Fields | How to use them |
 | --- | --- |

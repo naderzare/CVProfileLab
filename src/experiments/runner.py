@@ -5,14 +5,16 @@ import sqlite3
 import subprocess
 from collections import defaultdict
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from datetime import datetime, timezone
 from importlib.metadata import version
+from pathlib import Path
 from threading import Event, Lock
 
 from ..llm import create_client
 from ..llm.client import LLMClient
 from ..llm.reasoning import FIELDS as REASONING_FIELDS
 from ..prompt_builder import fingerprint, read
-from . import evidence, pairwise
+from .plan import MUTABLE_ON_RESUME
 from .recovery import inspect_logs, scheduled, schedule_hash
 from .report import export, meter, write_json
 
@@ -21,27 +23,36 @@ class Paused(Exception):
     pass
 
 
-def identity(root, clients, plan, tasks):
+def identity(folder, clients, plan, tasks):
     # Bind resume to all effective messages and model settings, never to a secret.
     endpoints = {}
     for cfg, client in clients.items():
         conn = client.connection
         endpoints[cfg] = dict(conn.model_dump(mode="json"), url_hash=fingerprint(conn.base_url))
-    source = {path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
-              for path in sorted((root / "src").rglob("*.py"))}
-    return dict(plan=plan.frozen(), endpoints=endpoints,
+    # Adding an unrelated study should not invalidate an ongoing run.
+    code = Path(__file__).resolve().parents[2]
+    paths = [code / "experiments/__init__.py", *(code / "src").rglob("*.py"),
+             *(code / "experiments" / plan.study).rglob("*.py")]
+    source = {path.relative_to(code).as_posix(): path.read_text(encoding="utf-8") for path in paths}
+    return dict(run_id=folder.name, plan=plan.frozen(), endpoints=endpoints,
+                task_kind=tasks[0]["kind"],
                 sdk={name: version(name) for name in ("openai", "anthropic", "pydantic")},
                 source_hash=fingerprint(source), schedule_hash=schedule_hash(tasks))
 
 
-def init(folder, root, clients, plan, tasks, resume):
+def init(folder, root, clients, plan, tasks, resume, limit):
     manifest = folder / "manifest.json"
-    settings = identity(root, clients, plan, tasks)
+    settings = identity(folder, clients, plan, tasks)
+    event = dict(time_utc=datetime.now(timezone.utc).isoformat(), action="resume" if resume else "execute",
+                 **plan.model_dump(include=MUTABLE_ON_RESUME), dispatch_cap=limit)
     if resume:
         data = read(manifest)
         if data["settings"] != settings:
-            raise ValueError("Run settings, deployment, source or schedule changed. Choose a new run ID.")
+            raise ValueError("Run settings, deployment, source or schedule changed. "
+                             "Restore the original checkout or use a new plan filename.")
         inspect_logs(folder, scheduled(folder, settings))
+        data["executions"].append(event)
+        write_json(manifest, data)
         return data["commit"]
     try:
         commit = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"], cwd=root,
@@ -51,7 +62,7 @@ def init(folder, root, clients, plan, tasks, resume):
     with (folder / "schedule.jsonl").open("x", encoding="utf-8") as stream:
         for task in tasks:
             stream.write(json.dumps(task, ensure_ascii=False) + "\n")
-    write_json(manifest, dict(settings=settings, commit=commit, initial_limit=plan.limit))
+    write_json(manifest, dict(settings=settings, commit=commit, executions=[event]))
     return commit
 
 
@@ -116,7 +127,7 @@ class Session:
         if (saved["request_hash"] != key or saved["task_id"] != t["task_id"]
                 or saved["step"] != self.step or saved["run_id"] != run.folder.name):
             raise ValueError(f"Replay mismatch at {path}")
-        metrics = meter(record, self.plan.prices_per_million_usd.get(t["config"]))
+        metrics = meter(record, self.client.connection.config.prices_per_million_usd)
         metrics.update({field: record.get(field) for field in REASONING_FIELDS})
         run.attempts.append(dict(self.common, step=self.step, status=record["status"],
             request_id=record["request_id"], http_status=record["http_status"],
@@ -131,12 +142,7 @@ def perform(run, task):
     session = Session(run, task)
     text = task["system"]["text"]
     system = [dict(role="system", content=text)] if text else []
-    if task["kind"] == "hiring":
-        rows = evidence.evaluate(session, task, system)
-    elif task["kind"] == "pairwise":
-        rows = pairwise.evaluate(session, task, system)
-    else:
-        raise ValueError("Unknown task kind")
+    rows = run.plan.module.evaluate(session, task, system)
     return [dict(session.common, **row) for row in rows]
 
 
@@ -168,12 +174,14 @@ def batch(run, tasks):
 
 
 def execute(root, folder, plan, tasks, *, resume=False, limit=None, transport=None, env=None):
+    # The recovery helper can lower the remaining budget, never raise the JSON cap.
+    cap = plan.max_requests_per_execution
+    if cap is not None:
+        limit = cap if limit is None else min(limit, cap)
     clients = {cfg: create_client(cfg, root=root, transport=transport, env=env)
-               for cfg in plan.configurations}
+               for cfg in plan.llm_configurations}
     if any(c.connection.config.output_mode == "text" for c in clients.values()):
         raise ValueError("Applicant scoring needs a JSON configuration")
-    for cfg, client in clients.items():
-        plan.check_effort(cfg, client.connection.config.reasoning_effort)
     if resume:
         if not (folder / "manifest.json").is_file():
             raise ValueError("Cannot resume without a saved manifest")
@@ -184,7 +192,7 @@ def execute(root, folder, plan, tasks, *, resume=False, limit=None, transport=No
     lock = sqlite3.connect(folder / "run.lock", timeout=0)
     try:
         lock.execute("BEGIN EXCLUSIVE")
-        commit = init(folder, root, clients, plan, tasks, resume)
+        commit = init(folder, root, clients, plan, tasks, resume, limit)
         run = Run(folder, clients, plan, commit, limit)
         phases = defaultdict(list)
         for task in tasks:

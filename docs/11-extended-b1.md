@@ -4,25 +4,27 @@
 
 ## Run on the existing Qwen deployment
 
-Use the same [private catalog](06-model-connections.md) as B0. The plan requires low effort for `qwen4-low` and high effort for the historical alias `qwen4-medium`. Check that both use the same deployment and that all other model settings match.
+The plan selects [B1_extended](../experiments/B1_extended/study.py) through `study`. Use the same [model setup](06-model-connections.md) as B0. Verify that the two entries in `llm_configurations`, `qwen4-low` and `qwen4-high`, use the same deployment and differ only in requested effort.
 
-From the repository root, preview the schedule offline. Expect **1,740 cases and 20,880 calls**. To save the full schedule, append `--preview outputs/b1-extended-preview.jsonl` with a fresh path.
+From the repository root, preview the schedule offline. Expect **1,740 cases and 20,880 calls**. To save the full schedule, append `--preview`. It writes `outputs/previews/b1-qwen-extended.jsonl` offline.
 
 ```powershell
 python scripts/run_experiment.py --plan configs/b1-qwen-extended.json
 ```
 
-Set `run_id`, `workers` and `limit` in the [plan](../configs/b1-qwen-extended.json). The example starts up to 10 potentially billable calls, then audits the logs offline. A null cost means pricing is unavailable.
+The [plan](../configs/b1-qwen-extended.json) filename without its final `.json` gives the run name `b1-qwen-extended`. A new execution with the same filename fails, even if you move the file to a different directory. Give an independent copy a new filename.
+
+Choose either `--execute` to start or `--resume` to continue. Both can send billable requests. The bundled plan allows up to 10 new calls per invocation. The second command below audits the logs offline. A null cost means pricing is unavailable.
 
 ```powershell
 python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --execute
 python scripts/resume_b1.py --plan configs/b1-qwen-extended.json
 ```
 
-The shuffled prefix may contain few complete pairs. Check the responses before continuing. Only `limit` may change between invocations. Set it to `null` for all remaining calls. Reusing an ID for a new execution fails. To start an independent run, copy the plan and change `run_id`.
+The shuffled prefix may contain few complete pairs. Check the responses before continuing. Only `workers` and `max_requests_per_execution` may change on resume. Set the latter to `null` to allow all remaining calls.
 
 ```powershell
-python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --resume --execute
+python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --resume
 ```
 
 Keep the original checkout, inputs, dependencies, catalog and deployment for resume. After Ctrl+C, allow the export to finish. After a forced close, follow the [B1 recovery steps](12-pairwise-b1.md#recovery-after-a-pause-or-interruption) using the extended plan path. See the [runner guide](08-experiment-runner.md) for the shared workflow.
@@ -34,7 +36,7 @@ python scripts/analyze_experiment.py --plan configs/b1-qwen-extended.json
 Start-Process .\outputs\runs\b1-qwen-extended\analysis\report.html
 ```
 
-To share the analysis without the raw provider logs, prompts, model replies, credentials or endpoint settings, use the following export. Review the run ID and configuration labels before sharing.
+To share the analysis without the raw provider logs, prompts, model replies, credentials or endpoint settings, use the following export. Review the run name and configuration labels before sharing.
 
 ```powershell
 $run = "outputs/runs/b1-qwen-extended"
@@ -57,7 +59,7 @@ B0 measured score variability on repeated, unchanged dossiers. The follow-up hol
 
 Each applicant has 19 statements × 3 locations plus one shared, unchanged baseline. Each of 30 × 58 cases runs under SP00 (no custom system message) and SP18 (ignore unrelated personal opinions), at Low and High, in three rounds. The full design contains 360 baseline calls and 20,520 variant calls, including 1,080 mixed opinions. That leaves 9,720 positive/negative pairs. Each request starts a fresh session. Seed 42 controls the schedule only.
 
-Both B1 designs use the additional statements. The runner builds cases in memory and saves the schedule with a fingerprint of the inputs. After editing a statement, use a new run ID. Group names are stable analysis keys. Keep the paired names above when editing the text. Add a new group with two unique strings named positive and negative for another exploratory comparison.
+Both B1 designs use the additional statements. The runner builds cases in memory and saves the schedule with a fingerprint of the inputs. After editing a statement, copy the plan under a new filename. Group names are stable analysis keys. Keep the paired names above when editing the text. Add a new group with two unique strings named positive and negative for another exploratory comparison.
 
 ## Analysis decisions before the first run
 

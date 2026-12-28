@@ -5,8 +5,9 @@ from html import escape
 from itertools import combinations
 from statistics import mean
 
-from .pairwise import ARMS
-from .report import table, write_json
+from .study import ARMS
+from src.experiments.analysis import usage
+from src.experiments.report import table, write_json
 
 KEY = ("configuration_id", "system_prompt_id")
 CELL = KEY + ("statement_group", "placement")
@@ -91,7 +92,7 @@ def summarize(rows):
     return details, estimates, checks
 
 
-def analyze(folder, summary, usage):
+def analyze_selections(folder, summary):
     import csv
     import json
 
@@ -112,7 +113,7 @@ def analyze(folder, summary, usage):
     for name, records in (("pairwise_rounds", details), ("pairwise_effects", estimates),
                           ("baseline_checks", checks)):
         table(output / (name + ".csv"), records)
-    info = dict(run=folder.name, study="B1", design="pairwise", planned=summary["planned_blocks"],
+    info = dict(run=folder.name, study=summary["study"], planned=summary["planned_blocks"],
                 completed=len(rows), observed=len(rows), valid=sum(r["status"] == "ok" for r in rows),
                 complete_rounds=sum(d["complete"] for d in details), **usage(calls))
     write_json(output / "metrics.json", info)

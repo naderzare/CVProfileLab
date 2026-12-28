@@ -1,13 +1,12 @@
-# Contributing
+# Add a study
 
-Read the [method for the study](README.md) before editing any design, text or control. Keep the original plan and private results for every completed study. Give a changed design a separate plan and run ID. Keep credentials, deployment overrides and model outputs out of Git.
+Read [the active methods](docs/README.md) and [deferred research](docs/future-experiments.md) before choosing a design. Keep credentials and private outputs outside Git.
 
-Before a change, preview the affected plans. After editing, compare the message text, display order, applicant mapping, prompt conditions, repetition counts and score or selection format. Run the offline tests.
+1. Create `experiments/<name>/study.py` in a trusted checkout. Choose a short name with letters, numbers, underscores or hyphens. Copy [B0](experiments/B0/study.py) for scoring or [B1_pairwise](experiments/B1_pairwise/study.py) for selection. The folder name is the exact JSON `study` value. The runner discovers folders directly.
+2. Import the common [Parameters](experiments/__init__.py) or subclass it for study-specific fields. Keep fixed choices in code. Keep common execution settings out of study parameters.
+3. Expose `build(root, params)` to yield cases of one kind. Each case has a stable case ID, metadata and user message. Keep internal IDs and research labels out of model-visible text. Reuse `score_cases` for individual scores.
+4. Expose `evaluate(session, task, system)` for a single direct request through `session.call`. Return a list of result rows that include request ID and status. Shared code handles dispatch, logging, cap enforcement and recovery.
+5. Expose `analyze(folder, summary, params)` for offline analysis. Reuse `analyze_scores` or add an analysis module in the study folder. Return counts for planned, completed, observed and valid cases. The optional `export_tables(folder, rows, plan)` hook can save additional tables and return per-condition contrasts as in [extended B1](experiments/B1_extended/analysis.py).
+6. Add a named JSON plan, method guide and offline tests. Verify discovery with `python scripts/run_experiment.py --help`. Compare request counts, order, prompts, scoring or selection, controls, missing responses and interruption recovery. Run `python -m unittest discover -s tests -v`.
 
-```sh
-python -m unittest discover -s tests -v
-```
-
-Do not include internal IDs, seniority labels or intervention metadata in model messages. Preserve invalid responses as missing outcomes. Check both presentation orders when analyzing pairs.
-
-Keep unimplemented ideas in [deferred experiments](docs/future-experiments.md). For the next reorganization, group each study's plan, method, analysis and tests together. Keep request dispatch, run reservation and resume checks shared. Current paths remain in place for the three active studies.
+The [discovery test](tests/test_discovery.py) exercises an extra study end to end in an isolated checkout. Adding an unrelated study does not alter the source fingerprint for an existing study. Changes to shared Python code or the selected study require a fresh run. Update the [agent instructions](AGENTS.md) when the workflow changes.

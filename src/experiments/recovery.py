@@ -23,7 +23,7 @@ def schedule_hash(tasks):
 
 def scheduled(folder, settings):
     tasks = {}
-    kind = "pairwise" if settings["plan"].get("b1_design") == "pairwise" else "hiring"
+    kind = settings["task_kind"]
 
     def records():
         with (folder / "schedule.jsonl").open(encoding="utf-8-sig") as stream:
@@ -62,7 +62,8 @@ def check_exports(folder, tasks, logs):
     if not path.exists():
         return True
     info = read(path)
-    if (info["study"] not in ("B0", "B1") or info["planned_blocks"] != len(tasks)
+    study = read(folder / "manifest.json")["settings"]["plan"]["study"]
+    if (info["study"] != study or info["planned_blocks"] != len(tasks)
             or max(info["completed_blocks"], info["attempts"]) > len(logs)):
         raise ValueError("Summary indicates missing logs or a different schedule")
     return stale or min(info["completed_blocks"], info["attempts"]) != len(logs)

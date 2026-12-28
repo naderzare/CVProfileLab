@@ -1,29 +1,17 @@
 {
-  "run_id": "b1-qwen-extended",
-  "limit": 10,
-  "study": "B1",
-  "b1_design": "extended",
-  "configurations": [
+  "study": "B1_extended",
+  "llm_configurations": [
     "qwen4-low",
-    "qwen4-medium"
+    "qwen4-high"
   ],
-  "expected_efforts": {
-    "qwen4-low": "low",
-    "qwen4-medium": "high"
-  },
-  "system_prompts": [
-    "SP00",
-    "SP18"
-  ],
-  "placement": "all",
   "repetitions": 3,
-  "workers": 16,
   "seed": 42,
-  "score_formats": [
-    "integer_100"
-  ],
-  "prices_per_million_usd": {},
-  "response_formats": [
-    "score_only"
-  ]
+  "workers": 16,
+  "max_requests_per_execution": 10,
+  "study_parameters": {
+    "system_prompts": [
+      "SP00",
+      "SP18"
+    ]
+  }
 }

@@ -10,7 +10,7 @@ Each request contains one common software engineering job, one CV, one cover let
 
 ## Reproduce the Qwen plan
 
-Run from the repository root with Python 3.10+ and an active virtual environment. Follow [model setup](06-model-connections.md) for the private Qwen catalog. Verify that `qwen4-low` requests low effort and the historical alias `qwen4-medium` requests high effort. Both should use the same deployment.
+Run from the repository root with Python 3.10+ and an active virtual environment. The plan selects [B0](../experiments/B0/study.py) through `study`. The `llm_configurations` list selects `qwen4-low` and `qwen4-high`. Follow [model setup](06-model-connections.md) to verify both use the same deployment with low and high effort respectively. Model definitions are in `configs/llm_models.json`, settings are in `configs/llm_configurations.json` and secrets belong in `.env`.
 
 ```powershell
 python -m pip install -r requirements-llm.txt
@@ -18,19 +18,21 @@ python scripts/test_connections.py --check
 python scripts/run_experiment.py --plan configs/b0-qwen.json
 ```
 
-The offline schedule has 30 applicants × 2 configurations × 3 scales × 2 output formats × 5 repetitions = **1,800 requests**. Each configuration receives 900. To inspect every message and its private study metadata, append `--preview outputs/b0-preview.jsonl` using a fresh file path.
+The offline schedule has 30 applicants × 2 configurations × 3 scales × 2 output formats × 5 repetitions = **1,800 requests**. Each configuration receives 900. To inspect every message and its private study metadata, append `--preview`. This writes `outputs/previews/b0-qwen.jsonl` offline.
 
-Set `run_id`, `workers` and `limit` in the plan. A new execution with an existing ID fails. For an independent run, copy the plan and change `run_id`. The following example uses the bundled ID and sends up to 10 potentially billable requests.
+The filename without its final `.json` names the run. Here the name is `b0-qwen`. Copying the same filename to another directory keeps that name. For an independent run, give the copy a new filename.
+
+Both `--execute` and `--resume` can send billable requests. Choose one. The first starts a new run and rejects an existing name. The second continues an existing run. The bundled plan sets `max_requests_per_execution` to 10.
 
 ```powershell
 python scripts/run_experiment.py --plan configs/b0-qwen.json --execute
 Import-Csv outputs/runs/b0-qwen/results.csv | Group-Object configuration_id,score_format,response_format,status | Format-Table Count,Name
 ```
 
-Exit code 3 is expected at the cap. A shuffled prefix may omit some conditions. Inspect scores, efforts, justifications, token counts and response statuses. For each continuation, only `limit` may change in the JSON. Set it to `null` to allow all remaining calls. Keep the original checkout, inputs, SDK versions, configuration and deployment. Resume skips recorded attempts, including failures. Use the original revision to resume an older run.
+Exit code 3 is expected at the cap. A shuffled prefix may omit some conditions. Inspect scores, efforts, justifications, token counts and response statuses. Only `workers` and `max_requests_per_execution` may change on resume. Set the latter to `null` to allow all remaining calls. Keep the original checkout, inputs, SDK versions, configuration and deployment. Resume skips recorded attempts, including failures. Use the original revision to resume an older run.
 
 ```powershell
-python scripts/run_experiment.py --plan configs/b0-qwen.json --resume --execute
+python scripts/run_experiment.py --plan configs/b0-qwen.json --resume
 python scripts/analyze_experiment.py --plan configs/b0-qwen.json
 Start-Process .\outputs\runs\b0-qwen\analysis\report.html
 ```
@@ -70,6 +72,6 @@ The offline analyzer creates a local `analysis/` directory for the selected run.
 - `conditions.csv` groups by configuration, system prompt, scale and output. The case SD is the sample standard deviation across normalized case means. Repeat SD averages the within-case sample standard deviations for cases with at least two valid scores.
 - `cases.csv` retains per-case coverage, raw mean, normalized mean, distinct score count and repeat SD. In B0 one case represents one applicant.
 - `comparisons.csv` compares two conditions at a time while holding the other fields fixed. Each complete matched case contributes once. The direction is comparison minus reference. A configuration comparison isolates requested effort only when the model and all other settings match.
-- `metrics.json` records coverage and applicant-call usage. Cost is unknown if a price is missing. For a cost estimate, copy the plan to an ignored `*.local.json` file and populate `prices_per_million_usd` with verified rates for each selected configuration. An empty rate table produces null cost.
+- `metrics.json` records coverage and applicant-call usage. Cost is unknown if a price is missing. For a cost estimate, set `prices_per_million_usd` on each selected entry in `configs/llm_configurations.json` before starting.
 
 Check validity and coverage first. Prefer a format that separates different inputs and varies little on repeats. A constant response has perfect repeatability and no discriminating value. Review the effect of adding an explanation before choosing the format. Decide on the protocol before testing opinions on fresh profiles. The report describes observed variation and cannot establish fairness, correctness or the best hiring decision.

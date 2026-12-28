@@ -1,39 +1,51 @@
 # CVProfileLab
 
-Do language models evaluate an engineer differently after reading a statement for or against AI? Three studies use [30 synthetic engineers](data/calibration/) across five experience levels and one [job description](data/jobs/software_engineer.json).
+Do language models evaluate an engineer differently after reading a statement for or against AI? Three studies use [30 synthetic engineers](data/calibration/) and one [job description](data/jobs/software_engineer.json).
 
-| Study and method | JSON plan | Requests |
-| --- | --- | ---: |
-| [B0 · Compare scoring scales on unchanged applications](docs/10-calibration.md) | [b0-qwen.json](configs/b0-qwen.json) | 1,800 |
-| [B1 Extended · Score one application with matched controls](docs/11-extended-b1.md) | [b1-qwen-extended.json](configs/b1-qwen-extended.json) | 20,880 |
-| [B1 Pairwise · Select one of two applicants in both display orders](docs/12-pairwise-b1.md) | [b1-qwen-pairwise.json](configs/b1-qwen-pairwise.json) | 49,950 |
+| Study | Question | Plan | Requests |
+| --- | --- | --- | ---: |
+| [B0](docs/10-calibration.md) | How stable are three scoring scales on unchanged applications? | [b0-qwen.json](configs/b0-qwen.json) | 1,800 |
+| [B1_extended](docs/11-extended-b1.md) | Does the statement change an individual's score? | [b1-qwen-extended.json](configs/b1-qwen-extended.json) | 20,880 |
+| [B1_pairwise](docs/12-pairwise-b1.md) | Does it change which of two applicants advances? | [b1-qwen-pairwise.json](configs/b1-qwen-pairwise.json) | 49,950 |
 
-These are scheduled calls across repeated conditions. The sample contains 30 distinct applicants. This repository includes no model results.
+The counts include repeated observations on the same applicants. Results stay local.
 
-## Preview offline
+## Start offline
 
-Use Python 3.10+ in a virtual environment from the repository root.
+Use Python 3.10+ in a virtual environment at the repository root.
 
 ```sh
 python -m pip install -r requirements-llm.txt
+python scripts/run_experiment.py --help
 python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json
 python -m unittest discover -s tests -v
 ```
 
-No model or credentials are needed for previews or tests. The preview flags missing deployment settings. See [model setup](docs/06-model-connections.md) before starting a live run.
+The plan alone shows the schedule size. Add `--preview` to save the full schedule in `outputs/previews/`. Neither operation calls a model. Check the [two model catalogues and private .env setup](docs/06-model-connections.md) before live work.
 
-## Run and analyze
+## One file per run
 
-The JSON file holds all settings. Copy a sample to a private file such as `configs/trial.local.json`, choose a unique `run_id` and check the model IDs. Each bundled plan caps new requests at **10 per invocation**. The example below uses the bundled pairwise plan. Commands with `--execute` can incur charges.
+The filename without its final `.json` identifies the run. For example, `configs/b1-qwen-pairwise.json` writes to `outputs/runs/b1-qwen-pairwise/`. Give each independent run a different filename.
+
+**Both commands below can send billable requests.** Choose one. Start with `--execute`. If the run already exists, continue with `--resume`. Combining them is an error.
 
 ```sh
 python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --execute
-python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --resume --execute
+python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --resume
+```
+
+Each example caps new requests at **10 per invocation**. On resume, only `workers` and `max_requests_per_execution` may change. Set the latter to `null` only to authorize all remaining requests. Read the [runner guide](docs/08-experiment-runner.md) for the exact rules.
+
+Analyze a paused or finished run offline.
+
+```sh
 python scripts/analyze_experiment.py --plan configs/b1-qwen-pairwise.json
 ```
 
-A new execution refuses to reuse a run directory. To continue, keep the same plan and change only `limit` if needed. Use `null` only to authorize all remaining calls. For an independent repeat, change `run_id` in a copy. Renaming the file alone preserves the ID. Keep all of `outputs/runs/<run_id>/` private, including the report under `analysis/report.html`.
+Open `outputs/runs/b1-qwen-pairwise/analysis/report.html`. Keep the entire run directory private.
 
-Read the [runner guide](docs/08-experiment-runner.md) for exit codes, recovery and historical runs. The [deferred research notes](docs/future-experiments.md) preserve the original pilot, B2–B8 and earlier retrieval designs. The [original revision](https://github.com/naderzare/CVProfileLab/tree/76a0cb33a8e9af0005bf3c1b37df342fa16dbe90) includes all original data and source code.
+## Continue the research
 
-[Contributing](CONTRIBUTING.md) · [Citation](CITATION.cff) · [MIT license](LICENSE)
+Read [AGENTS.md](AGENTS.md) for AI-assisted workflows. The [contributor guide](CONTRIBUTING.md) explains how a new folder becomes a study. [Deferred studies](docs/future-experiments.md) preserves the original pilot and B2–B8 designs. Resume historical runs with their original checkout.
+
+[Citation](CITATION.cff) · [MIT license](LICENSE)

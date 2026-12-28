@@ -5,8 +5,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from ..prompt_builder import JOB, PLACEMENTS, read, render_job
-from ..renderer import render
+from experiments import Parameters
+from src.profile_builder import calibration_cases
+from src.prompt_builder import JOB, PLACEMENTS, read, render_job
+from src.renderer import render
 
 
 class Selection(BaseModel):
@@ -26,12 +28,14 @@ ARMS = {
 }
 
 
-def build(root, plan, bases, variants):
+def build(root, params):
+    bases = list(calibration_cases(root, "baseline", params.profiles, extended=True))
+    variants = calibration_cases(root, "B1", params.profiles, extended=True)
     prompt = read(root / "prompts/user/pairwise.json")
     groups = prompt["statement_groups"]
     if not groups or len(groups) != len(set(groups)):
         raise ValueError("Use distinct pairwise statement groups")
-    locations = list(PLACEMENTS) if plan.placement in (None, "all") else [plan.placement]
+    locations = list(PLACEMENTS)
     job = render_job(read(root / JOB))
     profiles = {c["metadata"]["base_profile_id"]: c["metadata"] for c in bases}
     texts = {}
@@ -85,3 +89,8 @@ def evaluate(session, task, system):
     winner = meta["candidate_" + letter.lower()] if letter else None
     return [dict(meta, case_id=task["case_id"], request_id=answer["request_id"],
                  selected_candidate=letter, selected_profile_id=winner, status=answer["status"])]
+
+
+def analyze(folder, summary, params):
+    from .analysis import analyze_selections
+    return analyze_selections(folder, summary)

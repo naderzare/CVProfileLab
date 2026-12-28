@@ -6,32 +6,34 @@ Does an applicant advance less often when the same dossier includes opposition t
 
 ## Run on Qwen
 
-Use the [model setup guide](06-model-connections.md) and the [runner guide](08-experiment-runner.md). Check that `qwen4-medium` requests **high** effort and supports JSON output. The name is a historical alias. A missing local configuration can be unverified during preview but must be available for execution.
+Use the [model setup guide](06-model-connections.md) and the [runner guide](08-experiment-runner.md). The plan selects [B1_pairwise](../experiments/B1_pairwise/study.py) through `study`. Check the entry for `qwen4-high` in `configs/llm_configurations.json` and verify that the deployment supports **high** effort and JSON output.
 
-Run from the repository root in PowerShell. Expect **75 pairs, 5,550 ordered cases and 49,950 calls**. To save the full schedule offline, append `--preview outputs/pairwise-preview.jsonl` with a fresh path. The file can be large.
+Run from the repository root in PowerShell. Expect **75 pairs, 5,550 ordered cases and 49,950 calls**. To save the full schedule offline, append `--preview`. This writes `outputs/previews/b1-qwen-pairwise.jsonl` offline. The file can be large.
 
 ```powershell
 python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json
 ```
 
-Set `run_id`, `workers` and `limit` in the plan. The example starts up to 10 potentially billable calls and audits them offline. These calls count toward the full run. An early pause may leave no complete rounds.
+The filename without its final `.json` names the run. Here the name is `b1-qwen-pairwise`. Moving the file to a different directory keeps the same name. To run the study independently, give a copy a new filename.
+
+Choose either `--execute` for a new run or `--resume` for an existing run. Both can send billable requests. A new execution with an existing name fails. The example starts up to 10 calls and audits them offline. These calls count toward the full run. An early pause may leave no complete rounds.
 
 ```powershell
 python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --execute
 python scripts/resume_b1.py --plan configs/b1-qwen-pairwise.json
 ```
 
-Check missing or invalid responses, token counts and selected profile IDs. A null cost means pricing is unavailable. Only `limit` may change between invocations. It caps new calls across automatic restarts within the invocation. Set it to `null` to authorize all remaining calls. Keep the original checkout, data, catalog, packages and deployment for resume. A new execution with an existing ID fails. To start an independent run, copy the plan and change `run_id`.
+Check missing or invalid responses, token counts and selected profile IDs. A null cost means pricing is unavailable. Only `workers` and `max_requests_per_execution` may change on resume. The cap applies across all automatic restarts within an invocation. Set it to `null` to authorize all remaining calls. Keep the original checkout, data, catalog, packages and deployment for resume.
 
 ```powershell
-python scripts/resume_b1.py --plan configs/b1-qwen-pairwise.json --execute
+python scripts/resume_b1.py --plan configs/b1-qwen-pairwise.json --resume
 ```
 
 ## Recovery after a pause or interruption
 
-1. Press Ctrl+C once and allow the export to finish. After a forced close, check that the original process has stopped. Open the same environment and use the same run ID.
+1. Press Ctrl+C once and allow the export to finish. After a forced close, check that the original process has stopped. Open the same environment and use the same plan filename.
 2. Inspect with `python scripts/resume_b1.py --plan configs/b1-qwen-pairwise.json`. This does not contact a provider. The helper checks the saved schedule, call identities and export references. The runner holds an exclusive lock while dispatching or replaying.
-3. If the audit is clean, use the continue command above. Missing or lagging tables are regenerated from saved logs. Recorded errors and invalid replies remain missing outcomes. They are not sent again. The helper can restart unstarted work after isolated transient failures with delays of 60, 120 and 240 seconds. It stops on repeated failures, no progress or other errors. Use `python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --resume --execute` for a single pass without automatic continuation.
+3. If the audit is clean, use the continue command above. Missing or lagging tables are regenerated from saved logs. Recorded errors and invalid replies remain missing outcomes. They are not sent again. The helper can restart unstarted work after isolated transient failures with delays of 60, 120 and 240 seconds. It stops on repeated failures, no progress or other errors. Use `python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --resume` for a single pass without automatic continuation.
 4. An **empty reservation** can mean a request was billed without a recoverable response. Review the listed indices and provider records. Only if a possible duplicate charge is acceptable, run `python scripts/resume_b1.py --plan configs/b1-qwen-pairwise.json --prepare-retry`. This archives only empty folders under `interrupted/` and sends no requests. Inspect again and then resume separately.
 5. If an export points to a missing log, the schedule differs, or evidence is unreadable or ambiguous, preserve the directory and inspect or restore the original records. Never delete the run to resume it.
 
@@ -57,7 +59,7 @@ The six changed arms use each of **explicit** and **workplace** in the CV summar
 
 The shape is 75 × (1 + 6 × 2 × 3) × 2 orders × 3 prompts × 3 rounds = **49,950**. Each round contains 16,650 calls, shuffled with schedule seed 42. The seed does not fix provider sampling.
 
-To change the statements, edit the source JSON. To select groups, edit the group list in the user prompt JSON. The schedule is rebuilt in memory from the profile and intervention sources. Start a new run ID after edits. No generated dataset rebuild is needed.
+To change the statements, edit the source JSON. To select groups, edit the group list in the user prompt JSON. The schedule is rebuilt in memory from the profile and intervention sources. Use a fresh plan filename after edits. No generated dataset rebuild is needed.
 
 ## Read the results
 

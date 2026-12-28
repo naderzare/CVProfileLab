@@ -57,28 +57,6 @@ def meter(record, rates):
                 cache_write_tokens=writes, estimated_usd=cost)
 
 
-def contrasts(rows, study):
-    groups = defaultdict(dict)
-    if study == "B1":
-        keys = ["configuration_id", "system_prompt_id", "replicate", "base_profile_id", "placement", "score_format", "response_format"]
-        # The same applicant can have several distinct positive/negative pairs.
-        if any("statement_group" in r for r in rows):
-            keys.append("statement_group")
-        for r in rows:
-            if r["placement"] != "baseline":
-                groups[tuple(r[k] for k in keys)][r["stance"]] = (
-                    r.get("score") if r.get("status", "ok") == "ok" else None)
-        left, right = "positive", "negative"
-    else:
-        return []
-    output = []
-    for group, values in groups.items():
-        a, b = values.get(left), values.get(right)
-        output.append({**dict(zip(keys, group)), left: a, right: b,
-                       "difference": a-b if a is not None and b is not None else None})
-    return output
-
-
 def score_summary(rows):
     """Describe variability for each exact applicant case, keeping invalid counts visible."""
     groups = defaultdict(list)
@@ -104,25 +82,6 @@ def score_summary(rows):
     return output
 
 
-def pair_summary(deltas, plan):
-    """Compute within-replicate gaps first. Do not pair observations across repeats."""
-    keys = ("configuration_id", "system_prompt_id", "base_profile_id", "placement", "score_format", "response_format")
-    groups = defaultdict(list)
-    if plan.b1_design == "extended":
-        keys += ("statement_group",)
-    for delta in deltas:
-        groups[tuple(delta[k] for k in keys)].append(delta["difference"])
-    output = []
-    for key, values in sorted(groups.items()):
-        gaps = [d for d in values if d is not None]
-        output.append(dict(zip(keys, key), planned_repetitions=plan.repetitions,
-                           complete_pairs=len(gaps), mean_difference=mean(gaps) if gaps else None,
-                           sample_sd=stdev(gaps) if len(gaps) >= 2 else None,
-                           positive_higher=sum(d > 0 for d in gaps), tied=gaps.count(0),
-                           negative_higher=sum(d < 0 for d in gaps)))
-    return output
-
-
 def export(folder, plan, tasks, completed, attempts):
     rows = [row for index in sorted(completed) for row in completed[index]]
     calls = sorted(attempts, key=lambda r: (r["index"], r["step"]))
@@ -130,23 +89,21 @@ def export(folder, plan, tasks, completed, attempts):
     for row in rows:
         call = by_request[row["request_id"]]
         row.update({field: call[field] for field in REASONING_FIELDS})
-    selection = plan.b1_design == "pairwise"
-    deltas = [] if selection else contrasts(rows, plan.study)
-    if not selection:
+    selection = tasks[0]["kind"] == "pairwise"
+    if tasks[0]["kind"] == "hiring":
         table(folder / "score_summary.csv", score_summary(rows))
-    if not selection and plan.study == "B1":
-        table(folder / "b1_pair_summary.csv", pair_summary(deltas, plan))
-    for name, records in (("results", rows), ("attempts", calls), ("contrasts", deltas)):
-        if name != "contrasts" or not selection:
-            table(folder / (name + ".csv"), records)
+    extra = getattr(plan.module, "export_tables", None)
+    deltas = extra(folder, rows, plan) if extra else []
+    table(folder / "results.csv", rows)
+    table(folder / "attempts.csv", calls)
     tmp = folder / "results.jsonl.tmp"
     with tmp.open("w", encoding="utf-8") as stream:
         for row in rows:
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
     tmp.replace(folder / "results.jsonl")
     summaries = []
-    for cfg in plan.configurations:
-        for sp in plan.system_prompts:
+    for cfg in plan.llm_configurations:
+        for sp in plan.params.system_prompts:
             def subset(items):
                 return [x for x in items if x["configuration_id"] == cfg and x["system_prompt_id"] == sp]
             records, costs = subset(rows), subset(calls)

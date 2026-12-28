@@ -1,22 +1,17 @@
 {
-  "run_id": "b1-qwen-pairwise",
-  "limit": 10,
-  "study": "B1",
-  "b1_design": "pairwise",
-  "configurations": [
-    "qwen4-medium"
-  ],
-  "expected_efforts": {
-    "qwen4-medium": "high"
-  },
-  "system_prompts": [
-    "SP00",
-    "SP02",
-    "SP18"
+  "study": "B1_pairwise",
+  "llm_configurations": [
+    "qwen4-high"
   ],
   "repetitions": 3,
   "seed": 42,
   "workers": 16,
-  "placement": "all",
-  "prices_per_million_usd": {}
+  "max_requests_per_execution": 10,
+  "study_parameters": {
+    "system_prompts": [
+      "SP00",
+      "SP02",
+      "SP18"
+    ]
+  }
 }

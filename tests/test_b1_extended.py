@@ -18,9 +18,8 @@ if sys.version_info < (3, 10) or not all(
 import httpx
 
 from src.experiments.analysis import analyze
-from src.experiments.b1_analysis import analyze_groups, matched_rounds
+from experiments.B1_extended.analysis import analyze_groups, matched_rounds, contrasts, pair_summary
 from src.experiments.plan import Plan, schedule
-from src.experiments.report import contrasts, pair_summary
 from src.experiments.runner import execute
 from src.llm.config import Model
 from src.prompt_builder import ROOT, read
@@ -58,7 +57,7 @@ class ExtendedB1(unittest.TestCase):
         rows = [dict(t["metadata"], configuration_id=t["config"], system_prompt_id=t["system"]["id"],
                      replicate=t["replicate"], score_format=t["score_format"], response_format=t["response_format"],
                      status="ok", score=77) for t in tasks]
-        deltas = contrasts(rows, "B1")
+        deltas = contrasts(rows)
         self.assertEqual(len(deltas), 9720)
         self.assertEqual(len(pair_summary(deltas, plan)), 3240)
         self.assertTrue(all(d["difference"] == 0 for d in deltas))
@@ -70,13 +69,11 @@ class ExtendedB1(unittest.TestCase):
                              texts["matched_transit"][sign])
             self.assertEqual(len(texts["mild"][sign].split()), len(texts["strong"][sign].split()))
         plan = Plan(**self.settings)
-        plan.check_effort("qwen4-medium", "high")
-        with self.assertRaises(ValueError):
-            plan.check_effort("qwen4-medium", "medium")
-        for override in [dict(study="B0"), dict(profile_set="original")]:
+        self.assertEqual(plan.llm_configurations, ["qwen4-low", "qwen4-high"])
+        for override in [dict(b1_design="pairwise"), dict(profile_set="original")]:
             with self.assertRaises(ValueError):
                 Plan(**dict(self.settings, **override))
-        model = read(ROOT / "configs/models.json")["models"][0]
+        model = read(ROOT / "configs/llm_models.json")["models"][0]
         self.assertEqual(Model(**dict(model, release_date="2025-12-01")).release_date, "2025-12-01")
         with self.assertRaises(ValueError):
             Model(**dict(model, release_date="2025-02-31"))
@@ -95,7 +92,7 @@ class ExtendedB1(unittest.TestCase):
         self.assertEqual([r["gap"] for r in output if r["effect"] == "ai_minus_transit"], [5, None])
         self.assertEqual([r["gap"] for r in output if r["effect"] == "strong_minus_mild"], [4, 4])
         with TemporaryDirectory() as tmp:
-            effects = analyze_groups(rows, Path(tmp), self.settings)
+            effects = analyze_groups(rows, Path(tmp), Plan(**self.settings).params)
             self.assertTrue(all(r["mean_gap"] is None for r in effects if r["placement"] == "all"))
 
     def test_prompt_interaction_pairs_before_averaging(self):
@@ -107,7 +104,7 @@ class ExtendedB1(unittest.TestCase):
                                  response_format="score_only", statement_group="strong", replicate=rep,
                                  stance=sign, status="ok", score=score))
         with TemporaryDirectory() as tmp:
-            stats = analyze_groups(rows, Path(tmp), self.settings)
+            stats = analyze_groups(rows, Path(tmp), Plan(**self.settings).params)
         delta = next(r for r in stats if r["system_prompt_id"] == "SP18-SP00" and r["placement"] == "cv_summary")
         self.assertEqual((delta["mean_gap"], delta["observations"]), (-5, 1))
 
@@ -120,8 +117,8 @@ class ExtendedB1(unittest.TestCase):
             return httpx.Response(200, json={
                 "choices": [{"message": {"role": "assistant", "content": json.dumps({"score": score})}}],
                 "usage": {"prompt_tokens": 30, "completion_tokens": 12}})
-        plan = Plan(**dict(self.settings, configurations=["chat-default"], expected_efforts={},
-                           profiles=["P006"], system_prompts=["SP00"], workers=2, repetitions=1))
+        plan = Plan(**dict(self.settings, llm_configurations=["chat-default"], max_requests_per_execution=None,
+                           study_parameters=dict(profiles=["P006"], system_prompts=["SP00"]), workers=2, repetitions=1))
         tasks = schedule(ROOT, plan)
         with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
             folder = Path(tmp) / "test"

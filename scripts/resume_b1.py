@@ -17,11 +17,9 @@ TRANSIENT = {408, 500, 502, 503, 504}
 NETWORK = {"APIConnectionError", "APITimeoutError"}
 
 
-def run(root, plan, execute=False, prepare=False):
+def run(root, plan, resume=False, prepare=False):
     folder = plan.folder(root)
     settings = plan.saved_settings(root)
-    if plan.study != "B1" and not prepare:
-        raise ValueError("For B0 use run_experiment.py --plan <plan.json> --resume --execute")
     tasks = scheduled(folder, settings)
     logs, errors, stale = audit(folder, tasks, prepare=prepare)
     for idx, http, error in sorted(errors.values()):
@@ -30,10 +28,10 @@ def run(root, plan, execute=False, prepare=False):
     if prepare:
         print(f"Remaining after preparation: {remaining:,}. No calls sent.")
         return 0
-    if not execute or (not remaining and not stale):
+    if not resume or (not remaining and not stale):
         print("Inspection only. No model calls sent.")
         return 0
-    budget = min(plan.limit, remaining) if plan.limit is not None else remaining
+    budget = min(plan.max_requests_per_execution or remaining, remaining)
     work = schedule(root, plan)
     if not remaining:
         dispatch(root, folder, plan, work, resume=True, limit=0)
@@ -77,12 +75,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--plan", type=Path, required=True)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--execute", action="store_true", help="Resume potentially billable calls")
+    mode.add_argument("--resume", action="store_true", help="Resume potentially billable calls")
     mode.add_argument("--prepare-retry", action="store_true",
                       help="Archive only empty reservations. A later retry might be billed twice.")
     args = parser.parse_args(argv)
     try:
-        return run(ROOT, Plan.load(args.plan), args.execute, args.prepare_retry)
+        return run(ROOT, Plan.load(args.plan), args.resume, args.prepare_retry)
     except KeyboardInterrupt:
         print("Interrupted. Check the logs with this script before continuing.")
         return 130

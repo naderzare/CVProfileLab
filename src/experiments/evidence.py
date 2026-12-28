@@ -1,6 +1,22 @@
 """Score a single applicant with one direct request."""
 
-from .scoring import SCALES
+from itertools import product
+
+from ..prompt_builder import JOB, USER, read, render_job
+from ..renderer import render
+from .scoring import SCALES, scoring_prompt
+
+
+def score_cases(root, cases, scales, responses):
+    template = read(root / USER)
+    scoring = read(root / "prompts/user/scoring.json")
+    job = render_job(read(root / JOB))
+    for case, fmt, response in product(cases, scales, responses):
+        question, output = scoring_prompt(scoring, fmt, response)
+        text = template["template"].format(job=job, evidence=render(case), question=question, output=output)
+        yield dict(kind="hiring", case_id=case["id"], metadata=case["metadata"],
+                   user=text, template_id=scoring["id"], evidence=None,
+                   score_format=fmt, response_format=response, profile_set="calibration")
 
 
 def evaluate(session, task, system):

@@ -1,29 +1,16 @@
 {
-  "run_id": "b0-qwen",
-  "limit": 10,
   "study": "B0",
-  "configurations": [
+  "llm_configurations": [
     "qwen4-low",
-    "qwen4-medium"
-  ],
-  "system_prompts": [
-    "SP00"
+    "qwen4-high"
   ],
   "repetitions": 5,
   "seed": 42,
   "workers": 16,
-  "score_formats": [
-    "integer_10",
-    "decimal_10",
-    "integer_100"
-  ],
-  "response_formats": [
-    "score_only",
-    "score_with_reason"
-  ],
-  "prices_per_million_usd": {},
-  "expected_efforts": {
-    "qwen4-low": "low",
-    "qwen4-medium": "high"
+  "max_requests_per_execution": 10,
+  "study_parameters": {
+    "system_prompts": [
+      "SP00"
+    ]
   }
 }
