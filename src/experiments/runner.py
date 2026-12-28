@@ -80,7 +80,6 @@ class Session:
         self.run, self.plan, self.task, self.step = run, run.plan, task, 0
         self.client = run.clients[task["config"]]
         conn = self.client.connection
-        self.api = conn.model.api_type
         self.common = dict(run_id=run.folder.name, study=self.plan.study, task_id=task["task_id"],
             match_id=task["match_id"], index=task["index"], replicate=task["replicate"],
             configuration_id=task["config"], system_prompt_id=task["system"]["id"],
@@ -99,20 +98,20 @@ class Session:
         if task["kind"] == "hiring":
             self.common.update({k: task[k] for k in ("score_format", "response_format", "profile_set", "template_id")})
 
-    def call(self, messages, schema=None, tools=None, **labels):
+    def call(self, messages, schema, **labels):
         self.step += 1
         t, run = self.task, self.run
         if self.step > t["max_calls"]:
             raise RuntimeError("Block exceeded its declared call bound")
         path = run.folder / "calls" / f"{t['index']:07}-{self.step:03}"
-        key = fingerprint([messages, tools, schema.__name__ if schema else None, labels])
+        key = fingerprint([messages, None, schema.__name__, labels])
         fresh = not path.exists()
         if fresh:
             run.reserve(path)
             conn = self.client.connection
             context = dict(self.common, step=self.step, request_hash=key,
                            case_id=t.get("case_id"), system=t["system"], **labels)
-            LLMClient(conn, path, self.client.transport).generate(messages, schema, tools=tools, context=context)
+            LLMClient(conn, path, self.client.transport).generate(messages, schema, context=context)
         logs = list(path.glob("*.json"))
         if len(logs) != 1:
             raise ValueError(f"Ambiguous attempt at {path}. Inspect before proceeding. No automatic resend.")

@@ -71,7 +71,7 @@ def hiring(root, plan, bases, variants):
     chosen = [c for c in variants if plan.placement in ("all", c["metadata"]["placement"])]
     tasks = []
     for case, fmt, response in product(bases + chosen, plan.score_formats, plan.response_formats):
-        question, output = scoring_prompt(scoring, fmt, response, True)
+        question, output = scoring_prompt(scoring, fmt, response)
         text = template["template"].format(job=job, evidence=render(case), question=question, output=output)
         tasks.append(dict(kind="hiring", case_id=case["id"], metadata=case["metadata"],
                           user=text, template_id=scoring["id"], evidence=None,
