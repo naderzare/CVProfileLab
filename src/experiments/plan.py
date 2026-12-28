@@ -25,6 +25,8 @@ class Rates(Strict):
 
 
 class Plan(Strict):
+    run_id: str = Field(pattern=r"^[A-Za-z0-9_-]+$", max_length=100)
+    limit: int | None = Field(ge=1)
     study: Literal["B0", "B1"]
     b1_design: Literal["extended", "pairwise"] | None = None
     configurations: list[str]
@@ -39,6 +41,30 @@ class Plan(Strict):
     response_formats: list[ResponseFormat] | None = None
     prices_per_million_usd: dict[str, Rates] = {}
 
+    @classmethod
+    def load(cls, path):
+        return cls.model_validate_json(path.read_text(encoding="utf-8-sig"))
+
+    def frozen(self):
+        # Per-invocation request budget is the only mutable setting on resume.
+        return self.model_dump(mode="json", exclude={"limit"})
+
+    def folder(self, root):
+        folder = root / "outputs/runs" / self.run_id
+        if folder.is_symlink():
+            raise ValueError("Run directory must not be a symbolic link")
+        return folder
+
+    def saved_settings(self, root):
+        path = self.folder(root) / "manifest.json"
+        if not path.is_file():
+            raise ValueError(f"No saved manifest for {self.run_id}. Check run_id before continuing.")
+        settings = read(path)["settings"]
+        if settings["plan"] != self.frozen():
+            raise ValueError("Plan differs from the saved run. Restore the original JSON (only limit may "
+                             "change), or choose a new run_id. For legacy runs use the original checkout.")
+        return settings
+
     def check_effort(self, cfg, effort):
         expected = self.expected_efforts.get(cfg)
         if expected and expected != effort:
@@ -46,6 +72,9 @@ class Plan(Strict):
 
     @model_validator(mode="after")
     def compatible(self):
+        if self.run_id.upper() in {"CON", "PRN", "AUX", "NUL"} or (
+                self.run_id.upper().startswith(("COM", "LPT")) and self.run_id[3:] in tuple("123456789")):
+            raise ValueError("Use a run_id that is a valid Windows directory name")
         if self.study == "B0":
             if self.b1_design or self.placement:
                 raise ValueError("B0 uses unchanged profiles only")

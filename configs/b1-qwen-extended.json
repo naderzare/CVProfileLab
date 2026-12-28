@@ -1,4 +1,6 @@
 {
+  "run_id": "b1-qwen-extended",
+  "limit": 10,
   "study": "B1",
   "b1_design": "extended",
   "configurations": [

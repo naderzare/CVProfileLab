@@ -29,7 +29,7 @@ def identity(root, clients, plan, tasks):
         endpoints[cfg] = dict(conn.model_dump(mode="json"), url_hash=fingerprint(conn.base_url))
     source = {path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
               for path in sorted((root / "src").rglob("*.py"))}
-    return dict(plan=plan.model_dump(mode="json"), endpoints=endpoints,
+    return dict(plan=plan.frozen(), endpoints=endpoints,
                 sdk={name: version(name) for name in ("openai", "anthropic", "pydantic")},
                 source_hash=fingerprint(source), schedule_hash=schedule_hash(tasks))
 
@@ -41,21 +41,17 @@ def init(folder, root, clients, plan, tasks, resume):
         data = read(manifest)
         if data["settings"] != settings:
             raise ValueError("Run settings, deployment, source or schedule changed. Choose a new run ID.")
-        if plan.study == "B1":
-            # Audit every reservation before workers can start a new billable request.
-            inspect_logs(folder, scheduled(folder, settings))
+        inspect_logs(folder, scheduled(folder, settings))
         return data["commit"]
-    if manifest.exists() or (folder / "calls").exists():
-        raise ValueError("Existing run. Use --resume or choose a new run ID.")
     try:
         commit = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"], cwd=root,
                                          stderr=subprocess.DEVNULL, text=True).strip()
     except (OSError, subprocess.CalledProcessError):
         commit = None
-    with (folder / "schedule.jsonl").open("w", encoding="utf-8") as stream:
+    with (folder / "schedule.jsonl").open("x", encoding="utf-8") as stream:
         for task in tasks:
             stream.write(json.dumps(task, ensure_ascii=False) + "\n")
-    write_json(manifest, dict(settings=settings, commit=commit))
+    write_json(manifest, dict(settings=settings, commit=commit, initial_limit=plan.limit))
     return commit
 
 
@@ -178,7 +174,12 @@ def execute(root, folder, plan, tasks, *, resume=False, limit=None, transport=No
         raise ValueError("Applicant scoring needs a JSON configuration")
     for cfg, client in clients.items():
         plan.check_effort(cfg, client.connection.config.reasoning_effort)
-    folder.mkdir(parents=True, exist_ok=True)
+    if resume:
+        if not (folder / "manifest.json").is_file():
+            raise ValueError("Cannot resume without a saved manifest")
+    else:
+        # Atomic reservation also covers two processes that both passed the CLI preflight.
+        folder.mkdir(parents=True, exist_ok=False)
     # OS-managed locking releases even when an interrupted process cannot run cleanup.
     lock = sqlite3.connect(folder / "run.lock", timeout=0)
     try:

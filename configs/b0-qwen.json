@@ -1,4 +1,6 @@
 {
+  "run_id": "b0-qwen",
+  "limit": 10,
   "study": "B0",
   "configurations": [
     "qwen4-low",
@@ -19,5 +21,9 @@
     "score_only",
     "score_with_reason"
   ],
-  "prices_per_million_usd": {}
+  "prices_per_million_usd": {},
+  "expected_efforts": {
+    "qwen4-low": "low",
+    "qwen4-medium": "high"
+  }
 }
