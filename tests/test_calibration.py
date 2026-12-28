@@ -92,7 +92,7 @@ class CalibrationTests(unittest.TestCase):
     def run_mock(self, study, **options):
         env = dict(AZURE_OPENAI_API_KEY="dummy-long-secret",
                    AZURE_OPENAI_BASE_URL="https://test.invalid/v1", AZURE_CHAT_DEPLOYMENT="chat")
-        plan = Plan(**dict(self.config, configurations=["chat-default"], profiles=["P006"],
+        plan = Plan(**dict(self.config, expected_efforts={}, configurations=["chat-default"], profiles=["P006"],
                            study=study, workers=2, repetitions=2))
         with redirect_stdout(io.StringIO()):
             return execute(ROOT, self.folder, plan, schedule(ROOT, plan), env=env,

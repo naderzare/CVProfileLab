@@ -28,7 +28,7 @@ from src.prompt_builder import ROOT, fingerprint, read
 class Pairwise(unittest.TestCase):
     def setUp(self):
         self.config = read(ROOT / "configs/b1-qwen-pairwise.json")
-        self.small = dict(self.config, configurations=["chat-default"], expected_efforts={},
+        self.small = dict(self.config, run_id="trial", limit=6, configurations=["chat-default"], expected_efforts={},
                           profiles=["P006", "P007"], workers=1, repetitions=1,
                           system_prompts=["SP00"], placement="cover_letter")
         self.plan = Plan(**self.small)
@@ -36,8 +36,6 @@ class Pairwise(unittest.TestCase):
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        (self.root / "scripts").mkdir()
-        (self.root / "scripts/run_experiment.py").touch()
         self.folder = self.root / "outputs/runs/trial"
         self.calls = []
         self.bad = {}
@@ -175,12 +173,12 @@ class Pairwise(unittest.TestCase):
     def test_restarts_keep_total_cap(self):
         self.submit(limit=1)
         self.bad = {3: 500}
-        def launch(root, cmd):
-            self.submit(True, int(cmd[-1]))
-            return 3
-        with patch.object(resume_b1, "launch", side_effect=launch), patch.object(
+        def dispatch(root, folder, plan, work, *, resume, limit):
+            return self.submit(resume, limit)
+        with patch.object(resume_b1, "dispatch", side_effect=dispatch), patch.object(
+                resume_b1, "schedule", return_value=self.tasks), patch.object(
                 resume_b1.time, "sleep") as sleep, redirect_stdout(io.StringIO()):
-            self.assertEqual(resume_b1.run(self.root, "trial", True, 6), 3)
+            self.assertEqual(resume_b1.run(self.root, self.plan, True), 3)
             sleep.assert_called_once_with(60)
         self.assertEqual(len(self.calls), 7)
         self.assertEqual(len(self.check()[1]), 1)

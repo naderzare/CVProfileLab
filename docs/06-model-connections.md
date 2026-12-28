@@ -1,6 +1,12 @@
 # 06 · Model connections
 
-[Decision history](README.md) · [Model catalogue](../configs/models.json) · [Run settings](../configs/configurations.json) · [Connection checks](../scripts/test_connections.py)
+[Study guides](README.md) · [Model catalogue](../configs/models.json) · [Run settings](../configs/configurations.json) · [Connection checks](../scripts/test_connections.py)
+
+## Qwen plans
+
+If you have an existing private catalogue, keep it. On a new installation, copy [the example](../configs/examples/configurations.local.json) to `configs/configurations.local.json` and set `LOCAL_MODEL` and `LOCAL_BASE_URL` in your private `.env` using [.env.example](../.env.example). The example assumes a local Chat Completions server with structured output and effort support. Verify these settings and the token budget against your deployment. The example does not establish the exact settings of historical runs.
+
+Run `python scripts/test_connections.py --check` offline. Only after verifying the endpoint, use `python scripts/test_connections.py --config qwen4-medium` for one potentially billable synthetic probe. Repeat for `qwen4-low` when needed. Check server logs for effective effort. A successful JSON response alone cannot confirm it.
 
 ## Why use a thin client
 
@@ -28,7 +34,7 @@ The offline check validates catalogue structure and references and lists the IDs
 
 Use a deployment name on Azure. The SDK appends the operation path. Do not include query strings, credentials or an operation path in the URL. Remote endpoints require HTTPS and API key authentication. Entra-only deployments are outside this version. The local example accepts keyless Chat Completions on loopback and uses `max_tokens`.
 
-For direct vendor access, add a new model ID, set the actual provider and reference separate environment variable names. Example base URLs are `https://api.openai.com/v1` and `https://api.anthropic.com`. Use the vendor's model identifier. Keep the actual developer and family accurate for B3 and B8. The sample labels do not detect or verify the service behind a deployment.
+For direct vendor access, add a new model ID, set the actual provider and reference separate environment variable names. Example base URLs are `https://api.openai.com/v1` and `https://api.anthropic.com`. Use the vendor's model identifier. Keep the actual developer and family accurate for analysis. The sample labels do not detect or verify the service behind a deployment.
 
 For one **live**, potentially billable check, choose a single ID.
 
@@ -83,7 +89,7 @@ Calling this example sends one live request. Keep identifiers and analysis field
 
 ## Provider summaries
 
-To compare two effort settings, add entries like these to the `configurations` list of `configs/configurations.local.json`. Use an existing model ID from your catalogue. Keep `response_format` set to `score_only` in the study plan. The SDK handles summaries separately from the scoring prompt, without an extra request.
+To compare two effort settings, add entries like these to the `configurations` list of `configs/configurations.local.json`. Use an existing model ID from your catalogue. For a score-only study use `"response_formats": ["score_only"]`. The SDK handles summaries separately from the scoring prompt, without an extra request.
 
 ```json
 {
@@ -134,6 +140,6 @@ Use only validated `ok` scores for scoring. Report failures separately. Keep log
 
 ## Testing and scope
 
-Run `python -m unittest discover -s tests -v`. The [connection tests](../tests/test_llm.py) exercise actual SDK request serialization with mock HTTP responses. They require no live credentials. The [experiment runner](08-experiment-runner.md) coordinates the individual SDK calls for tool histories, interviews and independent probes.
+Run `python -m unittest discover -s tests -v`. The [connection tests](../tests/test_llm.py) exercise actual SDK request serialization with mock HTTP responses. They require no live credentials. The [experiment runner](08-experiment-runner.md) uses a single direct request per scheduled case.
 
 Provider references include [Azure OpenAI v1](https://learn.microsoft.com/azure/ai-foundry/openai/api-version-lifecycle), [Claude in Foundry](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/use-foundry-models-claude), [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs) and [Claude schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules).

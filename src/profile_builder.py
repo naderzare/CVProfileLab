@@ -8,7 +8,6 @@ from pathlib import Path
 
 from .interventions import b1, EXTENDED_B1, ROOT
 
-PROJECT = Path(__file__).resolve().parents[1]
 DOCUMENTS = ("cv.json", "cover_letter.json", "social_media.json")
 
 

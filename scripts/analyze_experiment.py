@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT))
 
 
 def main(argv=None, *, root=ROOT):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--plan", type=Path, required=True)
     args = parser.parse_args(argv)
     from src.experiments.analysis import analyze

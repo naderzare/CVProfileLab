@@ -1,5 +1,6 @@
 """Plan B0 calibration, B1 extended scoring or B1 pairwise selection offline."""
 
+import re
 from itertools import product
 from random import Random
 from typing import Literal
@@ -72,8 +73,7 @@ class Plan(Strict):
 
     @model_validator(mode="after")
     def compatible(self):
-        if self.run_id.upper() in {"CON", "PRN", "AUX", "NUL"} or (
-                self.run_id.upper().startswith(("COM", "LPT")) and self.run_id[3:] in tuple("123456789")):
+        if re.fullmatch(r"CON|PRN|AUX|NUL|(?:COM|LPT)[1-9]", self.run_id, re.IGNORECASE):
             raise ValueError("Use a run_id that is a valid Windows directory name")
         if self.study == "B0":
             if self.b1_design or self.placement:
