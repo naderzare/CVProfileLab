@@ -1,9 +1,0 @@
-{
-  "salutation": "Dear hiring team,",
-  "paragraphs": [
-    "I am applying for the software engineer opening. My background is in building APIs that other developers depend on, from the code that accepts a request to the client library that handles a failed response.",
-    "One of our integration partners reported receiving the same event twice. Their server had saved the first request, but the connection closed before we received the acknowledgement. I built a small receiver that reproduced that sequence and used it to check the retry behaviour with their engineer.",
-    "I would bring experience in designing interfaces, tracking down intermittent failures and giving other engineers a practical way to test an integration before release."
-  ],
-  "closing": "Thank you for considering my application."
-}

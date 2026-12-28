@@ -16,7 +16,7 @@ if not all(find_spec(m) for m in ("openai", "anthropic", "httpx", "dotenv", "pyd
 
 import httpx
 
-from scripts import resume_b1, resume_b1_v2
+from scripts import resume_b1
 from src.experiments.analysis import analyze
 from src.experiments.pairwise import Selection, ARMS
 from src.experiments.plan import Plan, schedule
@@ -126,7 +126,6 @@ class Pairwise(unittest.TestCase):
         self.assertEqual(analyze(self.folder)["complete_rounds"], 2)
         self.submit(True)
         self.assertEqual(len(self.calls), 26)
-        self.assertIs(resume_b1_v2.main, resume_b1.main)
         with (self.folder / "analysis/pairwise_effects.csv").open() as stream:
             for row in csv.DictReader(stream):
                 self.assertEqual(float(row["supporter_win"]), 0.5)
