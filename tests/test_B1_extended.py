@@ -13,16 +13,16 @@ from tempfile import TemporaryDirectory
 
 if sys.version_info < (3, 10) or not all(
         find_spec(m) for m in ("openai", "anthropic", "pydantic", "dotenv", "httpx")):
-    raise unittest.SkipTest("Install requirements-llm.txt for runner tests")
+    raise unittest.SkipTest("Install requirements.txt for runner tests")
 
 import httpx
 
-from src.experiments.analysis import analyze
+from src.analysis.analysis import analyze
 from experiments.B1_extended.analysis import analyze_groups, matched_rounds, contrasts, pair_summary
-from src.experiments.plan import Plan, schedule
-from src.experiments.runner import execute
+from src.runner.plan import Plan, schedule
+from src.runner.runner import execute
 from src.llm.config import Model
-from src.prompt_builder import ROOT, read
+from src.evaluation.prompt_builder import ROOT, read
 
 
 def records(path):
@@ -32,7 +32,7 @@ def records(path):
 
 class ExtendedB1(unittest.TestCase):
     def setUp(self):
-        self.settings = read(ROOT / "configs/b1-qwen-extended.json")
+        self.settings = read(ROOT / "configs/runs/b1-qwen-extended.json")
 
     def test_matrix(self):
         plan = Plan(**self.settings)
@@ -63,7 +63,7 @@ class ExtendedB1(unittest.TestCase):
         self.assertTrue(all(d["difference"] == 0 for d in deltas))
 
     def test_matched_text_and_guard(self):
-        texts = read(ROOT / "data/interventions/B1_ai_attitude/extended/statements.json")
+        texts = read(ROOT / "data/B1/statements.json")
         for sign in ("positive", "negative"):
             self.assertEqual(texts["matched_ai"][sign].replace("artificial intelligence", "public transportation"),
                              texts["matched_transit"][sign])

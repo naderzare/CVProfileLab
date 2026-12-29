@@ -5,7 +5,7 @@ from math import sqrt
 from random import Random
 from statistics import fmean, mean, stdev, variance
 
-from src.experiments.report import table
+from src.runner.report import table
 
 SETTINGS = ("configuration_id", "system_prompt_id", "score_format", "response_format")
 MATCH = SETTINGS + ("base_profile_id", "replicate")

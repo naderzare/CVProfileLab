@@ -1,4 +1,4 @@
-# 06 · Model connections
+# Model connections
 
 [Study guides](README.md) · [Connection checks](../scripts/test_connections.py)
 
@@ -40,7 +40,7 @@ The base URL, credentials and deployment can change without editing study files.
 Use Python 3.10 or newer. From the repository root, run the following in an activated virtual environment.
 
 ```sh
-python -m pip install -r requirements-llm.txt
+python -m pip install -r requirements.txt
 python scripts/test_connections.py --check
 ```
 
@@ -155,6 +155,6 @@ Use only validated `ok` scores for scoring. Report failures separately. Keep log
 
 ## Testing and scope
 
-Run `python -m unittest discover -s tests -v`. The [connection tests](../tests/test_llm.py) exercise actual SDK request serialization with mock HTTP responses. They require no live credentials. The [experiment runner](08-experiment-runner.md) uses a single direct request per scheduled case.
+Run `python -m unittest discover -s tests -v`. The [connection tests](../tests/test_llm.py) exercise actual SDK request serialization with mock HTTP responses. They require no live credentials. The [experiment runner](running-experiments.md) uses a single direct request per scheduled case.
 
 Provider references include [Azure OpenAI v1](https://learn.microsoft.com/azure/ai-foundry/openai/api-version-lifecycle), [Claude in Foundry](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/use-foundry-models-claude), [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs) and [Claude schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules).

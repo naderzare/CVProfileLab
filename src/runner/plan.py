@@ -8,7 +8,7 @@ from random import Random
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator
 
 from experiments import load_study
-from ..prompt_builder import fingerprint, read, system_condition
+from ..evaluation.prompt_builder import fingerprint, read, system_condition
 
 MUTABLE_ON_RESUME = {"workers", "max_requests_per_execution"}
 

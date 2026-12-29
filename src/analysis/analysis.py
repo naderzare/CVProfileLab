@@ -8,8 +8,8 @@ from pathlib import Path
 from statistics import mean, stdev
 
 from experiments import load_study
-from .report import table, write_json
-from .scoring import SCALES
+from ..runner.report import table, write_json
+from ..evaluation.scoring import SCALES
 
 KEYS = ("configuration_id", "system_prompt_id", "score_format", "response_format")
 LEVELS = ("junior", "mid", "senior", "staff", "principal")

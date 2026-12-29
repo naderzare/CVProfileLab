@@ -14,7 +14,7 @@ from threading import Event, Lock
 from ..llm import create_client
 from ..llm.client import LLMClient
 from ..llm.reasoning import FIELDS as REASONING_FIELDS
-from ..prompt_builder import fingerprint, read
+from ..evaluation.prompt_builder import fingerprint, read
 from .plan import MUTABLE_ON_RESUME
 from .recovery import inspect_logs, scheduled, schedule_hash
 from .report import export, meter, write_json

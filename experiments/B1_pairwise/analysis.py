@@ -6,8 +6,8 @@ from itertools import combinations
 from statistics import mean
 
 from .study import ARMS
-from src.experiments.analysis import read_exports, usage
-from src.experiments.report import table, write_json
+from src.analysis.analysis import read_exports, usage
+from src.runner.report import table, write_json
 
 KEY = ("configuration_id", "system_prompt_id")
 CELL = KEY + ("statement_group", "placement")

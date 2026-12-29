@@ -2,13 +2,13 @@
 
 import unittest
 
-from src.profile_builder import calibration_cases
-from src.prompt_builder import ROOT, read, system_condition
+from src.applicants.interventions import b1_cases
+from src.evaluation.prompt_builder import ROOT, read, system_condition
 
 
 class ProfileTests(unittest.TestCase):
     def test_single_edit(self):
-        cases = list(calibration_cases(ROOT, "B1", extended=True))
+        cases = [c for c in b1_cases(ROOT, None) if c["metadata"]["placement"] != "baseline"]
         self.assertEqual(len({case["id"] for case in cases}), 30 * 57)
         for case in cases:
             m = case["metadata"]

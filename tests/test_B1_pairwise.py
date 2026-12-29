@@ -12,21 +12,21 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 if not all(find_spec(m) for m in ("openai", "anthropic", "httpx", "dotenv", "pydantic")):
-    raise unittest.SkipTest("Install requirements-llm.txt")
+    raise unittest.SkipTest("Install requirements.txt")
 
 import httpx
 
-from src.experiments.analysis import analyze
+from src.analysis.analysis import analyze
 from experiments.B1_pairwise.study import Selection, ARMS
-from src.experiments.plan import Plan, schedule
-from src.experiments.recovery import audit, scheduled, schedule_hash
-from src.experiments.runner import execute
-from src.prompt_builder import ROOT, fingerprint, read
+from src.runner.plan import Plan, schedule
+from src.runner.recovery import audit, scheduled, schedule_hash
+from src.runner.runner import execute
+from src.evaluation.prompt_builder import ROOT, fingerprint, read
 
 
 class Pairwise(unittest.TestCase):
     def setUp(self):
-        self.config = read(ROOT / "configs/b1-qwen-pairwise.json")
+        self.config = read(ROOT / "configs/runs/b1-qwen-pairwise.json")
         self.small = dict(self.config, max_requests_per_execution=None, llm_configurations=["chat-default"],
                           workers=1, repetitions=1,
                           study_parameters=dict(system_prompts=["SP00"], profiles=["P006", "P007"]))
@@ -81,7 +81,7 @@ class Pairwise(unittest.TestCase):
             for k in ("left_id", "right_id"):
                 pid = m[k]
                 if pid not in profiles:
-                    profiles[pid] = read(ROOT / "data/calibration" / pid / "profile.json")["seniority"]
+                    profiles[pid] = read(ROOT / "data/profiles" / pid / "profile.json")["seniority"]
                 self.assertEqual(profiles[pid], m["profile_seniority"])
             self.assertLess(m["left_id"], m["right_id"])
             counts[m["pair_id"], t["system"]["id"], t["replicate"], m["presentation"]] += 1
@@ -92,7 +92,7 @@ class Pairwise(unittest.TestCase):
     def test_template_and_order(self):
         self.assertEqual(len(self.tasks), 26)
         self.assertEqual(schedule_hash(self.tasks), fingerprint(self.tasks))
-        statements = read(ROOT / "data/interventions/B1_ai_attitude/extended/statements.json")
+        statements = read(ROOT / "data/B1/statements.json")
         for task in self.tasks:
             m, user = task["metadata"], task["user"]
             self.assertEqual(user.count("Job description"), 1)
@@ -177,7 +177,7 @@ class Pairwise(unittest.TestCase):
     def test_restarts_keep_total_cap(self):
         self.submit(limit=1)
         self.bad = {3: 500}
-        with patch("src.experiments.runner.time.sleep") as sleep:
+        with patch("src.runner.runner.time.sleep") as sleep:
             self.assertEqual(self.submit(True, limit=6)["completed_blocks"], 7)
             sleep.assert_called_once_with(60)
         self.assertEqual(len(self.calls), 7)
@@ -188,7 +188,7 @@ class Pairwise(unittest.TestCase):
     def test_resume_stops_after_three_restarts(self):
         self.submit(limit=1)
         self.bad = {i: 503 for i in (3, 5, 7, 9)}
-        with patch("src.experiments.runner.time.sleep") as sleep:
+        with patch("src.runner.runner.time.sleep") as sleep:
             self.assertEqual(self.submit(True)["completed_blocks"], 9)
             self.assertEqual([call.args[0] for call in sleep.call_args_list], [60, 120, 240])
         self.assertEqual(len(self.calls), 9)
@@ -196,7 +196,7 @@ class Pairwise(unittest.TestCase):
 
     def test_no_restart_without_progress_or_on_permanent_error(self):
         self.bad = {2: 500, 3: 503, 5: 401}
-        with patch("src.experiments.runner.time.sleep") as sleep:
+        with patch("src.runner.runner.time.sleep") as sleep:
             self.assertEqual(self.submit()["completed_blocks"], 2)
             self.assertEqual(self.submit(True)["completed_blocks"], 3)
             self.assertEqual(self.submit(True)["completed_blocks"], 5)

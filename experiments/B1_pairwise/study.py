@@ -1,20 +1,23 @@
 """B1 forced choice. Hold profile identity fixed when reversing presentation order."""
 
 from itertools import combinations, product
+from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
 from experiments import Parameters
-from src.profile_builder import calibration_cases
-from src.prompt_builder import JOB, PLACEMENTS, read, render_job
-from src.renderer import render
+from src.applicants.interventions import PLACEMENTS, b1_cases
+from src.evaluation.prompt_builder import JOB, read, render_job
+from src.applicants.renderer import render
 
 
 class Selection(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     selected_candidate: Literal["A", "B"]
 
+
+STATEMENT_GROUPS = ("explicit", "workplace")
 
 # Stances refer to the canonical pair (lower profile ID first), never to A/B.
 ARMS = {
@@ -29,20 +32,13 @@ ARMS = {
 
 
 def build(root, params):
-    bases = list(calibration_cases(root, "baseline", params.profiles, extended=True))
-    variants = calibration_cases(root, "B1", params.profiles, extended=True)
-    prompt = read(root / "prompts/user/pairwise.json")
-    groups = prompt["statement_groups"]
-    if not groups or len(groups) != len(set(groups)):
-        raise ValueError("Use distinct pairwise statement groups")
-    locations = list(PLACEMENTS)
+    prompt = read(root / "experiments" / Path(__file__).parent.name / "prompts/pairwise.json")
     job = render_job(read(root / JOB))
-    profiles = {c["metadata"]["base_profile_id"]: c["metadata"] for c in bases}
-    texts = {}
-    for case in [*bases, *variants]:
+    profiles, texts = {}, {}
+    for case in b1_cases(root, params.profiles, STATEMENT_GROUPS):
         m = case["metadata"]
-        if m["placement"] != "baseline" and m.get("statement_group") not in groups:
-            continue
+        if m["placement"] == "baseline":
+            profiles[m["base_profile_id"]] = m
         key = (m["base_profile_id"], m.get("statement_group"), m["placement"], m.get("stance", "none"))
         if key in texts:
             raise ValueError(f"Duplicate pairwise variant {key}")
@@ -50,7 +46,7 @@ def build(root, params):
 
     # Baseline has no group or location. Schedule it only once per order.
     conditions = [(None, "baseline", "baseline")]
-    conditions.extend(product(groups, locations, list(ARMS)[1:]))
+    conditions.extend(product(STATEMENT_GROUPS, PLACEMENTS, list(ARMS)[1:]))
     items = []
     for left, right in combinations(sorted(profiles), 2):
         x, y = profiles[left], profiles[right]

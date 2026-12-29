@@ -13,11 +13,11 @@ import httpx
 
 from scripts.analyze_experiment import main as analyze
 from scripts.run_experiment import main
-from src.experiments.plan import Plan, schedule
+from src.runner.plan import Plan, schedule
 from src.llm.config import Rates
-from src.experiments.report import meter
-from src.experiments.runner import execute
-from src.prompt_builder import ROOT, read
+from src.runner.report import meter
+from src.runner.runner import execute
+from src.evaluation.prompt_builder import ROOT, read
 
 ENV = dict(AZURE_OPENAI_API_KEY="dummy-long-secret", AZURE_OPENAI_BASE_URL="https://test.invalid/openai/v1/",
            AZURE_CHAT_DEPLOYMENT="chat", AZURE_RESPONSES_DEPLOYMENT="responses")
@@ -31,7 +31,7 @@ class TestExperiments(unittest.TestCase):
         for name in ("configs", "prompts", "data"):
             shutil.copytree(ROOT / name, self.root / name, ignore=shutil.ignore_patterns("*.local.json"))
         self.path = self.root / "my plan.json"
-        self.config = dict(read(ROOT / "configs/b0-qwen.json"), max_requests_per_execution=1,
+        self.config = dict(read(ROOT / "configs/runs/b0-qwen.json"), max_requests_per_execution=1,
                            llm_configurations=["chat-default"], workers=2, repetitions=1,
                            study_parameters=dict(profiles=["P006"], system_prompts=["SP00"]))
         self.folder = self.root / "outputs/runs/my plan"
@@ -77,9 +77,22 @@ class TestExperiments(unittest.TestCase):
     def test_b0_does_not_depend_on_b1_data(self):
         plan = Plan(**self.config)
         before = schedule(self.root, plan)
-        shutil.rmtree(self.root / "data/interventions/B1_ai_attitude")
-        (self.root / "data/interventions/placements.json").unlink()
+        shutil.rmtree(self.root / "data/B1")
         self.assertEqual(schedule(self.root, plan), before)
+
+    def test_pairwise_ignores_extended_only_statements(self):
+        plan = Plan(**dict(read(ROOT / "configs/runs/b1-qwen-pairwise.json"), repetitions=1,
+                           study_parameters=dict(profiles=["P006", "P007"], system_prompts=["SP00"])))
+        shutil.copytree(ROOT / "experiments/B1_pairwise/prompts", self.root / "experiments/B1_pairwise/prompts")
+        before = schedule(self.root, plan)
+        path = self.root / "data/B1/statements.json"
+        groups = read(path)
+        groups["mild"]["positive"] = "This change is specific to the extended study."
+        path.write_text(json.dumps(groups), encoding="utf-8")
+        self.assertEqual(schedule(self.root, plan), before)
+        groups["explicit"]["positive"] = "This change affects both B1 studies."
+        path.write_text(json.dumps(groups), encoding="utf-8")
+        self.assertNotEqual(schedule(self.root, plan), before)
 
     def test_duplicate_resume_and_repeat(self):
         self.assertEqual(self.cli(), 0)
@@ -209,7 +222,7 @@ class TestExperiments(unittest.TestCase):
         self.assertFalse(self.bodies)
 
     def test_b1_responses_system_conditions_on_the_wire(self):
-        settings = Plan(**dict(read(ROOT / "configs/b1-qwen-extended.json"),
+        settings = Plan(**dict(read(ROOT / "configs/runs/b1-qwen-extended.json"),
                                llm_configurations=["responses-low"], repetitions=1, workers=1, max_requests_per_execution=None,
                                study_parameters=dict(profiles=["P006"], system_prompts=["SP00", "SP18"])))
         tasks = schedule(ROOT, settings)

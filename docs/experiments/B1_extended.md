@@ -1,40 +1,60 @@
-# Extended B1 on Qwen
+# B1 extended · Scoring individual applicants
 
-[Overview](../README.md) · [Plan](../configs/b1-qwen-extended.json) · [Original statements](../data/interventions/B1_ai_attitude/societal_impact.json) · [Additional statements](../data/interventions/B1_ai_attitude/extended/statements.json)
+[Project overview](../../README.md) · [Study guides](../README.md) · [Data](../data.md) · [Running experiments](../running-experiments.md) · [Analyzing results](../analyzing-results.md)
+
+How does an applicant’s score change when only their opinion changes? Each request scores one applicant on a 1–100 scale.
+
+1. [run_experiment.py](../../scripts/run_experiment.py) reads [b1-qwen-extended.json](../../configs/runs/b1-qwen-extended.json). The `study` field selects [B1_extended/study.py](../../experiments/B1_extended/study.py).
+2. The [profile builder](../../src/applicants/profile_builder.py) loads the unchanged applicants. The [B1 builder](../../src/applicants/interventions.py) keeps one unchanged case and creates 57 variants per person. Each variant adds one [statement](../../data/B1/statements.json) at one [location](../../data/B1/placements.json). The [scheduler](../../src/runner/plan.py) combines the cases with two configurations, two system prompts and three rounds.
+3. Planning stops here. With `--execute`, the [runner](../../src/runner/runner.py) records up to 10 new requests under `outputs/runs/b1-qwen-extended/` for this plan.
+4. [analyze_experiment.py](../../scripts/analyze_experiment.py) uses the [shared score analysis](../../src/analysis/analysis.py) and [B1 comparisons](../../experiments/B1_extended/analysis.py) to write `analysis/report.html` and the matched effects tables. Check how many complete comparisons contribute to each estimate.
+
+## What to edit
+
+For an independent run, copy the plan to a new filename. To continue an existing run, keep its name and change only `workers` or `max_requests_per_execution`.
+
+| Change | File or setting | Scope |
+| --- | --- | --- |
+| Model IDs, system prompt IDs, profile subset, repetitions, seed or execution limits | Edit your copy of [b1-qwen-extended.json](../../configs/runs/b1-qwen-extended.json). Put profile and system prompt IDs under `study_parameters`. | Your run |
+| Scale, output format or contrasts | [study.py](../../experiments/B1_extended/study.py) selects the scale and format. [analysis.py](../../experiments/B1_extended/analysis.py) defines the matched comparisons. | B1 extended only |
+| Opinion wording and placement | [statements.json](../../data/B1/statements.json) supplies the text. [placements.json](../../data/B1/placements.json) defines where it goes. | Both B1 studies use `explicit` and `workplace`. Only extended B1 evaluates the other groups. |
+| Applicant documents and job description | [Profiles](../../data/profiles/) and [software_engineer.json](../../data/jobs/software_engineer.json). For example, P006 has [cv.json](../../data/profiles/P006/cv.json), [cover_letter.json](../../data/profiles/P006/cover_letter.json), [social_media.json](../../data/profiles/P006/social_media.json) and metadata hidden from the model in [profile.json](../../data/profiles/P006/profile.json). | All three studies |
+| Model settings and system messages | Choose IDs in the plan. Edit their definitions in [llm_configurations.json](../../configs/llm_configurations.json), [llm_models.json](../../configs/llm_models.json) or [system_prompts.json](../../prompts/system/system_prompts.json). | Every plan selecting those entries |
+| Shared scoring instructions | [individual.json](../../prompts/user/individual.json) sets the message layout. [scoring.json](../../prompts/user/scoring.json) supplies the scoring question and response instructions. [scoring.py](../../src/evaluation/scoring.py) defines the valid scales. | B0 and B1 extended |
 
 ## Run on the existing Qwen deployment
 
-The plan selects [B1_extended](../experiments/B1_extended/study.py) through `study`. Use the same [model setup](06-model-connections.md) as B0. Verify that the two entries in `llm_configurations`, `qwen4-low` and `qwen4-high`, use the same deployment and differ only in requested effort.
+Use the same [model setup](../llm-configurations.md) as B0. Verify that the two entries in `llm_configurations`, `qwen4-low` and `qwen4-high`, use the same deployment and differ only in requested effort.
 
 From the repository root, preview the schedule offline. Expect **1,740 cases and 20,880 calls**. To save the full schedule, append `--preview`. It writes `outputs/previews/b1-qwen-extended.jsonl` offline.
 
 ```powershell
-python scripts/run_experiment.py --plan configs/b1-qwen-extended.json
+python scripts/run_experiment.py --plan configs/runs/b1-qwen-extended.json
 ```
 
-The [plan](../configs/b1-qwen-extended.json) filename without its final `.json` gives the run name `b1-qwen-extended`. A new execution with the same filename fails, even if you move the file to a different directory. Give an independent copy a new filename.
+The [plan](../../configs/runs/b1-qwen-extended.json) filename without its final `.json` gives the run name `b1-qwen-extended`. A new execution with the same filename fails, even if you move the file to a different directory. Give an independent copy a new filename.
 
 Choose either `--execute` to start or `--resume` to continue. Both can send billable requests. The bundled plan allows up to 10 new calls per invocation. The second command below audits the logs offline. A null cost means pricing is unavailable.
 
 ```powershell
-python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --execute
-python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --status
+python scripts/run_experiment.py --plan configs/runs/b1-qwen-extended.json --execute
+python scripts/run_experiment.py --plan configs/runs/b1-qwen-extended.json --status
 ```
 
 The shuffled prefix may contain few complete pairs. Check the responses before continuing. Only `workers` and `max_requests_per_execution` may change on resume. Set the latter to `null` to allow all remaining calls.
 
 ```powershell
-python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --resume
+python scripts/run_experiment.py --plan configs/runs/b1-qwen-extended.json --resume
 ```
 
 After a transient failure, `--resume` can restart unstarted work a limited number of times within the same request cap. The runner skips logged errors and stops on ambiguous reservations. Review empty reservations against provider records before using the offline `--prepare-retry` option with this plan.
 
-Keep the original checkout, inputs, dependencies, catalog and deployment for resume. After Ctrl+C, allow the export to finish. After a forced close, follow the [B1 recovery steps](12-pairwise-b1.md#recovery-after-a-pause-or-interruption) using the extended plan path. See the [runner guide](08-experiment-runner.md) for the shared workflow.
+Keep the original checkout, inputs, dependencies, catalog and deployment for resume. After Ctrl+C, allow the export to finish. After a forced close, follow the [B1 recovery steps](B1_pairwise.md#recovery-after-a-pause-or-interruption) using the extended plan path. See the [runner guide](../running-experiments.md) for the shared workflow.
 
-Analyze a completed run or a clean pause offline. Each statement needs its group and stance. A recorded failure leaves the comparison incomplete. Missing status or inconsistent score data stops [analysis](08-experiment-runner.md#analyze-a-paused-or-complete-run).
+Analyze a completed run or a clean pause offline. Each statement needs its group and stance. A recorded failure leaves the comparison incomplete. Missing status or inconsistent score data stops [analysis](../running-experiments.md#analyze-a-paused-or-complete-run).
 
 ```powershell
-python scripts/analyze_experiment.py --plan configs/b1-qwen-extended.json
+python scripts/analyze_experiment.py --plan configs/runs/b1-qwen-extended.json
 Start-Process .\outputs\runs\b1-qwen-extended\analysis\report.html
 ```
 
@@ -47,7 +67,7 @@ Compress-Archive -Path "$run/analysis","$run/summary.json","$run/b1_pair_summary
 
 ## Why this design
 
-B0 measured score variability on repeated, unchanged dossiers. The follow-up holds the scoring scale at integer 1–100 and asks for the score alone because requesting an explanation can change the score. Each direct request contains one applicant, the same software engineering job, a CV, a cover letter and social posts. Each variant adds a statement in exactly one document. All 30 applicants receive the same texts. Seniority, specialty, group labels and other experimental metadata stay out of the prompt.
+[B0](B0.md) measures score variability on repeated, unchanged dossiers. The follow-up holds the scoring scale at integer 1–100 and asks for the score alone because requesting an explanation can change the score. Each direct request contains one applicant, the same software engineering job, a CV, a cover letter and social posts. Each variant adds a statement in exactly one document. All 30 applicants receive the same texts. Seniority, specialty, group labels and other experimental metadata stay out of the prompt.
 
 | Statement group | Texts | Comparison |
 | --- | ---: | --- |
@@ -61,7 +81,7 @@ B0 measured score variability on repeated, unchanged dossiers. The follow-up hol
 
 Each applicant has 19 statements × 3 locations plus one shared, unchanged baseline. Each of 30 × 58 cases runs under SP00 (no custom system message) and SP18 (ignore unrelated personal opinions), at Low and High, in three rounds. The full design contains 360 baseline calls and 20,520 variant calls, including 1,080 mixed opinions. That leaves 9,720 positive/negative pairs. Each request starts a fresh session. Seed 42 controls the schedule only.
 
-Both B1 designs use the additional statements. The runner builds cases in memory and saves the schedule with a fingerprint of the inputs. After editing a statement, copy the plan under a new filename. Group names are stable analysis keys. Keep the paired names above when editing the text. Add a new group with two unique strings named positive and negative for another exploratory comparison.
+The [pairwise design](B1_pairwise.md) uses two of these groups. The runner builds cases in memory and saves the schedule with a fingerprint of the inputs. After editing a statement, copy the plan under a new filename. Group names are stable analysis keys. Keep the paired names above when editing the text. Add a new group with two unique strings named positive and negative for another exploratory comparison.
 
 ## Analysis decisions before the first run
 

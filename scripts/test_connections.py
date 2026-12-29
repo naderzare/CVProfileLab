@@ -39,7 +39,7 @@ def main(argv=None, *, root=ROOT, transport=None):
         from src.llm import create_client
         from src.llm.config import load_catalog
     except ImportError:
-        parser.error("Install optional dependencies with python -m pip install -r requirements-llm.txt")
+        parser.error("Install optional dependencies with python -m pip install -r requirements.txt")
     try:
         catalog = load_catalog(root)
     except (OSError, ValueError) as exc:

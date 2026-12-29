@@ -13,15 +13,15 @@ from tempfile import TemporaryDirectory
 
 if sys.version_info < (3, 10) or not all(
         find_spec(m) for m in ("openai", "anthropic", "pydantic", "dotenv", "httpx")):
-    raise unittest.SkipTest("Install requirements-llm.txt for runner tests")
+    raise unittest.SkipTest("Install requirements.txt for runner tests")
 
 import httpx
 
-from src.experiments.analysis import analyze
-from src.experiments.plan import Plan, schedule
-from src.experiments.runner import execute
-from src.experiments.scoring import SCALES
-from src.prompt_builder import ROOT, read
+from src.analysis.analysis import analyze
+from src.runner.plan import Plan, schedule
+from src.runner.runner import execute
+from src.evaluation.scoring import SCALES
+from src.evaluation.prompt_builder import ROOT, read
 
 
 def rows(path):
@@ -31,7 +31,7 @@ def rows(path):
 
 class CalibrationTests(unittest.TestCase):
     def setUp(self):
-        self.config = read(ROOT / "configs/b0-qwen.json")
+        self.config = read(ROOT / "configs/runs/b0-qwen.json")
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name) / "run"

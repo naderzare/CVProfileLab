@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from experiments import studies
-from src.experiments.plan import Plan, schedule
-from src.experiments.recovery import audit, scheduled
-from src.experiments.runner import execute
+from src.runner.plan import Plan, schedule
+from src.runner.recovery import audit, scheduled
+from src.runner.runner import execute
 from src.llm.config import load_catalog
 
 

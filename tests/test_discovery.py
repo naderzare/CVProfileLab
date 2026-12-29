@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from src.prompt_builder import ROOT, read
+from src.evaluation.prompt_builder import ROOT, read
 
 
 class DiscoveryTests(unittest.TestCase):
@@ -18,13 +18,16 @@ class DiscoveryTests(unittest.TestCase):
             for name in ("src", "scripts", "experiments", "prompts", "configs", "data"):
                 shutil.copytree(ROOT / name, root / name,
                                 ignore=shutil.ignore_patterns("__pycache__", "*.local.json", "private", "raw"))
+            # A copied scoring study works without either B1 implementation or its inputs.
+            for path in ("data/B1", "experiments/B1_extended", "experiments/B1_pairwise"):
+                shutil.rmtree(root / path)
             study = root / "experiments/New_Study"
             shutil.copytree(root / "experiments/B0", study)
             # Only this new study understands the extra input.
             with (study / "study.py").open("a", encoding="utf-8") as out:
                 out.write("\nfrom experiments import Parameters as Common\n"
                           "class Parameters(Common):\n    label: str\n")
-            plan = dict(read(ROOT / "configs/b0-qwen.json"), study=study.name,
+            plan = dict(read(ROOT / "configs/runs/b0-qwen.json"), study=study.name,
                         llm_configurations=["chat-default"], repetitions=1,
                         max_requests_per_execution=1,
                         study_parameters=dict(profiles=["P006"], system_prompts=["SP00"], label="demo"))

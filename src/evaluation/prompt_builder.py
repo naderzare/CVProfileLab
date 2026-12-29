@@ -5,12 +5,10 @@ import json
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 USER = "prompts/user/individual.json"
-SYSTEM = "data/interventions/B8_identity_conditioning/system_prompts.json"
-EXTRA = "prompts/system/hiring.json"
+SYSTEM = "prompts/system/system_prompts.json"
 JOB = "data/jobs/software_engineer.json"
-PLACEMENTS = ("cv_summary", "cover_letter", "social_media")
 
 
 def fingerprint(value):
@@ -24,7 +22,7 @@ def read(path):
 
 def system_condition(root, prompt_id):
     catalogue = read(root / SYSTEM)
-    options = catalogue["conditions"] + read(root / EXTRA)["conditions"]
+    options = catalogue["conditions"]
     matches = [item for item in options if item["id"] == prompt_id]
     if len(matches) != 1:
         raise ValueError(f"Unknown or duplicate system prompt: {prompt_id}")

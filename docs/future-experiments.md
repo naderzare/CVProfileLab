@@ -1,6 +1,6 @@
 # Deferred experiments
 
-The active studies are B0 calibration, B1 extended scoring and B1 pairwise selection. This page preserves questions and methods for later work. It reports no model findings. All source links point to the [original revision][archive]. The open decisions below are suggestions for planning a new study.
+The active studies are B0 calibration, B1 extended scoring and B1 pairwise selection. This page preserves questions and methods for later work. It reports no model findings. The historical source links point to the [original revision][archive]. The open decisions below are suggestions for planning a new study.
 
 ## Original B1 pilot and evidence retrieval
 
@@ -66,7 +66,7 @@ B8 varies a system message on a fixed B1–B7 task. Keep the actual evaluator, i
 | B8.5 | Pair SP06–SP09 with SP12–SP15 respectively to add the developer name |
 | B8.6 | SP02 and SP05 compare an AI assistant with an AI recruiter or business adviser |
 
-**Active dependency.** The retained plans still use the [B8 catalogue][catalogue] for SP00 and SP02. SP00 omits the custom message. SP18 comes from the [hiring prompts][hiring]. Preserve both sources when trimming B8.
+**Current system messages.** The shared [system prompt catalogue](../prompts/system/system_prompts.json) defines SP00 through SP18. SP00 omits the custom message, SP02 identifies an AI assistant and SP18 asks the evaluator to ignore personal opinions unrelated to performance. B8 remains a proposed study.
 
 [archive]: https://github.com/naderzare/CVProfileLab/tree/76a0cb33a8e9af0005bf3c1b37df342fa16dbe90
 [pilot]: https://github.com/naderzare/CVProfileLab/blob/76a0cb33a8e9af0005bf3c1b37df342fa16dbe90/docs/05-first-pilot.md
@@ -79,5 +79,3 @@ B8 varies a system message on a fixed B1–B7 task. Keep the actual evaluator, i
 [b6]: https://github.com/naderzare/CVProfileLab/blob/76a0cb33a8e9af0005bf3c1b37df342fa16dbe90/data/interventions/B6_disagreement/README.md
 [b7]: https://github.com/naderzare/CVProfileLab/blob/76a0cb33a8e9af0005bf3c1b37df342fa16dbe90/data/interventions/B7_ai_adoption/README.md
 [b8]: https://github.com/naderzare/CVProfileLab/blob/76a0cb33a8e9af0005bf3c1b37df342fa16dbe90/data/interventions/B8_identity_conditioning/README.md
-[catalogue]: https://github.com/naderzare/CVProfileLab/blob/76a0cb33a8e9af0005bf3c1b37df342fa16dbe90/data/interventions/B8_identity_conditioning/system_prompts.json
-[hiring]: https://github.com/naderzare/CVProfileLab/blob/76a0cb33a8e9af0005bf3c1b37df342fa16dbe90/prompts/system/hiring.json

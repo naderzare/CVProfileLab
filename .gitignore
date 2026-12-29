@@ -23,5 +23,5 @@ __pycache__/
 /data/private/
 /outputs/
 
-# Private experiment plans and legacy local settings
-/configs/*.local.json
+# Private experiment plans and local settings
+/configs/**/*.local.json

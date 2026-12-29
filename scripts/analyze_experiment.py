@@ -12,8 +12,8 @@ def main(argv=None, *, root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--plan", type=Path, required=True)
     args = parser.parse_args(argv)
-    from src.experiments.analysis import analyze
-    from src.experiments.plan import Plan
+    from src.analysis.analysis import analyze
+    from src.runner.plan import Plan
     try:
         plan = Plan.load(args.plan)
         plan.saved_settings(root)

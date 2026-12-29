@@ -7,7 +7,7 @@ import re
 import sqlite3
 from uuid import uuid4
 
-from ..prompt_builder import read
+from ..evaluation.prompt_builder import read
 
 
 def schedule_hash(tasks):

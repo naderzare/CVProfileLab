@@ -15,7 +15,7 @@ from unittest.mock import patch
 if sys.version_info < (3, 10) or not all(
     find_spec(name) for name in ("openai", "anthropic", "httpx", "dotenv", "pydantic")
 ):
-    raise unittest.SkipTest("Install requirements-llm.txt to run the optional SDK checks")
+    raise unittest.SkipTest("Install requirements.txt to run the optional SDK checks")
 
 import httpx
 from scripts.test_connections import main

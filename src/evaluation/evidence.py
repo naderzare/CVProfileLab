@@ -2,8 +2,8 @@
 
 from itertools import product
 
-from ..prompt_builder import JOB, USER, read, render_job
-from ..renderer import render
+from .prompt_builder import JOB, USER, read, render_job
+from ..applicants.renderer import render
 from .scoring import SCALES, scoring_prompt
 
 
