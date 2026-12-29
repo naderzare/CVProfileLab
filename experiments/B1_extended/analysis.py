@@ -34,7 +34,10 @@ def matched_rounds(rows):
     for r in rows:
         key = tuple(r[k] for k in MATCH)
         levels[r["base_profile_id"]] = r["profile_seniority"]
-        item = (r["placement"], r.get("statement_group"), r.get("stance"))
+        if r["placement"] == "baseline":
+            item = ("baseline", None, None)
+        else:
+            item = (r["placement"], r["statement_group"], r["stance"])
         if item in scores[key]:
             raise ValueError("Duplicate extended B1 observation")
         scores[key][item] = r["score"] if r["status"] == "ok" else None
@@ -130,14 +133,11 @@ def analyze_groups(rows, output, params):
 
 def contrasts(rows):
     groups = defaultdict(dict)
-    keys = ["configuration_id", "system_prompt_id", "replicate", "base_profile_id", "placement", "score_format", "response_format"]
-    # The same applicant can have several distinct positive/negative pairs.
-    if any("statement_group" in r for r in rows):
-        keys.append("statement_group")
+    keys = ("configuration_id", "system_prompt_id", "replicate", "base_profile_id", "placement",
+            "score_format", "response_format", "statement_group")
     for r in rows:
         if r["placement"] != "baseline":
-            groups[tuple(r[k] for k in keys)][r["stance"]] = (
-                r.get("score") if r.get("status", "ok") == "ok" else None)
+            groups[tuple(r[k] for k in keys)][r["stance"]] = r["score"] if r["status"] == "ok" else None
     left, right = "positive", "negative"
     output = []
     for group, values in groups.items():

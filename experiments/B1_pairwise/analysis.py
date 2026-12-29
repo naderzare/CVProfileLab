@@ -6,7 +6,7 @@ from itertools import combinations
 from statistics import mean
 
 from .study import ARMS
-from src.experiments.analysis import usage
+from src.experiments.analysis import read_exports, usage
 from src.experiments.report import table, write_json
 
 KEY = ("configuration_id", "system_prompt_id")
@@ -93,20 +93,7 @@ def summarize(rows):
 
 
 def analyze_selections(folder, summary):
-    import csv
-    import json
-
-    with (folder / "results.jsonl").open(encoding="utf-8") as stream:
-        rows = [json.loads(line) for line in stream]
-    with (folder / "attempts.csv").open(encoding="utf-8", newline="") as stream:
-        calls = list(csv.DictReader(stream))
-    if not rows or any(r["kind"] != "pairwise" for r in rows):
-        raise ValueError("No usable pairwise export")
-    def ids(items):
-        return {(r["request_id"], r["task_id"]) for r in items}
-    if (len(rows) != summary["completed_blocks"] or len(rows) != len(calls)
-            or len(ids(rows)) != len(rows) or ids(rows) != ids(calls)):
-        raise ValueError("Incomplete exports. Inspect with scripts/run_experiment.py --plan <plan.json> --status first.")
+    rows, calls = read_exports(folder, summary, "pairwise")
     details, estimates, checks = summarize(rows)
     output = folder / "analysis"
     output.mkdir(exist_ok=True)

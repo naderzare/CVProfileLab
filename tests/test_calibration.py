@@ -99,6 +99,42 @@ class CalibrationTests(unittest.TestCase):
             return execute(ROOT, self.folder, plan, schedule(ROOT, plan), env=env,
                            transport=httpx.MockTransport(self.handler), resume=resume)
 
+    def test_analysis_rejects_incomplete_or_mismatched_exports(self):
+        self.run_mock("B0", limit=3)
+        path = self.folder / "results.jsonl"
+        data = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        for altered in (data[:-1], [data[0], data[0], data[2]],
+                        [dict(data[0], request_id="wrong"), *data[1:]]):
+            path.write_text("".join(json.dumps(r) + "\n" for r in altered), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                analyze(self.folder)
+        self.assertFalse((self.folder / "analysis").exists())
+
+    def test_analysis_requires_explicit_scale_status_and_normalization(self):
+        self.run_mock("B0")
+        path = self.folder / "results.jsonl"
+        data = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        row = next(r for r in data if r["score_format"] == "integer_100")
+        row.update(score=82, normalized_score=81 / 99)
+
+        def save():
+            path.write_text("".join(json.dumps(r) + "\n" for r in data), encoding="utf-8")
+
+        for field in ("score_format", "response_format", "normalized_score", "status"):
+            with self.subTest(field=field):
+                value = row.pop(field)
+                save()
+                with self.assertRaisesRegex(ValueError, field):
+                    analyze(self.folder)
+                row[field] = value
+        row["normalized_score"] = 9
+        save()
+        with self.assertRaisesRegex(ValueError, "normalized_score"):
+            analyze(self.folder)
+        row["normalized_score"] = 81 / 99
+        save()
+        self.assertEqual(analyze(self.folder)["valid"], 12)
+
     def test_checkpoint_and_analysis(self):
         self.run_mock("B0", limit=3)
         self.assertEqual(analyze(self.folder)["completed"], 3)

@@ -9,6 +9,7 @@ from statistics import mean, stdev
 
 from experiments import load_study
 from .report import table, write_json
+from .scoring import SCALES
 
 KEYS = ("configuration_id", "system_prompt_id", "score_format", "response_format")
 LEVELS = ("junior", "mid", "senior", "staff", "principal")
@@ -99,28 +100,43 @@ def analyze(folder):
     return module.analyze(folder, summary, module.Parameters.model_validate(plan["study_parameters"]))
 
 
-def analyze_scores(folder, summary, params, effects_fn=None):
-    results, seen = [], set()
+def read_exports(folder, summary, kind):
+    """Each completed task has exactly one result and one attempt, even in a paused run."""
     with (folder / "results.jsonl").open(encoding="utf-8") as stream:
-        for line in stream:
-            row = json.loads(line)
-            if row["kind"] != "hiring":
-                continue
-            if row["task_id"] in seen:
-                raise ValueError("Duplicate score task")
-            seen.add(row["task_id"])
-            row.setdefault("score_format", "integer_10")
-            row.setdefault("response_format", "score_only")
-            if row.get("score") is not None:
-                row.setdefault("normalized_score", (row["score"] - 1) / 9)
-            results.append(row)
-    if not results:
-        raise ValueError("No applicant evaluations recorded yet")
+        rows = [json.loads(line) for line in stream]
     with (folder / "attempts.csv").open(encoding="utf-8", newline="") as stream:
-        calls = [c for c in csv.DictReader(stream) if c["kind"] == "hiring"]
-    for call in calls:
-        call.setdefault("score_format", "integer_10")
-        call.setdefault("response_format", "score_only")
+        calls = list(csv.DictReader(stream))
+    count = summary["completed_blocks"]
+    if not (0 < count <= summary["planned_blocks"] and
+            count == len(rows) == len(calls) == summary["attempts"] == summary["result_rows"]):
+        raise ValueError("Incomplete exports. Check the saved run with --status before analysis.")
+
+    fields = ("task_id", "request_id", "index", "kind", "status", "configuration_id", "system_prompt_id")
+    if kind == "hiring":
+        fields += ("score_format", "response_format")
+    by_task = {call["task_id"]: call for call in calls}
+    seen = set()
+    for row in rows:
+        call = by_task.pop(row.get("task_id"), None)
+        if not call or row.get("request_id") in seen or row.get("kind") != kind:
+            raise ValueError("Unexpected or duplicate task or request in saved exports")
+        for field in fields:
+            if not row.get(field) or str(row[field]) != call.get(field):
+                raise ValueError(f"Missing or inconsistent {field} in results.jsonl or attempts.csv")
+        seen.add(row["request_id"])
+    return rows, calls
+
+
+def analyze_scores(folder, summary, params, effects_fn=None):
+    results, calls = read_exports(folder, summary, "hiring")
+    for row in results:
+        if row["score_format"] not in SCALES or row["response_format"] not in ("score_only", "score_with_reason"):
+            raise ValueError("Unknown score_format or response_format in results.jsonl")
+        if row["status"] == "ok":
+            maximum, schema, _ = SCALES[row["score_format"]]
+            score = schema(score=row.get("score")).score
+            if row.get("normalized_score") != (score - 1) / (maximum - 1):
+                raise ValueError("Missing or inconsistent normalized_score in results.jsonl")
     cost_groups = by_condition(calls, KEYS)
     groups, details = [], []
     for key, rows in sorted(by_condition(results, KEYS).items()):

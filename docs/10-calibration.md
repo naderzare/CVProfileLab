@@ -29,13 +29,15 @@ python scripts/run_experiment.py --plan configs/b0-qwen.json --execute
 Import-Csv outputs/runs/b0-qwen/results.csv | Group-Object configuration_id,score_format,response_format,status | Format-Table Count,Name
 ```
 
-Exit code 3 is expected at the cap. A shuffled prefix may omit some conditions. Inspect scores, efforts, justifications, token counts and response statuses. Only `workers` and `max_requests_per_execution` may change on resume. Set the latter to `null` to allow all remaining calls. Keep the original checkout, inputs, SDK versions, configuration and deployment. Resume skips recorded attempts, including failures. Use the original revision to resume an older run.
+Exit code 3 is expected at the cap. A shuffled prefix may omit some conditions. Inspect scores, efforts, justifications, token counts and response statuses. Only `workers` and `max_requests_per_execution` may change on resume. Set the latter to `null` to allow all remaining calls. Keep the original checkout, inputs, SDK versions, configuration and deployment. Resume skips recorded attempts, including failures.
 
 ```powershell
 python scripts/run_experiment.py --plan configs/b0-qwen.json --resume
 python scripts/analyze_experiment.py --plan configs/b0-qwen.json
 Start-Process .\outputs\runs\b0-qwen\analysis\report.html
 ```
+
+B0 uses only the calibration profiles for its dataset fingerprint. Changes to B1 statements and placements leave the B0 schedule unchanged. The analyzer checks each valid score against its recorded scale and requires the matching normalized value, `(score - 1) / (maximum - 1)`.
 
 B0 has no positive/negative pairs, so zero complete pairs and a null mean difference are expected.
 

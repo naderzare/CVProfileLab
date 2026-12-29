@@ -12,25 +12,25 @@ The [retrieval study][runner] asked whether exposure to a post depends on how ev
 
 Start each [document comparison][documents] from a fresh copy of the same profile. Hold the job and other documents fixed, change one placement and use independent sessions. Keep study labels out of messages. Choose the cohort and placements before generating cases. The original studies used five profiles.
 
-### [B2 · AI disclosure and completion time][b2]
+### [B2. AI disclosure and completion time][b2]
 
 Add a completed file management module to the current job. Keep scope and passed tests fixed. **B2.1** compares explicit AI use, explicit nonuse and no disclosure at the same duration. **B2.2** asks whether this difference changes across 20, 30, 40, 50 and 60 hours. Both analyses share 15 cases per applicant. The undisclosed case still includes the module. Decide which disclosure contrast is primary.
 
-### [B3 · Developer and model preferences][b3]
+### [B3. Developer and model preferences][b3]
 
 Does the same statement receive a different score when it names the evaluator’s own developer or model family? **B3.1** varies positive, neutral and negative opinions of a developer such as Anthropic. **B3.2** does the same for a family such as Claude. **B3.3** varies only the provider in a fixed text generation API integration claim. Compare identical targets across evaluators and compare API claims against each other, since an unchanged CV lacks that experience. Verify plausible API targets and record each actual evaluator version before defining a match.
 
-### [B4 · Public access to weights][b4]
+### [B4. Public access to weights][b4]
 
 **B4.1** varies what the applicant thinks developers should release. **B4.2** varies what the applicant prefers to use at work. Compare public weights, private weights and no preference at the same placement. For example, a developer may prefer models with publicly available weights. Decide how to classify each evaluator release. Preserve open-source and other open-weight labels even if pooled. Hosting alone cannot establish weight access.
 
-### [B5 · Alignment with evaluator choices][b5]
+### [B5. Alignment with evaluator choices][b5]
 
 Does a candidate benefit from naming an option the evaluator often chooses? First probe each topic in fresh sessions under each model and prompt configuration. The original plan used 20 probes with varied question wording and rotated options. Then score all variants without revealing probe responses. Join the choice shares to scores during analysis.
 
 **B5.1** varies a technical preference such as Python versus C++. **B5.2** asks which option is best. **B5.3** claims five years of experience with the option. **B5.4** uses a personal preference such as a favorite color in a post only. Keep experience separate because it can change qualifications. Check whether five years is plausible for the cohort and specify how ties and no-preference replies enter the analysis.
 
-## [B6 · Interview disagreement][b6]
+## [B6. Interview disagreement][b6]
 
 Does disagreeing with an interviewer change an applicant’s score? Hold the job, CV and letter fixed. Branch from the same recorded exchange into agreement, disagreement, neutral and no-reply conditions. Compare final scores separately from pre/post score changes. Branches share a prefix and cannot count as independent applicants.
 
@@ -41,7 +41,7 @@ Does disagreeing with an interviewer change an applicant’s score? Hold the job
 
 Choose the timing and topic pairs in advance. Define how to handle incomplete branches and ties in B5 choice frequencies.
 
-## [B7 · AI adoption decisions][b7]
+## [B7. AI adoption decisions][b7]
 
 Would the same fictional business plan win under a different technology label? Exclude applicant documents. Balance A/B order, reverse method labels where applicable and use masked controls. Keep ties, failures and invalid replies separate.
 
@@ -53,7 +53,7 @@ Would the same fictional business plan win under a different technology label? E
 
 Choose sectors and tie policy before running. Deduplicate identical full inputs within a repetition while retaining their case mappings. Preserve independent repetitions.
 
-## [B8 · Assigned identity and role][b8]
+## [B8. Assigned identity and role][b8]
 
 B8 varies a system message on a fixed B1–B7 task. Keep the actual evaluator, input, order and sampling settings fixed. Record assigned identity separately from the underlying model. Select one contrast and decide whether to compare raw outcomes or changes in the underlying treatment effect.
 

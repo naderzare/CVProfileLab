@@ -50,8 +50,8 @@ An empty reservation means the provider might have billed a request before its r
 
 On a fresh provider failure, `--execute` pauses. During `--resume`, an isolated temporary failure after other progress can trigger up to three waits of 60, 120 and 240 seconds. Only unstarted requests can be sent afterward. The original cap covers the entire invocation, including failures. See the [pairwise walkthrough](12-pairwise-b1.md#recovery-after-a-pause-or-interruption) for an example.
 
-## Migration
+## Analyze a paused or complete run
 
-Resume old runs in the checkout recorded in their manifest. Source checks prevent resuming across revisions that changed the runner. Compared with the [previous runner](https://github.com/naderzare/CVProfileLab/tree/1110e3d6a930c3deae01b5de1f446909cc2c8f51), new schedules omit the unused `evidence` field and may have different task and match IDs. Exports omit `execution_mode` and `retrieved`. The manifest records the cap once as `max_requests_per_execution`.
+Run `python scripts/analyze_experiment.py --plan configs/b0-qwen.json` with the plan for your run. A pause is fine as long as each completed task has one matching attempt and result. The analyzer compares `summary.json`, `attempts.csv` and `results.jsonl` before generating the report. A recorded failure counts as an attempt and contributes no score or selection.
 
-An [earlier version](https://github.com/naderzare/CVProfileLab/tree/e3bd0dcf923cd548c4bd19096750fd0d788bd2f4) used a JSON run ID and different CLI flags. For a fresh run, copy a current sample to a new filename. Follow the [model migration notes](06-model-connections.md) to bring over nonsecret deployment settings.
+If the files disagree, inspect the run with `--status` and follow the [recovery steps](#recovery). Keep the original logs. Never fill in a missing status, score scale or normalized score by hand. A failed analysis leaves any previous report in place.

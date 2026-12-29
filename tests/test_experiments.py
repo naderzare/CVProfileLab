@@ -74,6 +74,13 @@ class TestExperiments(unittest.TestCase):
             self.assertIsNone(error)
             return code
 
+    def test_b0_does_not_depend_on_b1_data(self):
+        plan = Plan(**self.config)
+        before = schedule(self.root, plan)
+        shutil.rmtree(self.root / "data/interventions/B1_ai_attitude")
+        (self.root / "data/interventions/placements.json").unlink()
+        self.assertEqual(schedule(self.root, plan), before)
+
     def test_duplicate_resume_and_repeat(self):
         self.assertEqual(self.cli(), 0)
         self.assertFalse(self.folder.exists())

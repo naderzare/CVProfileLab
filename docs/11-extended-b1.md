@@ -31,7 +31,7 @@ After a transient failure, `--resume` can restart unstarted work a limited numbe
 
 Keep the original checkout, inputs, dependencies, catalog and deployment for resume. After Ctrl+C, allow the export to finish. After a forced close, follow the [B1 recovery steps](12-pairwise-b1.md#recovery-after-a-pause-or-interruption) using the extended plan path. See the [runner guide](08-experiment-runner.md) for the shared workflow.
 
-Analyze a completed run or a clean pause offline.
+Analyze a completed run or a clean pause offline. Each statement needs its group and stance. A recorded failure leaves the comparison incomplete. Missing status or inconsistent score data stops [analysis](08-experiment-runner.md#analyze-a-paused-or-complete-run).
 
 ```powershell
 python scripts/analyze_experiment.py --plan configs/b1-qwen-extended.json

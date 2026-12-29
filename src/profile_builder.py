@@ -19,11 +19,11 @@ def read_inputs(root, directory="data/calibration", *, extended=False):
     """Read the same source set for full and filtered runs, including on Windows."""
     files = {}
     hashes = {}
-    patterns = [directory + "/P*/*.json", ROOT + "placements.json", ROOT + "B1_ai_attitude/societal_impact.json"]
+    patterns = [directory + "/P*/*.json"]
     if extended:
         if not (root / EXTENDED_B1).is_file():
             raise ValueError("Missing extended B1 statements")
-        patterns.append(EXTENDED_B1)
+        patterns.extend([ROOT + "placements.json", ROOT + "B1_ai_attitude/societal_impact.json", EXTENDED_B1])
     for pattern in patterns:
         for path in sorted(root.glob(pattern)):
             name = path.relative_to(root).as_posix()
@@ -75,7 +75,6 @@ def inject(documents, rule, text):
 
 
 def cases(profiles, inputs, revision, experiment, directory="data/calibration"):
-    rules = inputs[ROOT + "placements.json"]
     conditions = list(b1(inputs)) if experiment != "baseline" else []
     for pid, base in profiles.items():
         baseline = "BASE_" + pid
@@ -87,7 +86,7 @@ def cases(profiles, inputs, revision, experiment, directory="data/calibration"):
             yield {"id": baseline, "metadata": meta, "documents": base}
         for condition in conditions:
             docs = deepcopy(base)
-            rule = rules[condition["placement"]]
+            rule = inputs[ROOT + "placements.json"][condition["placement"]]
             path = inject(docs, rule, condition["injected_text"])
             meta = dict(common, **condition, injection_path=path)
             case_id = f"{meta['sub_experiment']}_{pid}_{meta['condition_id']}"
@@ -104,7 +103,7 @@ def calibration_cases(root, experiment, selected=None, *, extended=False):
     if selected:
         profiles = {k: v for k, v in profiles.items() if k in selected}
     revision = dict(dataset_version="calibration-b1-extended-1" if extended else "calibration-1",
-                    source_sha256=digest, git_commit=None)
+                    source_sha256=digest)
     for case in cases(profiles, inputs, revision, experiment, directory):
         meta = case["metadata"]
         info = inputs[meta["profile_dir"] + "/profile.json"]

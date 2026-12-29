@@ -8,6 +8,8 @@ Read the [overview](README.md) and the [method](docs/README.md) for the relevant
 - [Preview, start, inspect or resume a run](.agents/skills/run-experiment/SKILL.md)
 - [Analyze saved results](.agents/skills/analyze-results/SKILL.md)
 
+Use the shared `read_exports` check for single-call study reports. A paused run can be analyzed when the completed tasks match the saved attempts and results.
+
 The [runner guide](docs/08-experiment-runner.md) defines identity and mutable settings. Use the [catalogue guide](docs/06-model-connections.md) for deployments. Preserve existing runs, raw evidence and credentials. Both execution and resume can incur charges. Use offline previews and mock tests for development.
 
 ## Maintain the handoff

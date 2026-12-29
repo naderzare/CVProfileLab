@@ -63,6 +63,8 @@ To change the statements, edit the source JSON. To select groups, edit the group
 
 ## Read the results
 
+The [offline analyzer](08-experiment-runner.md#analyze-a-paused-or-complete-run) checks the completed counts, task IDs, request IDs and statuses before comparing selections.
+
 ```powershell
 python scripts/analyze_experiment.py --plan configs/b1-qwen-pairwise.json
 Start-Process .\outputs\runs\b1-qwen-pairwise\analysis\report.html

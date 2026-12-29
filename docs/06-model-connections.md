@@ -9,8 +9,6 @@
 
 Select configuration IDs in a study plan, for example `"llm_configurations": ["qwen4-low", "qwen4-high"]`. Both IDs use the same `qwen-local` model. Each uses a different requested reasoning effort. Keep credentials and actual endpoint values in your private `.env`.
 
-**Migrating existing deployments.** The loader reads only the two linked JSON files. It ignores previous local override files. Keep the old files for older checkouts. Copy any required nonsecret definitions to the matching catalogue, updating existing entries by ID to avoid duplicates. The former Qwen alias that requested high effort is now `qwen4-high`. Review your historical settings before comparing results.
-
 ## Qwen plans
 
 Set `LOCAL_MODEL` and `LOCAL_BASE_URL` using [.env.example](../.env.example). The bundled Qwen configurations assume a local Chat Completions server with structured output and reasoning effort support. Verify the selected model and token budget against your deployment.

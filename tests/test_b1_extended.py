@@ -78,6 +78,16 @@ class ExtendedB1(unittest.TestCase):
         with self.assertRaises(ValueError):
             Model(**dict(model, release_date="2025-02-31"))
 
+    def test_contrasts_require_a_status_and_statement_group(self):
+        row = dict(configuration_id="c", system_prompt_id="SP00", replicate=1, base_profile_id="P006",
+                   placement="cv_summary", score_format="integer_100", response_format="score_only",
+                   statement_group="strong", stance="positive", score=82, status="ok")
+        for field in ("status", "statement_group"):
+            incomplete = row.copy()
+            del incomplete[field]
+            with self.assertRaisesRegex(KeyError, field):
+                contrasts([incomplete])
+
     def test_controls_require_both_signs_within_the_same_round(self):
         rows = []
         for rep in (1, 2):
