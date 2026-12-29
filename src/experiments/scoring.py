@@ -1,4 +1,4 @@
-"""Shared scoring contracts for B0 and applicant studies B1 through B5."""
+"""Scoring contracts for B0 and extended B1."""
 
 from typing import Annotated, Literal
 
@@ -43,10 +43,6 @@ SCALES = {
 }
 
 
-def scoring_prompt(template, fmt, response, with_job):
-    question = template["job_question" if with_job else "general_question"]
-    if fmt in template:
-        return (question.format(maximum=SCALES[fmt][0]),
-                template[response].format(scale=template[fmt]))
-    # Preserve the original B1-B5 prompt for unmodified plans.
-    return question, template["output"][response]
+def scoring_prompt(template, fmt, response):
+    return (template["job_question"].format(maximum=SCALES[fmt][0]),
+            template[response].format(scale=template[fmt]))

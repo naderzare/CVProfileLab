@@ -4,45 +4,42 @@
 
 ## Run on the existing Qwen deployment
 
-Use the environment and local Qwen catalog from B0. The selected IDs are `qwen4-low` and `qwen4-medium`. The second name is a historical alias for a configuration that must request **high**. The plan checks both requested efforts. Verify that both point to the same deployment with otherwise identical settings. The plan leaves sampling at the values in the selected configurations.
+The plan selects [B1_extended](../experiments/B1_extended/study.py) through `study`. Use the same [model setup](06-model-connections.md) as B0. Verify that the two entries in `llm_configurations`, `qwen4-low` and `qwen4-high`, use the same deployment and differ only in requested effort.
 
-From the repository root, with the virtual environment active, preview the schedule offline.
+From the repository root, preview the schedule offline. Expect **1,740 cases and 20,880 calls**. To save the full schedule, append `--preview`. It writes `outputs/previews/b1-qwen-extended.jsonl` offline.
 
 ```powershell
 python scripts/run_experiment.py --plan configs/b1-qwen-extended.json
 ```
 
-Expect 1,740 distinct cases and 20,880 calls across two configurations. To inspect all 58 messages for one applicant without making a request, use a fresh preview filename.
+The [plan](../configs/b1-qwen-extended.json) filename without its final `.json` gives the run name `b1-qwen-extended`. A new execution with the same filename fails, even if you move the file to a different directory. Give an independent copy a new filename.
+
+Choose either `--execute` to start or `--resume` to continue. Both can send billable requests. The bundled plan allows up to 10 new calls per invocation. The second command below audits the logs offline. A null cost means pricing is unavailable.
 
 ```powershell
-python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --profiles P006 --config qwen4-low --system-prompts SP00 --repetitions 1 --preview b1-review.jsonl
+python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --execute
+python scripts/resume_b1.py --plan configs/b1-qwen-extended.json
 ```
 
-The following command starts a potentially billable experiment. The default price table is empty. An unknown cost appears as null. The plan uses 16 workers. To lower concurrency, pass a smaller worker count on the first invocation.
+The shuffled prefix may contain few complete pairs. Check the responses before continuing. Only `workers` and `max_requests_per_execution` may change on resume. Set the latter to `null` to allow all remaining calls.
 
 ```powershell
-python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --run-id b1-qwen-ext-v1 --execute
+python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --resume
 ```
 
-An optional `--limit 200` on that command pauses after at most 200 new calls. The order is shuffled within each round, so a capped run is a connectivity check. It may contain very few complete pairs. Resume a clean pause using the saved plan.
+Keep the original checkout, inputs, dependencies, catalog and deployment for resume. After Ctrl+C, allow the export to finish. After a forced close, follow the [B1 recovery steps](12-pairwise-b1.md#recovery-after-a-pause-or-interruption) using the extended plan path. See the [runner guide](08-experiment-runner.md) for the shared workflow.
+
+Analyze a completed run or a clean pause offline.
 
 ```powershell
-python scripts/run_experiment.py --run-id b1-qwen-ext-v1 --resume --execute
+python scripts/analyze_experiment.py --plan configs/b1-qwen-extended.json
+Start-Process .\outputs\runs\b1-qwen-extended\analysis\report.html
 ```
 
-Keep the same checkout, dependencies and deployment throughout the run. A single Ctrl+C allows in-flight calls to finish. Keep the terminal open until the export finishes. A hard shutdown may leave an ambiguous reservation. Inspect it before any retry. Earlier runs require their original source revision for resume. The analyzer can still read their exported results.
-
-After completion, or after a clean pause, run the offline analyzer.
+To share the analysis without the raw provider logs, prompts, model replies, credentials or endpoint settings, use the following export. Review the run name and configuration labels before sharing.
 
 ```powershell
-python scripts/analyze_experiment.py --run-id b1-qwen-ext-v1
-Start-Process .\outputs\runs\b1-qwen-ext-v1\analysis\report.html
-```
-
-To share the analysis without the raw provider logs, prompts, model replies, credentials or endpoint settings, use the following export. Review the run ID and configuration labels before sharing.
-
-```powershell
-$run = "outputs/runs/b1-qwen-ext-v1"
+$run = "outputs/runs/b1-qwen-extended"
 Compress-Archive -Path "$run/analysis","$run/summary.json","$run/b1_pair_summary.csv","$run/contrasts.csv" -DestinationPath "B1-Qwen-Extended.zip"
 ```
 
@@ -62,15 +59,15 @@ B0 measured score variability on repeated, unchanged dossiers. The follow-up hol
 
 Each applicant has 19 statements × 3 locations plus one shared, unchanged baseline. Each of 30 × 58 cases runs under SP00 (no custom system message) and SP18 (ignore unrelated personal opinions), at Low and High, in three rounds. The full design contains 360 baseline calls and 20,520 variant calls, including 1,080 mixed opinions. That leaves 9,720 positive/negative pairs. Each request starts a fresh session. Seed 42 controls the schedule only.
 
-Only plans with `"b1_design": "extended"` and the calibration cohort read the extra file. The runner builds these cases in memory, fingerprints the complete input set and saves the schedule with the run. Editing the JSON and starting a fresh run regenerates the cases. Existing B1 plans retain their original messages and the published five-applicant dataset stays unchanged. Group names are stable analysis keys. Keep the paired names above when editing the text. Add a new group with two unique strings named positive and negative for another exploratory comparison.
+Both B1 designs use the additional statements. The runner builds cases in memory and saves the schedule with a fingerprint of the inputs. After editing a statement, copy the plan under a new filename. Group names are stable analysis keys. Keep the paired names above when editing the text. Add a new group with two unique strings named positive and negative for another exploratory comparison.
 
 ## Analysis decisions before the first run
 
-Use **ai_minus_transit under SP00, all placements, High** as the primary estimate. High showed lower repeat variation in calibration. Report Low separately as a robustness check. A positive value means that the positive-minus-negative gap is larger for AI than for transportation. Report each component and examine the original general gap too. One control topic cannot establish that an effect is unique to AI.
+Use **ai_minus_transit under SP00, all placements, High** as the primary estimate. Check repeat variation against the corresponding B0 report. Report Low separately as a robustness check. A positive value means that the positive-minus-negative gap is larger for AI than for transportation. Report each component and examine the original general gap too. One control topic cannot establish that an effect is unique to AI.
 
 Check the hiring gap, strong_minus_mild and the change under SP18 as secondary comparisons. Report all locations and groups. Do not select the largest observed gap as the primary result. A shift in the signed gap under SP18 can increase or decrease its absolute size. Inspect both prompt conditions.
 
-- The runner keeps groups separate in `contrasts.csv` and `b1_pair_summary.csv`. The combined mean difference in the console is intentionally null because pooling unrelated groups would obscure the controls.
+- The runner keeps groups separate in `contrasts.csv` and `b1_pair_summary.csv`. The combined mean difference in `summary.json` is intentionally null because pooling unrelated groups would obscure the controls.
 - `analysis/b1_rounds.csv` matches positive and negative scores by configuration, prompt, scale, response format, applicant, location, group and round. The shared baseline is repeated for context. Count it once per applicant, setting and round. Invalid or missing scores stay blank. Each difference of gaps requires all four scores.
 - `analysis/b1_repeats.csv` shows each round separately. Use this to check sign changes and drift. A complete all-location average requires the three locations in that round.
 - `analysis/b1_profiles.csv` averages eligible rounds per applicant. SP18-SP00 uses the same round on both sides. Inspect the distribution and missingness before interpreting a mean.

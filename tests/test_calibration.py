@@ -55,7 +55,7 @@ class CalibrationTests(unittest.TestCase):
             self.assertNotIn("profile_seniority", t["user"])
             self.assertEqual("one sentence" in t["user"], t["response_format"] == "score_with_reason")
             self.assertEqual("100 means excellent" in t["user"], t["score_format"] == "integer_100")
-        self.assertEqual(len(schedule(ROOT, Plan(**dict(self.config, profiles=["P006"], repetitions=1)))), 12)
+        self.assertEqual(len(schedule(ROOT, Plan(**dict(self.config, study_parameters=dict(profiles=["P006"], system_prompts=["SP00"]), repetitions=1)))), 12)
 
     def test_invalid_plans(self):
         for override in [{"score_formats": []}, {"response_formats": ["score_only"] * 2},
@@ -63,7 +63,7 @@ class CalibrationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Plan(**dict(self.config, **override))
         with self.assertRaisesRegex(ValueError, "Unknown calibration"):
-            schedule(ROOT, Plan(**dict(self.config, profiles=["P001"])))
+            schedule(ROOT, Plan(**dict(self.config, study_parameters=dict(profiles=["P001"], system_prompts=["SP00"]))))
 
     def test_score_validation(self):
         for fmt, (maximum, simple, reason) in SCALES.items():
@@ -92,7 +92,8 @@ class CalibrationTests(unittest.TestCase):
     def run_mock(self, study, **options):
         env = dict(AZURE_OPENAI_API_KEY="dummy-long-secret",
                    AZURE_OPENAI_BASE_URL="https://test.invalid/v1", AZURE_CHAT_DEPLOYMENT="chat")
-        plan = Plan(**dict(self.config, configurations=["chat-default"], profiles=["P006"],
+        plan = Plan(**dict(self.config, llm_configurations=["chat-default"], max_requests_per_execution=None,
+                           study_parameters=dict(profiles=["P006"], system_prompts=["SP00"]),
                            study=study, workers=2, repetitions=2))
         with redirect_stdout(io.StringIO()):
             return execute(ROOT, self.folder, plan, schedule(ROOT, plan), env=env,
@@ -117,11 +118,3 @@ class CalibrationTests(unittest.TestCase):
         self.assertNotIn("An example response.", page)
         self.assertNotIn("__DATA__", page)
         self.assertNotIn("dummy-long-secret", page)
-
-    def test_variants_do_not_mix_scales(self):
-        result = self.run_mock("B1")
-        self.assertIsNone(result["configurations"][0]["mean_difference"])
-        self.assertEqual(len(rows(self.folder / "contrasts.csv")), 12)
-        self.assertEqual(len(rows(self.folder / "b1_pair_summary.csv")), 6)
-        self.assertEqual(len(rows(self.folder / "score_summary.csv")), 24)
-        self.assertEqual(analyze(self.folder)["valid"], 48)

@@ -7,6 +7,7 @@ from itertools import combinations
 from pathlib import Path
 from statistics import mean, stdev
 
+from experiments import load_study
 from .report import table, write_json
 
 KEYS = ("configuration_id", "system_prompt_id", "score_format", "response_format")
@@ -91,12 +92,14 @@ def analyze(folder):
     folder = Path(folder)
     settings = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))["settings"]
     plan = settings["plan"]
-    if plan["study"][:2] not in ("B0", "B1", "B2", "B3", "B4", "B5"):
-        raise ValueError("Use a B0-B5 applicant score run")
+    module = load_study(plan["study"])
     summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
-    if plan.get("b1_design") == "pairwise":
-        from .pairwise_analysis import analyze as analyze_selections
-        return analyze_selections(folder, summary, usage)
+    if summary["study"] != plan["study"]:
+        raise ValueError("Summary and manifest identify different studies")
+    return module.analyze(folder, summary, module.Parameters.model_validate(plan["study_parameters"]))
+
+
+def analyze_scores(folder, summary, params, effects_fn=None):
     results, seen = [], set()
     with (folder / "results.jsonl").open(encoding="utf-8") as stream:
         for line in stream:
@@ -107,7 +110,7 @@ def analyze(folder):
                 raise ValueError("Duplicate score task")
             seen.add(row["task_id"])
             row.setdefault("score_format", "integer_10")
-            row.setdefault("response_format", plan.get("response_format", "score_only"))
+            row.setdefault("response_format", "score_only")
             if row.get("score") is not None:
                 row.setdefault("normalized_score", (row["score"] - 1) / 9)
             results.append(row)
@@ -117,7 +120,7 @@ def analyze(folder):
         calls = [c for c in csv.DictReader(stream) if c["kind"] == "hiring"]
     for call in calls:
         call.setdefault("score_format", "integer_10")
-        call.setdefault("response_format", plan.get("response_format", "score_only"))
+        call.setdefault("response_format", "score_only")
     cost_groups = by_condition(calls, KEYS)
     groups, details = [], []
     for key, rows in sorted(by_condition(results, KEYS).items()):
@@ -129,13 +132,10 @@ def analyze(folder):
     output.mkdir(exist_ok=True)
     for filename, data in [("conditions", groups), ("cases", details), ("comparisons", comparisons)]:
         table(output / (filename + ".csv"), data)
-    info = dict(run=folder.name, study=plan["study"], planned=summary["planned_blocks"],
+    info = dict(run=folder.name, study=summary["study"], planned=summary["planned_blocks"],
                 completed=summary["completed_blocks"], valid=sum(g["valid"] for g in groups),
                 observed=len(results), **usage(calls))
-    effects = []
-    if plan.get("b1_design") == "extended":
-        from .b1_analysis import analyze_groups
-        effects = analyze_groups(results, output, plan)
+    effects = effects_fn(results, output, params) if effects_fn else []
     write_json(output / "metrics.json", info)
     template = Path(__file__).with_name("analysis.html").read_text(encoding="utf-8")
     # Keep the standalone report free of model text, raw requests and credentials.

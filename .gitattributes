@@ -1,3 +1,0 @@
-# Preserve the byte representation checked by the builder on every platform.
-generated/*.jsonl text eol=lf
-generated/manifest.json text eol=lf

@@ -1,9 +1,0 @@
-{
-  "salutation": "Dear hiring team,",
-  "paragraphs": [
-    "I build desktop software for people who are already trying to solve a difficult problem when they open the application. They need to be able to start exploring a file quickly and to stop an expensive operation when they find a better lead.",
-    "While working on a log viewer, I noticed that cancelling a search sometimes took almost as long as finishing it. I traced the delay to a backlog of results waiting to be drawn. We cleared pending batches when the search was cancelled and added a test for starting another search immediately.",
-    "I would be glad to contribute that experience in debugging, performance analysis and desktop interface design to your team."
-  ],
-  "closing": "Thank you for reviewing my application."
-}

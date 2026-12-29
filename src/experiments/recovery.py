@@ -1,4 +1,4 @@
-"""Inspect one-call B1 schedules and reservations while holding the run lock."""
+"""Inspect single-call schedules and reservations while holding the run lock."""
 
 import csv
 import hashlib
@@ -23,14 +23,14 @@ def schedule_hash(tasks):
 
 def scheduled(folder, settings):
     tasks = {}
-    kind = "pairwise" if settings["plan"].get("b1_design") == "pairwise" else "hiring"
+    kind = settings["task_kind"]
 
     def records():
         with (folder / "schedule.jsonl").open(encoding="utf-8-sig") as stream:
             for i, line in enumerate(stream, 1):
                 task = json.loads(line)
                 if task["index"] != i or task["max_calls"] != 1 or task["kind"] != kind:
-                    raise ValueError(f"Unexpected direct B1 schedule at block {i}")
+                    raise ValueError(f"Unexpected direct schedule at block {i}")
                 tasks[i] = task["task_id"]
                 yield task
 
@@ -62,7 +62,8 @@ def check_exports(folder, tasks, logs):
     if not path.exists():
         return True
     info = read(path)
-    if (info["study"] != "B1" or info["planned_blocks"] != len(tasks)
+    study = read(folder / "manifest.json")["settings"]["plan"]["study"]
+    if (info["study"] != study or info["planned_blocks"] != len(tasks)
             or max(info["completed_blocks"], info["attempts"]) > len(logs)):
         raise ValueError("Summary indicates missing logs or a different schedule")
     return stale or min(info["completed_blocks"], info["attempts"]) != len(logs)
@@ -103,7 +104,7 @@ def inspect_logs(folder, tasks, *, prepare=False):
         print("Empty reservations:", ", ".join(p.name for p in empty))
         if not prepare:
             raise ValueError("Ambiguous attempts may already be billed. Inspect before using "
-                             "scripts/resume_b1.py --run-id " + folder.name + " --prepare-retry")
+                             "scripts/resume_b1.py --plan <plan.json> --prepare-retry")
         archive = folder / "interrupted" / uuid4().hex
         archive.mkdir(parents=True)
         for path in empty:

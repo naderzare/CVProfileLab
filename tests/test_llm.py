@@ -46,7 +46,9 @@ class ConnectionTest(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        shutil.copytree(ROOT / "configs", self.root / "configs")
+        (self.root / "configs").mkdir()
+        for name in ("llm_models.json", "llm_configurations.json"):
+            shutil.copy(ROOT / "configs" / name, self.root / "configs")
         self.calls = []
         self.transport = httpx.MockTransport(self.handle)
         self.logs = self.root / "outputs/llm"
@@ -60,7 +62,7 @@ class ConnectionTest(unittest.TestCase):
         return httpx.Response(self.code, json=self.reply, headers={"x-request-id": "test-123"})
 
     def client(self, name, **changes):
-        path = self.root / "configs/configurations.json"
+        path = self.root / "configs/llm_configurations.json"
         data = json.loads(path.read_text())
         next(c for c in data["configurations"] if c["id"] == name).update(changes)
         path.write_text(json.dumps(data))
@@ -214,6 +216,32 @@ class ConnectionTest(unittest.TestCase):
         self.assertIsNone(self.read_log(result)["http_status"])
         self.assertEqual(len(self.calls), 2)
 
+    def test_only_two_catalogues_and_correct_qwen_efforts(self):
+        for old in ("models.local.json", "configurations.local.json"):
+            (self.root / "configs" / old).write_text("ignored")
+        catalog = load_catalog(self.root)
+        self.assertNotIn("qwen4-medium", catalog)
+        for effort in ("low", "high"):
+            name = "qwen4-" + effort
+            model, cfg = catalog[name]
+            self.assertEqual(model.id, "qwen-local")
+            self.assertEqual(cfg.reasoning_effort, effort)
+            self.assertIsNone(cfg.prices_per_million_usd)
+            self.client(name).generate(MESSAGES, ScoreOnly)
+            self.assertEqual(json.loads(self.calls[-1].content)["reasoning_effort"], effort)
+
+    def test_rates_are_local_metadata(self):
+        rates = dict(input=1, output=3, cached=0, cache_write=1.5)
+        client = self.client("chat-default", prices_per_million_usd=rates)
+        self.assertEqual(client.connection.config.prices_per_million_usd.model_dump(), rates)
+        client.generate(MESSAGES, ScoreOnly)
+        self.assertNotIn("prices_per_million_usd", json.loads(self.calls[-1].content))
+        for invalid in ({"input": 1}, dict(rates, cached=-1), dict(rates, output="3"),
+                        dict(rates, other=1), dict(rates, input=float("inf"))):
+            with self.assertRaisesRegex(ValueError, "prices_per_million_usd"):
+                self.client("chat-default", prices_per_million_usd=invalid)
+        self.assertEqual(len(self.calls), 1)
+
     def test_invalid_settings_before_network(self):
         with self.assertRaisesRegex(ValueError, "Missing environment variable"):
             create_client("claude-default", root=self.root, env={})
@@ -221,7 +249,7 @@ class ConnectionTest(unittest.TestCase):
             create_client("chat-default", root=self.root, env={**ENV, "AZURE_OPENAI_BASE_URL": "http://example.test"})
         with self.assertRaisesRegex(ValueError, "JSON mode"):
             self.client("claude-default", output_mode="json_mode")
-        path = self.root / "configs/models.json"
+        path = self.root / "configs/llm_models.json"
         data = json.loads(path.read_text())
         data["models"].append(data["models"][0])
         path.write_text(json.dumps(data))
@@ -320,7 +348,7 @@ class ConnectionTest(unittest.TestCase):
             self.client("chat-default", reasoning_summary="detailed")
 
     def test_grok_chat_summary_and_http_error(self):
-        path = self.root / "configs/models.json"
+        path = self.root / "configs/llm_models.json"
         data = json.loads(path.read_text())
         next(m for m in data["models"] if m["id"] == "azure-chat")["family"] = "Grok"
         path.write_text(json.dumps(data))

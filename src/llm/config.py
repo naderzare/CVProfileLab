@@ -44,9 +44,17 @@ class Model(Settings):
         return value
 
 
+class Rates(Settings):
+    input: float = Field(ge=0)
+    output: float = Field(ge=0)
+    cached: float | None = Field(default=None, ge=0)
+    cache_write: float | None = Field(default=None, ge=0)
+
+
 class Configuration(Settings):
     id: Identifier
     model_id: Identifier
+    prices_per_million_usd: Rates | None = None
     output_mode: Literal["native_schema", "json_mode", "prompt_only", "text"] = "native_schema"
     max_output_tokens: int = Field(default=4096, gt=0)
     temperature: float | None = Field(default=None, ge=0, le=2)
@@ -76,17 +84,10 @@ class Configurations(Settings):
 def load_catalog(root=ROOT):
     folder = Path(root) / "configs"
     try:
-        models = Models.model_validate_json((folder / "models.json").read_bytes()).models
+        models = Models.model_validate_json((folder / "llm_models.json").read_bytes()).models
         configs = Configurations.model_validate_json(
-            (folder / "configurations.json").read_bytes()
+            (folder / "llm_configurations.json").read_bytes()
         ).configurations
-        # Add private deployments or settings without editing the tracked catalogues.
-        local_models = folder / "models.local.json"
-        local_configs = folder / "configurations.local.json"
-        if local_models.exists():
-            models.extend(Models.model_validate_json(local_models.read_bytes()).models)
-        if local_configs.exists():
-            configs.extend(Configurations.model_validate_json(local_configs.read_bytes()).configurations)
     except ValidationError as exc:
         # A malformed config could contain a credential. Never echo its value.
         err = exc.errors(include_input=False)[0]
