@@ -71,6 +71,7 @@ def check_exports(folder, tasks, logs):
 
 def inspect_logs(folder, tasks, *, prepare=False):
     logs, errors, request_ids, empty = {}, {}, set(), []
+    valid = 0
     calls = folder / "calls"
     if calls.is_symlink():
         raise ValueError("Unexpected calls directory link")
@@ -93,10 +94,12 @@ def inspect_logs(folder, tasks, *, prepare=False):
             raise ValueError(f"Call identity or status mismatch at {path}")
         logs[i] = rid
         request_ids.add(rid)
+        valid += record["status"] == "ok"
         if record["status"] == "error":
             errors[rid] = (i, record.get("http_status"), record.get("error"))
     stale = check_exports(folder, tasks, logs)
-    print(f"Saved {len(logs):,}/{len(tasks):,} | errors {len(errors)} | "
+    print(f"Saved {len(logs):,}/{len(tasks):,} ({len(logs)/len(tasks):.1%}) | valid {valid:,} | "
+          f"invalid {len(logs)-valid-len(errors):,} | errors {len(errors):,} | "
           f"empty {len(empty)} | unstarted {len(tasks)-len(logs)-len(empty):,}", flush=True)
     if stale:
         print("Exports lag the logs. Resume will regenerate them from saved responses.")
@@ -104,7 +107,7 @@ def inspect_logs(folder, tasks, *, prepare=False):
         print("Empty reservations:", ", ".join(p.name for p in empty))
         if not prepare:
             raise ValueError("Ambiguous attempts may already be billed. Inspect before using "
-                             "scripts/resume_b1.py --plan <plan.json> --prepare-retry")
+                             "scripts/run_experiment.py --plan <plan.json> --prepare-retry")
         archive = folder / "interrupted" / uuid4().hex
         archive.mkdir(parents=True)
         for path in empty:

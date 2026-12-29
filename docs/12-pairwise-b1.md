@@ -20,21 +20,21 @@ Choose either `--execute` for a new run or `--resume` for an existing run. Both 
 
 ```powershell
 python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --execute
-python scripts/resume_b1.py --plan configs/b1-qwen-pairwise.json
+python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --status
 ```
 
 Check missing or invalid responses, token counts and selected profile IDs. A null cost means pricing is unavailable. Only `workers` and `max_requests_per_execution` may change on resume. The cap applies across all automatic restarts within an invocation. Set it to `null` to authorize all remaining calls. Keep the original checkout, data, catalog, packages and deployment for resume.
 
 ```powershell
-python scripts/resume_b1.py --plan configs/b1-qwen-pairwise.json --resume
+python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --resume
 ```
 
 ## Recovery after a pause or interruption
 
 1. Press Ctrl+C once and allow the export to finish. After a forced close, check that the original process has stopped. Open the same environment and use the same plan filename.
-2. Inspect with `python scripts/resume_b1.py --plan configs/b1-qwen-pairwise.json`. This does not contact a provider. The helper checks the saved schedule, call identities and export references. The runner holds an exclusive lock while dispatching or replaying.
-3. If the audit is clean, use the continue command above. Missing or lagging tables are regenerated from saved logs. Recorded errors and invalid replies remain missing outcomes. They are not sent again. The helper can restart unstarted work after isolated transient failures with delays of 60, 120 and 240 seconds. It stops on repeated failures, no progress or other errors. Use `python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --resume` for a single pass without automatic continuation.
-4. An **empty reservation** can mean a request was billed without a recoverable response. Review the listed indices and provider records. Only if a possible duplicate charge is acceptable, run `python scripts/resume_b1.py --plan configs/b1-qwen-pairwise.json --prepare-retry`. This archives only empty folders under `interrupted/` and sends no requests. Inspect again and then resume separately.
+2. Inspect with `python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --status`. This does not contact a provider. The runner checks the saved schedule, call identities and export references. The runner holds an exclusive lock while dispatching or replaying.
+3. If the audit is clean, use `--resume` with the same plan. The runner rebuilds missing or lagging tables from saved logs. It skips logged errors and invalid replies, which remain missing outcomes. After a transient failure, it can restart unstarted work a limited number of times within the same request cap. It stops on ambiguous reservations without resending them.
+4. An **empty reservation** can mean a request was billed without a recoverable response. Review the listed indices and provider records. Only if a possible duplicate charge is acceptable, run `python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --prepare-retry`. This archives only empty folders under `interrupted/` and sends no requests. Run `--status` again and then use `--resume` separately.
 5. If an export points to a missing log, the schedule differs, or evidence is unreadable or ambiguous, preserve the directory and inspect or restore the original records. Never delete the run to resume it.
 
 ## What varies

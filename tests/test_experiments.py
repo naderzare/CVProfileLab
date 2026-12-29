@@ -60,7 +60,8 @@ class TestExperiments(unittest.TestCase):
     def cli(self, *args, error=None):
         self.path.write_text(json.dumps(self.config))
         stderr = io.StringIO()
-        with redirect_stderr(stderr), redirect_stdout(io.StringIO()):
+        self.stdout = io.StringIO()
+        with redirect_stderr(stderr), redirect_stdout(self.stdout):
             try:
                 code = main(["--plan", str(self.path), *args], root=self.root, env=ENV,
                             transport=self.transport)
@@ -105,6 +106,29 @@ class TestExperiments(unittest.TestCase):
         self.assertEqual(self.cli("--execute"), 0)
         self.assertEqual(len(self.bodies), 12)
         self.assertTrue((self.root / "outputs/runs/repeat.v2/manifest.json").is_file())
+
+    def test_offline_status_and_explicit_recovery(self):
+        self.config["workers"] = 1
+        self.cli("--status", error="No saved manifest")
+        self.cli("--status", "--execute", error="not allowed")
+        self.cli("--prepare-retry", "--resume", error="not allowed")
+        self.assertEqual(self.cli("--execute"), 3)
+        saved = (self.folder / "manifest.json").read_bytes()
+        self.assertEqual(self.cli("--status"), 0)
+        self.assertIn("Saved 1/6 (16.7%) | valid 1 | invalid 0 | errors 0", self.stdout.getvalue())
+        empty = self.folder / "calls/0000002-001"
+        empty.mkdir()
+        self.cli("--status", error="--prepare-retry")
+        self.cli("--resume", error="Ambiguous")
+        self.assertTrue(empty.exists())
+        self.assertEqual(self.cli("--prepare-retry"), 0)
+        self.assertEqual(len(list((self.folder / "interrupted").glob("*/0000002-001"))), 1)
+        self.assertEqual(self.cli("--status"), 0)
+        self.assertIn("unstarted 5", self.stdout.getvalue())
+        self.assertEqual(saved, (self.folder / "manifest.json").read_bytes())
+        self.assertEqual(len(self.bodies), 1)
+        self.assertEqual(self.cli("--resume"), 3)
+        self.assertEqual(len(self.bodies), 2)
 
     def test_no_overrides_or_missing_resume(self):
         for option in ("--workers", "--limit", "--seed", "--run-id", "--study", "--config"):
@@ -157,7 +181,7 @@ class TestExperiments(unittest.TestCase):
 
         def attempt():
             try:
-                execute(self.root, self.folder, plan, tasks, limit=1, transport=self.transport, env=ENV)
+                execute(self.root, self.folder, plan, tasks, transport=self.transport, env=ENV)
                 return "created"
             except FileExistsError as exc:
                 self.assertEqual(Path(exc.filename), self.folder)

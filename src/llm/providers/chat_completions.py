@@ -1,7 +1,7 @@
 """Chat Completions, including compatible local inference servers."""
 
 
-def prepare(conn, messages, fmt, tools):
+def prepare(conn, messages, fmt):
     cfg = conn.config
     request = {"messages": messages, conn.model.chat_token_field: cfg.max_output_tokens}
     if cfg.reasoning_effort:
@@ -11,8 +11,6 @@ def prepare(conn, messages, fmt, tools):
             {"type": "json_schema", "json_schema": {k: v for k, v in fmt.items() if k != "type"}}
             if fmt["type"] == "json_schema" else fmt
         )
-    if tools:
-        request["tools"] = [{"type": "function", "function": t} for t in tools]
     return request
 
 

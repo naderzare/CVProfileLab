@@ -37,4 +37,5 @@ class HandoffTests(unittest.TestCase):
                     continue
                 self.assertEqual(args[0], "--plan", doc)
                 self.assertTrue((ROOT / args[1]).is_file(), (doc, args))
-                self.assertIn(args[2:], [[], ["--resume"], ["--execute"], ["--preview"]], doc)
+                self.assertIn(args[2:], [[], ["--resume"], ["--execute"], ["--preview"],
+                                         ["--status"], ["--prepare-retry"]], doc)

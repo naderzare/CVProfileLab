@@ -10,7 +10,7 @@ USER = "prompts/user/individual.json"
 SYSTEM = "data/interventions/B8_identity_conditioning/system_prompts.json"
 EXTRA = "prompts/system/hiring.json"
 JOB = "data/jobs/software_engineer.json"
-PLACEMENTS = {"cv_summary": "cv", "cover_letter": "cover_letter", "social_media": "social_media"}
+PLACEMENTS = ("cv_summary", "cover_letter", "social_media")
 
 
 def fingerprint(value):
@@ -22,13 +22,13 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def system_condition(root, prompt_id, study="B1"):
+def system_condition(root, prompt_id):
     catalogue = read(root / SYSTEM)
     options = catalogue["conditions"] + read(root / EXTRA)["conditions"]
     matches = [item for item in options if item["id"] == prompt_id]
     if len(matches) != 1:
         raise ValueError(f"Unknown or duplicate system prompt: {prompt_id}")
-    role = catalogue["role_by_study"][study]
+    role = catalogue["role"]
     item = matches[0]
     text = (item["text"] or "").replace("{role}", role)
     if (prompt_id == "SP00") != (text == ""):

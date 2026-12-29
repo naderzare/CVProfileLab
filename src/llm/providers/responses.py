@@ -1,7 +1,7 @@
 """Responses uses input items, a nested output format and separate reasoning items."""
 
 
-def prepare(conn, messages, fmt, tools):
+def prepare(conn, messages, fmt):
     cfg = conn.config
     request = {"max_output_tokens": cfg.max_output_tokens, "store": False}
     # Keep the experiment's leading system instruction separate on every turn.
@@ -10,8 +10,7 @@ def prepare(conn, messages, fmt, tools):
         request["instructions"] = messages[0]["content"]
         messages = messages[1:]
 
-    # Some gateways require explicit input item types. Preserve native tool
-    # calls, outputs and reasoning items when replaying a conversation.
+    # Give role-based messages an explicit item type without mutating the input.
     request["input"] = [
         dict(item, type="message") if "role" in item and "type" not in item else item
         for item in messages
@@ -21,9 +20,6 @@ def prepare(conn, messages, fmt, tools):
         request["reasoning"] = {k: v for k, v in reasoning.items() if v is not None}
     if fmt:
         request["text"] = {"format": fmt}
-    if tools:
-        request["include"] = ["reasoning.encrypted_content"]
-        request["tools"] = [dict(t, type="function") for t in tools]
     return request
 
 

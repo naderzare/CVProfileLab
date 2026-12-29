@@ -67,13 +67,7 @@ python scripts/test_connections.py --config responses-default
 
 The probe asks for a fixed score of 7 in JSON, or OK in text mode. It uses no applicant records. Exit code 0 means the expected reply was received. A failed check can indicate missing settings, authentication problems, unsupported parameters, an unexpected reply or an invalid score. Inspect the recorded status and error before retrying.
 
-An optional tool check **replaces** the score probe for that invocation. It requests one synthetic tool call and never executes it.
-
-```sh
-python scripts/test_connections.py --config chat-default --tool
-```
-
-Only `--all` tries every configuration, including effort variants. The default invocation without arguments is offline. A successful synthetic check does not establish support for other tools, modes or reasoning settings.
+Only `--all` tries every configuration, including effort variants. The default invocation without arguments is offline. A successful synthetic check does not establish support for other output modes or reasoning settings.
 
 ## Pick one output contract
 
@@ -101,13 +95,13 @@ def check_one_score():
     return result.parsed.score if result.status == "ok" else result.status
 ```
 
-Calling this example sends one live request. Keep identifiers and analysis fields in `context`. They stay out of model messages. For a study, record the case ID, source fingerprint, run revision, prompt ID and repetition there. Include a single leading system message when needed. Claude places that message in its separate system field. Responses sends a leading text system message as `instructions` and labels role-based input items with `"type": "message"`. SP00 omits `instructions`. The adapter preserves native reasoning, function call and tool output items across turns. Chat Completions keeps the system message in the message list.
+Calling this example sends one live request. Keep identifiers and analysis fields in `context`. They stay out of model messages. For a study, record the case ID, source fingerprint, run revision, prompt ID and repetition there. Include a single leading system message when needed. Claude places that message in its separate system field. Responses sends a leading text system message as `instructions` and labels role-based input items with `"type": "message"`. SP00 omits `instructions`. Chat Completions keeps the system message in the message list.
 
-## Reasoning and tool calls
+## Reasoning and unexpected replies
 
 - A null temperature, top-p or effort leaves that parameter out. The server may apply its own defaults. Explicit zero temperature is preserved.
 - Responses maps `reasoning_effort` and optional `reasoning_summary` to the reasoning object. Chat Completions uses `reasoning_effort`. Claude maps effort to adaptive thinking or accepts a separate manual `thinking_budget_tokens` below the output limit. The two Claude settings are mutually exclusive. Verify the selected deployment supports the requested settings. Effort names do not imply equal compute across vendors.
-- Pass `tools` as a list of function definitions containing `name`, `description` and `parameters` (a JSON Schema object). The adapters translate these definitions. A tool request returns `tool_call` and the received call blocks. No execution loop runs here. Follow-up tool histories use the selected API's native message format.
+- The client sends no tool definitions. If the provider unexpectedly requests a tool, the client records the request in `tool_calls` and treats a completed tool reply as `tool_call`. It never executes a tool, retries the request or counts that reply as a score.
 - The client saves only reasoning fields the provider returns. An empty list cannot tell us whether a model used internal reasoning.
 
 ## Provider summaries

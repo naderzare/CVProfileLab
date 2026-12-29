@@ -61,8 +61,8 @@ class LLMClient:
         self.transport = transport  # Optional HTTP transport for offline integration tests.
 
     def generate(self, messages, response_schema: type[BaseModel] | None = None, *,
-                 tools=None, context=None) -> LLMResult:
-        """Send exactly one turn. The caller controls prompt text and tool continuations."""
+                 context=None) -> LLMResult:
+        """Send one request and validate the returned text."""
         conn = self.connection
         cfg = conn.config
         mode = cfg.output_mode
@@ -73,7 +73,7 @@ class LLMClient:
         api = conn.model.api_type
         adapter = ADAPTERS[api]
         fmt = output_format(mode, response_schema)
-        request = adapter.prepare(conn, messages, fmt, tools)
+        request = adapter.prepare(conn, messages, fmt)
         request["model"] = conn.deployment
         for key in ("temperature", "top_p"):
             value = getattr(cfg, key)

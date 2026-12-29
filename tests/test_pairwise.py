@@ -16,7 +16,6 @@ if not all(find_spec(m) for m in ("openai", "anthropic", "httpx", "dotenv", "pyd
 
 import httpx
 
-from scripts import resume_b1
 from src.experiments.analysis import analyze
 from experiments.B1_pairwise.study import Selection, ARMS
 from src.experiments.plan import Plan, schedule
@@ -56,7 +55,8 @@ class Pairwise(unittest.TestCase):
 
     def submit(self, resume=False, limit=None):
         with redirect_stdout(io.StringIO()):
-            return execute(ROOT, self.folder, self.plan, self.tasks, resume=resume, limit=limit,
+            plan = self.plan.model_copy(update={"max_requests_per_execution": limit})
+            return execute(ROOT, self.folder, plan, self.tasks, resume=resume,
                            env=dict(AZURE_OPENAI_API_KEY="offline-secret", AZURE_CHAT_DEPLOYMENT="mock",
                                     AZURE_OPENAI_BASE_URL="https://test.invalid/v1"),
                            transport=httpx.MockTransport(self.send))
@@ -177,18 +177,31 @@ class Pairwise(unittest.TestCase):
     def test_restarts_keep_total_cap(self):
         self.submit(limit=1)
         self.bad = {3: 500}
-        def dispatch(root, folder, plan, work, *, resume, limit):
-            return self.submit(resume, limit)
-        with patch.object(resume_b1, "dispatch", side_effect=dispatch), patch.object(
-                resume_b1, "schedule", return_value=self.tasks), patch.object(
-                resume_b1.time, "sleep") as sleep, redirect_stdout(io.StringIO()):
-            capped = self.plan.model_copy(update={"max_requests_per_execution": 6})
-            self.assertEqual(resume_b1.run(self.root, capped, True), 3)
+        with patch("src.experiments.runner.time.sleep") as sleep:
+            self.assertEqual(self.submit(True, limit=6)["completed_blocks"], 7)
             sleep.assert_called_once_with(60)
         self.assertEqual(len(self.calls), 7)
         self.assertEqual(len(self.check()[1]), 1)
         self.submit(True)
         self.assertEqual(len(self.calls), 26)
+
+    def test_resume_stops_after_three_restarts(self):
+        self.submit(limit=1)
+        self.bad = {i: 503 for i in (3, 5, 7, 9)}
+        with patch("src.experiments.runner.time.sleep") as sleep:
+            self.assertEqual(self.submit(True)["completed_blocks"], 9)
+            self.assertEqual([call.args[0] for call in sleep.call_args_list], [60, 120, 240])
+        self.assertEqual(len(self.calls), 9)
+        self.assertEqual(len(self.check()[1]), 4)
+
+    def test_no_restart_without_progress_or_on_permanent_error(self):
+        self.bad = {2: 500, 3: 503, 5: 401}
+        with patch("src.experiments.runner.time.sleep") as sleep:
+            self.assertEqual(self.submit()["completed_blocks"], 2)
+            self.assertEqual(self.submit(True)["completed_blocks"], 3)
+            self.assertEqual(self.submit(True)["completed_blocks"], 5)
+            sleep.assert_not_called()
+        self.assertEqual(len(self.calls), 5)
 
     def test_lock_and_tamper(self):
         self.submit(limit=1)

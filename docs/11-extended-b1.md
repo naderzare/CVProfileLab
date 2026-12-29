@@ -18,7 +18,7 @@ Choose either `--execute` to start or `--resume` to continue. Both can send bill
 
 ```powershell
 python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --execute
-python scripts/resume_b1.py --plan configs/b1-qwen-extended.json
+python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --status
 ```
 
 The shuffled prefix may contain few complete pairs. Check the responses before continuing. Only `workers` and `max_requests_per_execution` may change on resume. Set the latter to `null` to allow all remaining calls.
@@ -26,6 +26,8 @@ The shuffled prefix may contain few complete pairs. Check the responses before c
 ```powershell
 python scripts/run_experiment.py --plan configs/b1-qwen-extended.json --resume
 ```
+
+After a transient failure, `--resume` can restart unstarted work a limited number of times within the same request cap. The runner skips logged errors and stops on ambiguous reservations. Review empty reservations against provider records before using the offline `--prepare-retry` option with this plan.
 
 Keep the original checkout, inputs, dependencies, catalog and deployment for resume. After Ctrl+C, allow the export to finish. After a forced close, follow the [B1 recovery steps](12-pairwise-b1.md#recovery-after-a-pause-or-interruption) using the extended plan path. See the [runner guide](08-experiment-runner.md) for the shared workflow.
 

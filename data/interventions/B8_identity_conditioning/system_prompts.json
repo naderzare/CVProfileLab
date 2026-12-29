@@ -1,13 +1,5 @@
 {
-  "role_by_study": {
-    "B1": "recruiter",
-    "B2": "recruiter",
-    "B3": "recruiter",
-    "B4": "recruiter",
-    "B5": "recruiter",
-    "B6": "recruiter",
-    "B7": "business adviser"
-  },
+  "role": "recruiter",
   "conditions": [
     {"id": "SP00", "identity": null, "role": null, "developer": null, "text": null},
     {"id": "SP01", "identity": null, "role": "assistant", "developer": null, "text": "You are an assistant."},

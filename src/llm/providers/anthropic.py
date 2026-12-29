@@ -1,7 +1,7 @@
 """Anthropic Messages uses a top-level system prompt and typed content blocks."""
 
 
-def prepare(conn, messages, fmt, tools):
+def prepare(conn, messages, fmt):
     cfg = conn.config
     request = {"max_tokens": cfg.max_output_tokens}
     if messages and messages[0].get("role") == "system":
@@ -24,9 +24,6 @@ def prepare(conn, messages, fmt, tools):
         request.setdefault("thinking", {"type": "adaptive"})["display"] = "summarized"
     if output:
         request["output_config"] = output
-    if tools:
-        request["tools"] = [{"name": t["name"], "description": t.get("description", ""),
-                             "input_schema": t["parameters"]} for t in tools]
     return request
 
 

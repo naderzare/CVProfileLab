@@ -1,13 +1,10 @@
 """Scoring contracts for B0 and extended B1."""
 
-from typing import Annotated, Literal
+from typing import Annotated
 
 from pydantic import Field, WithJsonSchema, field_validator
 
 from ..llm import ScoreOnly, ScoreWithReason
-
-ScoreFormat = Literal["integer_10", "decimal_10", "integer_100"]
-ResponseFormat = Literal["score_only", "score_with_reason"]
 
 
 class Hundred(ScoreOnly):

@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT))
 
 from experiments import studies
 from src.experiments.plan import Plan, schedule
+from src.experiments.recovery import audit, scheduled
 from src.experiments.runner import execute
 from src.llm.config import load_catalog
 
@@ -24,11 +25,21 @@ def main(argv=None, *, root=ROOT, transport=None, env=None):
     mode.add_argument("--execute", action="store_true", help="Start a new run")
     mode.add_argument("--resume", action="store_true", help="Continue an existing run")
     mode.add_argument("--preview", action="store_true", help="Save the offline schedule under outputs/previews/")
+    mode.add_argument("--status", action="store_true", help="Inspect saved progress offline")
+    mode.add_argument("--prepare-retry", action="store_true",
+                      help="Archive empty reservations offline. A later resume may incur duplicate charges")
     args = parser.parse_args(argv)
     resume_cmd = f'python scripts/run_experiment.py --plan "{args.plan}" --resume'
     try:
         plan = Plan.load(args.plan)
         folder = plan.folder(root)
+        if args.status or args.prepare_retry:
+            tasks = scheduled(folder, plan.saved_settings(root))
+            print(f"{plan.run_id} | {plan.study} | Offline only. No requests sent.")
+            _, errors, _ = audit(folder, tasks, prepare=args.prepare_retry)
+            for index, http, error in sorted(errors.values()):
+                print(f"Recorded error at {index}: HTTP={http} {error}")
+            return 0
         duplicate = (f"Run '{plan.run_id}' already exists. To continue unfinished work, run {resume_cmd}. "
                      "For an independent run, copy the plan to a new filename.")
         if args.resume:

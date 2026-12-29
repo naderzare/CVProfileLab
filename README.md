@@ -36,9 +36,10 @@ python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --resume
 
 Each example caps new requests at **10 per invocation**. On resume, only `workers` and `max_requests_per_execution` may change. Set the latter to `null` only to authorize all remaining requests. Read the [runner guide](docs/08-experiment-runner.md) for the exact rules.
 
-Analyze a paused or finished run offline.
+Check progress and analyze a paused or finished run offline. If the status check reports an empty reservation, [review the recovery steps](docs/08-experiment-runner.md#recovery) before continuing.
 
 ```sh
+python scripts/run_experiment.py --plan configs/b1-qwen-pairwise.json --status
 python scripts/analyze_experiment.py --plan configs/b1-qwen-pairwise.json
 ```
 

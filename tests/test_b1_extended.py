@@ -125,7 +125,8 @@ class ExtendedB1(unittest.TestCase):
             args = dict(env=dict(AZURE_OPENAI_API_KEY="example-secret", AZURE_CHAT_DEPLOYMENT="mock",
                                  AZURE_OPENAI_BASE_URL="https://test.invalid/v1"),
                         transport=httpx.MockTransport(handler))
-            execute(ROOT, folder, plan, tasks, limit=4, **args)
+            capped = plan.model_copy(update={"max_requests_per_execution": 4})
+            execute(ROOT, folder, capped, tasks, **args)
             self.assertEqual(analyze(folder)["completed"], 4)
             result = execute(ROOT, folder, plan, tasks, resume=True, **args)
             self.assertEqual(len(requests), 58)

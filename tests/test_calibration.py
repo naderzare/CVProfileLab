@@ -89,15 +89,15 @@ class CalibrationTests(unittest.TestCase):
             "choices": [{"message": {"role": "assistant", "content": json.dumps(result)}}],
             "usage": {"prompt_tokens": 30, "completion_tokens": 12}})
 
-    def run_mock(self, study, **options):
+    def run_mock(self, study, *, limit=None, resume=False):
         env = dict(AZURE_OPENAI_API_KEY="dummy-long-secret",
                    AZURE_OPENAI_BASE_URL="https://test.invalid/v1", AZURE_CHAT_DEPLOYMENT="chat")
-        plan = Plan(**dict(self.config, llm_configurations=["chat-default"], max_requests_per_execution=None,
+        plan = Plan(**dict(self.config, llm_configurations=["chat-default"], max_requests_per_execution=limit,
                            study_parameters=dict(profiles=["P006"], system_prompts=["SP00"]),
                            study=study, workers=2, repetitions=2))
         with redirect_stdout(io.StringIO()):
             return execute(ROOT, self.folder, plan, schedule(ROOT, plan), env=env,
-                           transport=httpx.MockTransport(self.handler), **options)
+                           transport=httpx.MockTransport(self.handler), resume=resume)
 
     def test_checkpoint_and_analysis(self):
         self.run_mock("B0", limit=3)

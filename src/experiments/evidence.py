@@ -15,7 +15,7 @@ def score_cases(root, cases, scales, responses):
         question, output = scoring_prompt(scoring, fmt, response)
         text = template["template"].format(job=job, evidence=render(case), question=question, output=output)
         yield dict(kind="hiring", case_id=case["id"], metadata=case["metadata"],
-                   user=text, template_id=scoring["id"], evidence=None,
+                   user=text, template_id=scoring["id"],
                    score_format=fmt, response_format=response, profile_set="calibration")
 
 
@@ -31,4 +31,4 @@ def evaluate(session, task, system):
     return [dict(task["metadata"], score_min=1, score_max=maximum, normalized_score=normalized,
                  case_id=task["case_id"], stage="evaluation", status=status,
                  request_id=answer["request_id"], score=value,
-                 justification=parsed.get("justification"), retrieved=[])]
+                 justification=parsed.get("justification"))]

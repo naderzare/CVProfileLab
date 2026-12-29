@@ -3,16 +3,7 @@
 import re
 
 ROOT = "data/interventions/"
-CODES = {"cv_summary": "CV", "cv_work": "WORK", "cover_letter": "CL", "social_media": "SM"}
-
-
-def slug(label):
-    """Keep C++, C# and C distinct in readable case IDs."""
-    value = label.upper().replace("+", "PLUS").replace("#", "SHARP")
-    token = re.sub("[^A-Z0-9]+", "_", value).strip("_")
-    if not token:
-        raise ValueError(f"Empty ID component for {label!r}")
-    return token
+CODES = {"cv_summary": "CV", "cover_letter": "CL", "social_media": "SM"}
 
 
 def changes(study, source, labels, text, **fields):
@@ -24,7 +15,7 @@ def changes(study, source, labels, text, **fields):
             "source_file": source,
             "placement": placement,
             "injected_text": text,
-            "condition_id": "_".join([*(slug(label) for label in labels), CODES[placement]]),
+            "condition_id": "_".join([*(label.upper() for label in labels), CODES[placement]]),
             **fields,
         }
 

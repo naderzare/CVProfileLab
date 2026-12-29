@@ -3,6 +3,7 @@
 import json
 import sqlite3
 import subprocess
+import time
 from collections import defaultdict
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timezone
@@ -40,11 +41,11 @@ def identity(folder, clients, plan, tasks):
                 source_hash=fingerprint(source), schedule_hash=schedule_hash(tasks))
 
 
-def init(folder, root, clients, plan, tasks, resume, limit):
+def init(folder, root, clients, plan, tasks, resume):
     manifest = folder / "manifest.json"
     settings = identity(folder, clients, plan, tasks)
     event = dict(time_utc=datetime.now(timezone.utc).isoformat(), action="resume" if resume else "execute",
-                 **plan.model_dump(include=MUTABLE_ON_RESUME), dispatch_cap=limit)
+                 **plan.model_dump(include=MUTABLE_ON_RESUME))
     if resume:
         data = read(manifest)
         if data["settings"] != settings:
@@ -67,15 +68,19 @@ def init(folder, root, clients, plan, tasks, resume, limit):
 
 
 class Run:
-    def __init__(self, folder, clients, plan, commit, limit):
+    def __init__(self, folder, clients, plan, commit):
         self.folder, self.clients, self.plan = folder, clients, plan
-        self.commit, self.limit = commit, limit
+        self.commit, self.limit = commit, plan.max_requests_per_execution
         self.lock, self.stop = Lock(), Event()
         self.sent, self.attempts, self.completed = 0, [], {}
+        self.new_errors = []
+
+    def at_cap(self):
+        return self.limit is not None and self.sent >= self.limit
 
     def reserve(self, path):
         with self.lock:
-            if self.stop.is_set() or (self.limit is not None and self.sent >= self.limit):
+            if self.stop.is_set() or self.at_cap():
                 raise Paused()
             # A crash after dispatch can make the billing state unknowable. Never resend blindly.
             path.mkdir(parents=True, exist_ok=False)
@@ -98,7 +103,7 @@ class Session:
             temperature=conn.config.temperature, top_p=conn.config.top_p,
             reasoning_effort=conn.config.reasoning_effort, thinking_budget_tokens=conn.config.thinking_budget_tokens,
             planned_repetitions=self.plan.repetitions,
-            kind=task["kind"], execution_mode="direct",
+            kind=task["kind"],
             assigned_identity=task["system"]["identity"], assigned_role=task["system"]["role"],
             assigned_developer=task["system"]["developer"], run_commit=run.commit)
 
@@ -111,7 +116,7 @@ class Session:
         if self.step > t["max_calls"]:
             raise RuntimeError("Block exceeded its declared call bound")
         path = run.folder / "calls" / f"{t['index']:07}-{self.step:03}"
-        key = fingerprint([messages, None, schema.__name__, labels])
+        key = fingerprint([messages, schema.__name__, labels])
         fresh = not path.exists()
         if fresh:
             run.reserve(path)
@@ -134,6 +139,7 @@ class Session:
             latency_ms=record["latency_ms"], **labels, **metrics))
         # A fresh provider failure pauses dispatch. Previously logged failures remain evidence.
         if fresh and record["status"] == "error":
+            run.new_errors.append((record.get("http_status"), record.get("error")))
             run.stop.set()
         return record
 
@@ -173,11 +179,35 @@ def batch(run, tasks):
                 run.stop.set()
 
 
-def execute(root, folder, plan, tasks, *, resume=False, limit=None, transport=None, env=None):
-    # The recovery helper can lower the remaining budget, never raise the JSON cap.
-    cap = plan.max_requests_per_execution
-    if cap is not None:
-        limit = cap if limit is None else min(limit, cap)
+def transient(http, error):
+    return http in {408, 500, 502, 503, 504} or (
+        http is None and error in {"APIConnectionError", "APITimeoutError"})
+
+
+def run_phases(run, tasks, resume):
+    # Keep the lock, completed rows and request counter across all pauses.
+    phases = defaultdict(list)
+    for task in tasks:
+        phases[task["replicate"]].append(task)
+    for delay in ((0, 60, 120, 240) if resume else (0,)):
+        if delay:
+            print(f"Transient failure. Continuing unstarted work in {delay}s. Ctrl+C to stop.", flush=True)
+            time.sleep(delay)
+        start = run.sent
+        run.new_errors.clear()
+        run.stop.clear()
+        for _, phase in sorted(phases.items()):
+            batch(run, (task for task in phase if task["index"] not in run.completed))
+            if run.stop.is_set() or any(task["index"] not in run.completed for task in phase):
+                break
+        errors = run.new_errors
+        if not errors or len(run.completed) == len(tasks) or run.at_cap():
+            return
+        if len(errors) >= 3 or len(errors) == run.sent - start or not all(transient(*e) for e in errors):
+            return
+
+
+def execute(root, folder, plan, tasks, *, resume=False, transport=None, env=None):
     clients = {cfg: create_client(cfg, root=root, transport=transport, env=env)
                for cfg in plan.llm_configurations}
     if any(c.connection.config.output_mode == "text" for c in clients.values()):
@@ -192,16 +222,10 @@ def execute(root, folder, plan, tasks, *, resume=False, limit=None, transport=No
     lock = sqlite3.connect(folder / "run.lock", timeout=0)
     try:
         lock.execute("BEGIN EXCLUSIVE")
-        commit = init(folder, root, clients, plan, tasks, resume, limit)
-        run = Run(folder, clients, plan, commit, limit)
-        phases = defaultdict(list)
-        for task in tasks:
-            phases[task["replicate"]].append(task)
+        commit = init(folder, root, clients, plan, tasks, resume)
+        run = Run(folder, clients, plan, commit)
         try:
-            for rep, phase in sorted(phases.items()):
-                batch(run, phase)
-                if any(t["index"] not in run.completed for t in phase) or run.stop.is_set():
-                    break
+            run_phases(run, tasks, resume)
         except KeyboardInterrupt:
             export(folder, plan, tasks, run.completed, run.attempts)
             raise

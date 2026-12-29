@@ -106,7 +106,7 @@ def analyze_selections(folder, summary):
         return {(r["request_id"], r["task_id"]) for r in items}
     if (len(rows) != summary["completed_blocks"] or len(rows) != len(calls)
             or len(ids(rows)) != len(rows) or ids(rows) != ids(calls)):
-        raise ValueError("Incomplete exports. Audit with scripts/resume_b1.py first.")
+        raise ValueError("Incomplete exports. Inspect with scripts/run_experiment.py --plan <plan.json> --status first.")
     details, estimates, checks = summarize(rows)
     output = folder / "analysis"
     output.mkdir(exist_ok=True)

@@ -8,31 +8,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-def probe(client, tool=False):
+def probe(client):
     from src.llm import ScoreOnly
 
     is_text = client.connection.config.output_mode == "text"
-    if tool:
-        prompt = "Call connection_probe once with no arguments. Do not answer with JSON text."
-        tools = [{"name": "connection_probe", "description": "Test tool selection.",
-                  "parameters": {"type": "object", "properties": {}, "additionalProperties": False}}]
-    else:
-        tools = None
-        prompt = 'Return only the word OK.' if is_text else 'Return only this JSON object: {"score": 7}'
+    prompt = 'Return only the word OK.' if is_text else 'Return only this JSON object: {"score": 7}'
     result = client.generate([{"role": "user", "content": prompt}],
-                             None if is_text else ScoreOnly, tools=tools,
-                             context={"purpose": "tool_test" if tool else "connection_test"})
-    if tool:
-        calls = result.tool_calls
-        valid = (result.status == "tool_call" and len(calls) == 1 and
-                 calls[0].get("function", calls[0]).get("name") == "connection_probe")
-    else:
-        valid = result.status == "ok" and (
-            result.content.strip() == "OK" if is_text else result.parsed.score == 7
-        )
-    state = "ok" if valid else result.status
-    if not valid and state in ("ok", "tool_call"):
-        state = "unexpected_answer"
+                             None if is_text else ScoreOnly, context={"purpose": "connection_test"})
+    valid = result.status == "ok" and (
+        result.content.strip() == "OK" if is_text else result.parsed.score == 7
+    )
+    state = "unexpected_answer" if result.status == "ok" and not valid else result.status
     print(f"{result.configuration_id}: {state} HTTP={result.http_status} "
           f"{result.latency_ms:.1f}ms reasoning_items={len(result.reasoning)} "
           f"summary_sent={result.reasoning_summary_sent} summary_received={result.reasoning_summary_received} "
@@ -48,10 +34,7 @@ def main(argv=None, *, root=ROOT, transport=None):
     group.add_argument("--config", help="Send one live probe for this configuration")
     group.add_argument("--all", action="store_true", help="Probe every configuration, including variants")
     group.add_argument("--check", action="store_true", help="Validate JSON and list IDs offline (default)")
-    parser.add_argument("--tool", action="store_true", help="Probe a synthetic tool call instead of a score")
     args = parser.parse_args(argv)
-    if args.tool and not args.config:
-        parser.error("--tool requires --config ID")
     try:
         from src.llm import create_client
         from src.llm.config import load_catalog
@@ -70,7 +53,7 @@ def main(argv=None, *, root=ROOT, transport=None):
     for name in ([args.config] if args.config else catalog):
         try:
             client = create_client(name, root=root, transport=transport)
-            passed = probe(client, args.tool) and passed
+            passed = probe(client) and passed
         except (ValueError, OSError) as exc:
             print(f"{name}: {exc}", file=sys.stderr)
             passed = False

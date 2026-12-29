@@ -6,7 +6,7 @@ import os
 import shutil
 import sys
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -166,18 +166,22 @@ class ConnectionTest(unittest.TestCase):
             self.assertEqual(self.read_log(result)["content"], text)
         self.assertEqual(len(self.calls), 6)
 
-    def test_tool_request_and_results(self):
-        tools = [{"name": "get_cv", "description": "Read a CV", "parameters": {"type": "object"}}]
+    def test_unexpected_tool_calls_are_logged_without_execution(self):
         for cfg, body in [
             ("chat-default", chat(None, "tool_calls", tool_calls=[{"function": {"name": "get_cv"}}])),
             ("responses-default", responses({"type": "function_call", "name": "get_cv"})),
             ("claude-default", {"content": [{"type": "tool_use", "name": "get_cv"}]})
         ]:
             self.reply = body
-            result = self.client(cfg).generate(MESSAGES, ScoreOnly, tools=tools)
+            result = self.client(cfg).generate(MESSAGES, ScoreOnly)
             self.assertEqual(result.status, "tool_call")
             self.assertEqual(len(result.tool_calls), 1)
-            self.assertIn("get_cv", json.dumps(result.raw_request["tools"]))
+            self.assertNotIn("tools", result.raw_request)
+            self.assertNotIn("include", result.raw_request)
+            log = self.read_log(result)
+            self.assertEqual(log["status"], "tool_call")
+            self.assertEqual(log["tool_calls"], result.tool_calls)
+            self.assertEqual(log["raw_response"], body)
             self.assertIsNone(result.parsed)
         self.assertEqual(len(self.calls), 3)
 
@@ -266,7 +270,10 @@ class ConnectionTest(unittest.TestCase):
             self.assertEqual(main(args, root=self.root, transport=self.transport), 0)
             self.assertEqual(json.loads(self.calls[0].content)["model"], "override")
             self.reply = chat(None, "tool_calls", tool_calls=[{"function": {"name": "connection_probe"}}])
-            self.assertEqual(main(args + ["--tool"], root=self.root, transport=self.transport), 0)
+            self.assertEqual(main(args, root=self.root, transport=self.transport), 1)
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                main(args + ["--tool"], root=self.root, transport=self.transport)
+            self.assertEqual(error.exception.code, 2)
             self.reply = chat("bad")
             self.assertEqual(main(args, root=self.root, transport=self.transport), 1)
         self.assertEqual(len(self.calls), 3)
@@ -366,8 +373,6 @@ class ConnectionTest(unittest.TestCase):
     def test_responses_keeps_native_items_and_does_not_mutate_history(self):
         history = MESSAGES + [
             {"type": "reasoning", "id": "r", "summary": [], "encrypted_content": "opaque"},
-            {"type": "function_call", "call_id": "c", "name": "get_cv", "arguments": "{}"},
-            {"type": "function_call_output", "call_id": "c", "output": "Resume"},
             {"role": "assistant", "content": "Reviewed."},
             {"role": "user", "content": "Rate."},
         ]
@@ -379,5 +384,5 @@ class ConnectionTest(unittest.TestCase):
         self.assertEqual(result.status, "ok")
         self.assertEqual(history, original)
         self.assertEqual(wire["instructions"], "Review.")
-        self.assertEqual(wire["input"][1:4], original[2:5])
+        self.assertEqual(wire["input"][1], original[2])
         self.assertEqual(wire["input"][-2:], [dict(m, type="message") for m in original[-2:]])

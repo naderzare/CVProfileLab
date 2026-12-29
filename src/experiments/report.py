@@ -69,7 +69,7 @@ def score_summary(rows):
         first = group[0]
         valid = [r["score"] for r in group if r["status"] == "ok" and r["score"] is not None]
         labels = {k: first.get(k) for k in (
-            "base_profile_id", "profile_seniority", "placement", "variant", "execution_mode", "temperature",
+            "base_profile_id", "profile_seniority", "placement", "variant", "temperature",
             "top_p", "reasoning_effort", "thinking_budget_tokens", "planned_repetitions")}
         if "statement_group" in first:
             labels["statement_group"] = first["statement_group"]
